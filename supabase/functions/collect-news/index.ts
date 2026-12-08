@@ -1,0 +1,242 @@
+// NEWSPENGUEN — RSS/API toplayıcı (Supabase Edge Function)
+// Boya/kaplama haberleri + boya kullanacak potansiyel projeler. Ek kalite kontrolü: 6 saatlik Claude görevi hidden=true işaretler.
+// v12 (2026-12-08): PostgREST 1000 satır sınırı yüzünden mevcut kayıtlar eksik okunuyor, title_key çakışması tüm toplu
+// eklemeyi düşürüyordu. Mevcut kayıtlar artık sayfalı okunuyor; toplu ekleme hata verirse satır satır deneniyor.
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+type Feed = { id: string; url: string; src?: string; lang: "EN" | "TR"; reg?: "tr" | "global"; seg?: string; open?: boolean };
+
+const GN = (q: string, tr: boolean) =>
+  `https://www.bing.com/news/search?q=${encodeURIComponent(q)}&format=rss&count=50` +
+  (tr ? "&setlang=tr&cc=TR&mkt=tr-TR" : "&setlang=en&cc=US&mkt=en-US");
+
+const FEEDS: Feed[] = [
+  ...([
+    ["corp", ['"Jotun"', '"Hempel" coatings', '"AkzoNobel"', '"PPG" coatings', '"Sherwin-Williams"', '"Nippon Paint"', '"Kansai Paint"', '"Axalta"']],
+    ["marine", ['"marine coatings"', 'antifouling', '"hull coating"']],
+    ["prot", ['"protective coatings"', 'intumescent coating', '"anti-corrosion" coating', '"fire protection" coating steel']],
+    ["powder", ['"powder coatings"', '"powder coating" plant']],
+    ["deco", ['"decorative paints"', '"architectural coatings"']],
+    ["corp", ['coatings acquisition', 'coatings "price increase"', 'paint plant investment', '"coatings" new plant']],
+    ["prot", ['Turkey "steel plant"', 'Turkey "offshore wind"', 'Türkiye factory investment', 'Turkey refinery investment', 'Turkey bridge construction', '"steel structure" contract', '"offshore wind" foundation contract', 'refinery construction contract']],
+    ["marine", ['Turkey shipyard', '"new shipyard"', 'shipyard order newbuild']],
+    ["powder", ['"aluminium extrusion" plant', '"home appliance" plant investment']],
+  ] as [string, string[]][]).flatMap(([seg, qs], g) => qs.map((q, i) => ({ id: `bn-${seg}-${g}${i}`, url: GN(q, false), lang: "EN" as const, seg, open: true }))),
+  ...([
+    ["corp", ['Jotun Türkiye', 'Jotun boya', '"boya şirketi" satın alma']],
+    ["deco", ['"boya sektörü"', '"boya fabrikası"', '"Filli Boya"', '"DYO Boya"', '"Polisan" boya', '"Marshall Boya"', '"dekoratif boya"']],
+    ["powder", ['"toz boya"', '"elektrostatik toz"']],
+    ["marine", ['"gemi boyası"', 'tersane boya', '"karina boyası"']],
+    ["marine", ['"gemi siparişi"', 'tersane yatırım', '"yeni gemi" inşa', 'römorkör inşa']],
+    ["deco", ['"konut projesi"', 'TOKİ ihale', '"kentsel dönüşüm" proje', '"otel projesi"', '"hastane inşaatı"']],
+    ["powder", ['"alüminyum profil" yatırım', '"beyaz eşya" fabrika', '"metal mobilya" fabrika']],
+    ["prot", ['"fabrika yatırımı"', '"kapasite artışı" yatırım', '"ÇED olumlu"', 'YEKA ihale', '"RES projesi"', '"GES projesi"', '"köprü" ihale', '"çelik konstrüksiyon"', '"organize sanayi" yeni fabrika', 'rafineri yatırım', '"veri merkezi" yatırım', 'liman yatırımı',
+      'Tekirdağ fabrika', 'Çerkezköy fabrika', 'Çorlu fabrika', 'Kırklareli yatırım', 'Lüleburgaz fabrika', 'Edirne yatırım', 'Hadımköy fabrika', 'Esenyurt fabrika', 'Silivri yatırım', 'Arnavutköy fabrika', 'Ergene OSB', 'Velimeşe OSB']],
+    ["prot", ['"endüstriyel boya"', '"koruyucu boya"', '"boyama işi" ihale', '"boya işi" ihale', 'antikorozif boya', '"kumlama ve boya"', '"yangın yalıtım" boya', 'epoksi "zemin kaplama"', 'köprü boyama', 'boya Tekirdağ', 'boya Kırklareli', 'boya Edirne', '"boya" yatırım fabrika']],
+  ] as [string, string[]][]).flatMap(([seg, qs], g) => qs.map((q, i) => ({ id: `bn-tr-${seg}-${g}${i}`, url: GN(q, true), lang: "TR" as const, reg: "tr" as const, seg, open: true }))),
+  { id: "eurocoat", url: "https://www.european-coatings.com/feed/", src: "European Coatings", lang: "EN" },
+  { id: "pci", url: "https://www.pcimag.com/rss/topic/2646-breaking-news", src: "PCI Magazine", lang: "EN" },
+  { id: "hellenic", url: "https://www.hellenicshippingnews.com/feed/", src: "Hellenic Shipping News", lang: "EN" },
+  { id: "cyprusship", url: "https://cyprusshippingnews.com/feed/", src: "Cyprus Shipping News", lang: "EN" },
+  { id: "pvmag", url: "https://www.pv-magazine.com/feed/", src: "pv magazine", lang: "EN" },
+  { id: "offshore", url: "https://www.offshore-energy.biz/feed/", src: "Offshore Energy", lang: "EN" },
+  { id: "offshorewind", url: "https://www.offshorewind.biz/feed/", src: "offshoreWIND.biz", lang: "EN" },
+  { id: "mining", url: "https://www.mining.com/feed/", src: "MINING.COM", lang: "EN" },
+  { id: "ekonomim", url: "https://www.ekonomim.com/rss", src: "Ekonomim", lang: "TR", reg: "tr" },
+  { id: "dunya", url: "https://www.dunya.com/rss", src: "Dünya", lang: "TR", reg: "tr" },
+  { id: "aa-ekonomi", url: "https://www.aa.com.tr/tr/rss/default?cat=ekonomi", src: "Anadolu Ajansı", lang: "TR", reg: "tr" },
+  { id: "denizhaber", url: "https://www.denizhaber.net/rss", src: "Deniz Haber", lang: "TR", reg: "tr" },
+];
+
+const REGION = /tekirda[gğ]|[çc]erkezk[öo]y|[çc]orlu|ergene|kapakl[ıi]|muratl[ıi]|malkara|hayrabolu|k[ıi]rklareli|l[üu]leburgaz|babaeski|edirne|ke[şs]an|ipsala|uzunk[öo]pr[üu]|enez|saros|trakya|thrace|had[ıi]mk[öo]y|esenyurt|beylikd[üu]z[üu]|silivri|[çc]atalca|arnavutk[öo]y|ba[şs]ak[şs]ehir|ikitelli|avc[ıi]lar|b[üu]y[üu]k[çc]ekmece|sultangazi|esenler|ba[ğg]c[ıi]lar/i;
+const REGION_FALSE = /edirne ?(kap[ıi]|y[öo]n|istikamet|yolu|asfalt|caddesi)|edirne-?istanbul|istanbul-?edirne/gi;
+const isRegion = (t: string) => REGION.test(t.replace(REGION_FALSE, " "));
+const TRWORDS = /t[üu]rkiye|turkey|turkish|türk|istanbul|İstanbul|ankara|izmir|kocaeli|bursa|tuzla|yalova/i;
+const SEGRX: [string, RegExp][] = [
+  ["powder", /powder coat|toz boya|elektrostatik/i],
+  ["marine", /marine coat|antifoul|hull|shipyard|ship ?build|newbuild|dry ?dock|vessel|tanker|bulk carrier|tugboat|tersane|gemi in[şs]a|gemi sipari|karina|yacht/i],
+  ["deco", /decorative|architectural coat|interior paint|exterior paint|wall paint|\bdiy\b|paint store|dekoratif|i[çc] cephe|d[ıi][şs] cephe|filli boya|marshall boya|\bdyo\b|polisan|betek|bianca boya|permolit/i],
+  ["prot", /protective coat|corros|korozyon|intumescent|fire protection|yang[ıi]n koruma|steel|[çc]elik|bridge|k[öo]pr[üu]|viyad[üu]k|wind|r[üu]zgar|\bres\b|solar|\bges\b|offshore|pipeline|boru hatt|refiner|rafineri|\blng\b|storage tank|power plant|santral|substation|trafo|liman|railway|demiryolu|plant|fabrika|tesis|\bosb\b|[çc]ed|yat[ıi]r[ıi]m|ihale|tender/i],
+  ["corp", /jotun|hempel|akzo|\bppg\b|sherwin|nippon paint|kansai|axalta|basf coat|tikkurila|chugoku|international paint/i],
+];
+const PAINT=/(^|[^a-zçğıöşü])(boya(?!bat)|boyama|boyan|kaplama|vernik|astar boya|epoksi|epoxy|poli[üu]retan|polyurethane|toz boya|elektrostatik|korozyon|antikoroz|galvaniz|intumescent|int[üu]mesan|yang[ıi]n yal[ıi]t|kumlama|antifoul|paint|coating|coatings|primer|varnish|lacquer|corrosion|anti-corrosi|fireproof|fire protection coat|powder coat|hull coat|marine coat|protective coat|hempa|hempaguard|jotachar|jotamastic|penguard|hardtop|seaforce|chartek|interchar|interseal|steelguard|firetex|jotun|hempel|akzo ?nobel|international paint|\bppg\b|sherwin|nippon paint|kansai|axalta|chugoku|tikkurila|teknos|carboline|rpm international|benjamin moore|asian paints|berger paints|dulux|filli|betek|\bdyo\b|polisan|marshall|dekoratif|decorative paint|permolit|bianca boya)/i;
+const PAINTSRC=/european coatings|pci magazine|coatings world|ted \(eu tenders\)|coatings t[üu]rkiye|paint ?square|ampp/i;
+const PSIG=/yat[ıi]r[ıi]m|fabrika|tesis|in[şs]a|temel at|ihale|proje|kapasite art|sipari[şs]|kuracak|kurulacak|a[çc][ıi]ld[ıi]|a[çc][ıi]l[ıi][şs]|[çc]ed (olumlu|s[üu]re)|invest|new plant|construction|to build|groundbreak|order(s|ed)? for|contract|tender|expan|commission|newbuild|launch(es|ed) construction/i;
+const PTYPE: [string, RegExp][] = [
+ ["marine",/tersane|gemi|yat in[şs]a|yacht|shipyard|vessel|ship ?order|newbuild|tugboat|r[öo]mork[öo]r|feribot|ferry|tanker|bulk carrier|dry ?dock|havuz/i],
+ ["powder",/al[üu]minyum|aluminium|aluminum|profil|extrusion|beyaz e[şs]ya|white goods|appliance|metal mobilya|radyat[öo]r|raf sistem|otomotiv yan sanayi|auto parts|jant/i],
+ ["deco",/konut|toki|kentsel d[öo]n[üu][şs][üu]m|\bavm\b|al[ıi][şs]veri[şs] merkezi|otel|hastane|rezidans|housing|residential|apartment|hotel|hospital|shopping mall|okul binas/i],
+ ["prot",/[çc]elik|k[öo]pr[üu]|viyad[üu]k|santral|\bres\b|\bges\b|r[üu]zgar|g[üu]ne[şs] enerj|rafineri|\btank|liman|terminal|boru hatt|demiryolu|metro|havaliman|fabrika|[üu]retim tesis|sanayi tesis|\bosb\b|[çc]imento|maden (ocağ|sahas|tesis|yat)|madencilik (yat|tesis)|\blng\b|trafo|veri merkezi (yat|in[şs]a|kur|projesi)|depolama tesis|steel|bridge|power plant|wind (farm|turbine|project)|offshore wind|solar (plant|farm|project|pv)|\bpv\b|yeka|refiner|pipeline|\bport\b|railway|cement|substation|data cent(er|re) (construction|campus|project)|mine (construction|development)|smelter|petrochem|petrokimya/i],
+];
+const projSeg = (t: string): string | null => { if (!PSIG.test(t)) return null; for (const [s, rx] of PTYPE) if (rx.test(t)) return s; return null; };
+const COATING = /coat|paint|boya|kaplama|antifoul|intumescent|corros|korozyon/i;
+const BLOCK = /market size|market share|cagr|forecast 20\d\d|market report|market research|market analysis|pazar b[üu]y[üu]kl[üu][ğg][üu]|bur[çc] yorum|horoscope|cinayet|trafik kazas|[öo]ld[üu]r[üu]ld|hayat[ıi]n[ıi] kaybett|explosion|killed|patlama|yaral[ıi]|atand[ıi]|atama |seminer|gala |takeaways|for long-term investors|price target|stock (advances|falls|rises|jumps)|shares (rise|fall|jump)|earnings call transcript|hisse (senedi|fiyat)|ma[çc] sonu|workers? died|trafi[ğg]e kapa|ula[şs][ıi]ma kapa|yol(lar)?[ıi]? kapan|kapanacak|kapat[ıi]lacak|trafik d[üu]zenlemesi|alternatif g[üu]zerg|sefer(ler)?i? (iptal|yap[ıi]lmayacak)|road closure|lane closure|bitcoin|kripto|crypto|blockchain|tepki|protesto|protest|uyar[ıi]s[ıi]|itiraz|kura [çc]ekim|kura sonu[çc]|hak sahipli|ba[şs]vurular[ıi]? (ne zaman|nas[ıi]l|ba[şs]lad[ıi])/i;
+const BIG = /\d[\d.,]*\s?(mw|gw|mwp|gwh|million|milyon|billion|milyar|bn|mn)\b|[$€£]\s?\d|\d\s?[$€£]|usd|eur\b/i;
+const BLOCKSRC = /openpr|ein ?presswire|market\.us|marketsandmarkets|mordor|fact\.mr|researchandmarkets|globenewswire|digital journal|tradingview|investing\.com|cointelegraph|foreks/i;
+
+const KIND: [string, RegExp][] = [
+  ["tender", /tender|ihale|contract award|s[öo]zle[şs]me imzala/i],
+  ["finance", /\bloan\b|financing|kredi|\bebrd\b|world bank|d[üu]nya bankas[ıi]|\beib\b|\bifc\b/i],
+  ["deal", /acqui|merger|takeover|sat[ıi]n al|birle[şs]me|agreement|anla[şs]ma|devral/i],
+  ["investment", /invest|expan|new plant|capacity|yat[ıi]r[ıi]m|fabrika|kapasite|yeni tesis|groundbreak|temel at/i],
+  ["policy", /regulation|y[öo]netmelik|resm[iî] gazete|kanun|ministry|bakanl[ıi][ğk]/i],
+];
+
+const dec = (s: string) => s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+  .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'")
+  .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16))).replace(/&nbsp;/g, " ").replace(/&amp;/g, "&");
+const strip = (s: string) => dec(dec(s)).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+const tag = (x: string, t: string) => { const m = x.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)</${t}>`, "i")); return m ? m[1] : ""; };
+const norm = (s: string) => s.toLocaleLowerCase("tr").replace(/[^a-z0-9ğüşıöç]+/g, " ").trim().slice(0, 80);
+
+// Yakın tekrar: başlık kelime kökleri (ilk 5 harf) en az 3 ortak ve küçük kümenin %60'ı
+const stems = (t: string) => new Set(norm(t).split(" ").filter((w) => w.length >= 4).map((w) => w.slice(0, 5)));
+const nearDup = (a: Set<string>, b: Set<string>) => { let c = 0; for (const w of a) if (b.has(w)) c++; return c >= 3 && c / Math.min(a.size, b.size) >= 0.6; };
+
+async function hash(s: string) {
+  const b = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(s));
+  return Array.from(new Uint8Array(b)).slice(0, 8).map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+
+// PostgREST tek seferde en fazla 1000 satır döndürür: tüm tabloyu sayfa sayfa oku.
+// deno-lint-ignore no-explicit-any
+async function fetchAll(page: (from: number, to: number) => PromiseLike<{ data: any[] | null; error: unknown }>) {
+  // deno-lint-ignore no-explicit-any
+  const out: any[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await page(from, from + 999);
+    if (error) throw new Error("okuma hatası: " + JSON.stringify(error));
+    out.push(...(data || []));
+    if (!data || data.length < 1000) break;
+  }
+  return out;
+}
+
+function parse(xml: string) {
+  const out: { title: string; link: string; date: string; desc: string; source: string }[] = [];
+  const blocks = xml.match(/<item[\s>][\s\S]*?<\/item>/gi) || xml.match(/<entry[\s>][\s\S]*?<\/entry>/gi) || [];
+  for (const b of blocks) {
+    let link = strip(tag(b, "link"));
+    if (!link) { const m = b.match(/<link[^>]*href="([^"]+)"/i); link = m ? m[1] : ""; }
+    try { const u = new URL(dec(link)); if (u.hostname.endsWith("bing.com") && u.searchParams.get("url")) link = u.searchParams.get("url")!; } catch { /* */ }
+    out.push({
+      title: strip(tag(b, "title")),
+      link: dec(link),
+      date: strip(tag(b, "pubDate") || tag(b, "published") || tag(b, "updated") || tag(b, "dc:date")),
+      desc: strip(tag(b, "description") || tag(b, "summary") || tag(b, "content")),
+      source: strip(tag(b, "source") || tag(b, "News:Source")),
+    });
+  }
+  return out;
+}
+
+Deno.serve(async () => {
+  const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const cutoff = Date.now() - 30 * 864e5;
+  const report: Record<string, unknown> = {};
+  const rows: Record<string, unknown>[] = [];
+  const seen = new Set<string>();
+
+  const one = async (f: Feed) => {
+    try {
+      const r = await fetch(f.url, { headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36", Accept: "application/rss+xml, application/xml, text/xml, */*" }, signal: AbortSignal.timeout(15000) });
+      if (!r.ok) { report[f.id] = `HTTP ${r.status}`; return; }
+      const items = parse(await r.text());
+      let kept = 0;
+      for (const it of items) {
+        const t = Date.parse(it.date);
+        if (!it.title || !it.link || isNaN(t) || t < cutoff || t > Date.now() + 864e5) continue;
+        const title = it.title, source = it.source || f.src || "";
+        let summary = it.desc;
+        if (norm(summary).startsWith(norm(title).slice(0, 40))) summary = "";
+        if (summary.length > 240) summary = summary.slice(0, 237).replace(/\s+\S*$/, "") + "…";
+        const text = `${title} ${summary}`;
+        if (BLOCK.test(text) || BLOCKSRC.test(source) || BLOCKSRC.test(it.link)) continue;
+        const isPaint = PAINT.test(`${title} ${source}`) || PAINTSRC.test(source);
+        const pSeg = isPaint ? null : projSeg(text);
+        if (!isPaint && !pSeg) continue;
+        if (pSeg && f.reg !== "tr" && !TRWORDS.test(text) && !BIG.test(text)) continue;
+        let seg = pSeg || SEGRX.find(([, rx]) => rx.test(text))?.[0];
+        if (!seg) { if (!f.open) continue; seg = f.seg!; }
+        const key = norm(title);
+        if (!key || seen.has(key)) continue; seen.add(key);
+        const lang = f.lang === "TR" || /[ğşıİ]/.test(title) ? "TR" : "EN";
+        const reg = f.reg === "tr" || lang === "TR" || TRWORDS.test(text) ? "tr" : "global";
+        rows.push({
+          id: "rss-" + await hash(it.link), seg, reg, lang,
+          kind: KIND.find(([, rx]) => rx.test(text))?.[0] ?? null,
+          star: isRegion(text), title, summary, source: source || "—",
+          date: new Date(t).toISOString().slice(0, 10), url: it.link, feed: f.id, title_key: key, project: !isPaint,
+        });
+        kept++;
+      }
+      report[f.id] = `${items.length} okundu / ${kept} alındı`;
+    } catch (e) { report[f.id] = "HATA: " + String((e as Error).message || e).slice(0, 80); }
+  };
+  for (let i = 0; i < FEEDS.length; i += 6) await Promise.all(FEEDS.slice(i, i + 6).map(one));
+
+  try {
+    const since = new Date(cutoff).toISOString().slice(0, 10).replace(/-/g, "");
+    const r = await fetch("https://api.ted.europa.eu/v3/notices/search", {
+      method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(20000),
+      body: JSON.stringify({ query: `classification-cpv IN (45442200 45442120 45442110 45442100 44810000) AND place-of-performance IN (BGR GRC ROU TUR CYP) AND publication-date>=${since}`,
+        fields: ["publication-number", "notice-title", "publication-date", "deadline-receipt-tender-date-lot", "buyer-name", "classification-cpv"], limit: 100 }),
+    });
+    const j = await r.json(); let kept = 0;
+    for (const n of j.notices || []) {
+      const nt = n["notice-title"] || {}; const full = (nt.eng || nt.ENG || Object.values(nt)[0] || "") as string; const title = full.split(" – ").slice(0, 2).join(" – ");
+      if (!title) continue;
+      const dl = ((n["deadline-receipt-tender-date-lot"] || [])[0] || "").slice(0, 10);
+      if (dl && Date.parse(dl) < Date.now()) continue;
+      const cpv = (n["classification-cpv"] || []).join(" ");
+      const buyer = Object.values(n["buyer-name"] || {})[0] as string[] | undefined;
+      const key = norm(title + " " + n["publication-number"]); if (seen.has(key)) continue; seen.add(key);
+      rows.push({ id: "ted-" + n["publication-number"], seg: /45442200|45442120|45442110/.test(cpv) ? "prot" : "deco", reg: /TUR/.test(JSON.stringify(n)) ? "tr" : "global", lang: "EN", kind: "tender", star: false,
+        title, summary: [buyer?.[0] ? `Buyer: ${buyer[0]}` : "", dl ? `Deadline: ${dl}` : "", `Notice ${n["publication-number"]}`].filter(Boolean).join(" · "), source: "TED (EU tenders)", date: (n["publication-date"] || "").slice(0, 10),
+        url: `https://ted.europa.eu/en/notice/-/detail/${n["publication-number"]}`, feed: "ted", title_key: key, deadline: dl || null, project: false });
+      kept++;
+    }
+    report["ted"] = `${(j.notices || []).length} okundu / ${kept} alındı`;
+  } catch (e) { report["ted"] = "HATA: " + String(e).slice(0, 80); }
+
+  // Tüm mevcut kayıtlar (title_key tekil kısıtı tüm tabloda geçerli, tarih filtresi yok)
+  const ex = await fetchAll((a, b) => sb.from("news_items").select("id,title_key,title").order("id").range(a, b));
+  report["mevcut"] = ex.length;
+  const exId = new Set(ex.map((x) => x.id)), exKey = new Set(ex.map((x) => x.title_key));
+  const pool = ex.map((x) => stems(x.title));
+  let dups = 0;
+  const fresh = rows.filter((x) => {
+    if (exId.has(x.id as string) || exKey.has(x.title_key as string)) return false;
+    if (x.feed === "ted") return true;
+    const st = stems(x.title as string);
+    if (pool.some((p) => nearDup(st, p))) { dups++; return false; }
+    pool.push(st); return true;
+  });
+  report["tekrar_atlandi"] = dups;
+  const ids = new Set<string>(), keys = new Set<string>();
+  const uniq = fresh.filter((x) => !ids.has(x.id as string) && !keys.has(x.title_key as string) && ids.add(x.id as string) && keys.add(x.title_key as string));
+  let inserted = 0, failed = 0;
+  for (let i = 0; i < uniq.length; i += 200) {
+    const batch = uniq.slice(i, i + 200);
+    const { data, error } = await sb.from("news_items").upsert(batch, { onConflict: "id", ignoreDuplicates: true }).select("id");
+    if (!error) { inserted += data?.length ?? 0; continue; }
+    report["db"] = error.message;
+    // Toplu ekleme düştüyse tek tek dene: bir çakışma diğer haberleri engellemesin
+    for (const row of batch) {
+      const { data: d1, error: e1 } = await sb.from("news_items").upsert(row, { onConflict: "id", ignoreDuplicates: true }).select("id");
+      if (e1) failed++; else inserted += d1?.length ?? 0;
+    }
+  }
+  report["eklenemedi"] = failed;
+  const all = await fetchAll((a, b) => sb.from("news_items").select("id,title,summary,feed,source,project,reg,star").order("id").range(a, b));
+  const bad = all.filter((x) => BLOCK.test(`${x.title} ${x.summary}`) || BLOCKSRC.test(x.source || "") || (x.feed !== "ted" && !PAINTSRC.test(x.source || "") && !PAINT.test(`${x.title} ${x.source}`) && !projSeg(`${x.title} ${x.summary}`)) || (x.project && x.reg === "global" && !BIG.test(`${x.title} ${x.summary}`)) || (x.feed === "ted" && / – .* – /.test(x.title))).map((x) => x.id);
+  for (let i = 0; i < bad.length; i += 100) await sb.from("news_items").delete().in("id", bad.slice(i, i + 100));
+  report["temizlendi"] = bad.length;
+  const badSet = new Set(bad);
+  const unstar = all.filter((x) => x.star && !badSet.has(x.id) && !isRegion(`${x.title} ${x.summary}`)).map((x) => x.id);
+  for (let i = 0; i < unstar.length; i += 100) await sb.from("news_items").update({ star: false }).in("id", unstar.slice(i, i + 100));
+  report["bolge_duzeltildi"] = unstar.length;
+  await sb.from("news_items").delete().lt("date", new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10));
+  await sb.from("feed_runs").insert({ candidates: rows.length, inserted, report });
+  return new Response(JSON.stringify({ candidates: rows.length, inserted, report }, null, 1), { headers: { "Content-Type": "application/json" } });
+});

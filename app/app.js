@@ -282,7 +282,7 @@
   // 5 · Ana sayfa
   V.home = () => {
     const pool = visible(), list = S.seg === "all" ? pool : S.seg === "star" ? pool.filter(i => i.star) : pool.filter(i => i._s === S.seg);
-    const hero = list.slice().sort(byScore).slice(0, 4), rest = list.filter(i => !hero.includes(i)).sort(byDate);
+    const hero = list.slice().sort(byDate).slice(0, 4), rest = list.filter(i => !hero.includes(i)).sort(byDate);
     const anyNew = pool.some(i => i.isNew);
     let h = '<header class="navbar"><div class="navrow"><button class="brand" data-act="goHome" aria-label="Ana Sayfa">' + MARK() + '<span><b>COAT<span style="color:var(--np-blue-500)">NEWS</span></b><small>Global Coatings Media</small></span></button>' + langPill() +
       '<button class="iconbtn fill" data-go="notifs" aria-label="Yeni haberler">' + ic("bell") + (anyNew ? '<span class="dot"></span>' : '') + '</button><button class="avatar" data-go="profile" aria-label="Profil">' + initials() + '</button></div>' + locBar() +
@@ -317,7 +317,7 @@
   V.projects = () => {
     const pool = visible().filter(i => i._isProject);
     const run = pool.filter(i => !i._p), plan = pool.filter(i => i._p);
-    const list = (S.proj === "run" ? run : S.proj === "plan" ? plan : pool).slice().sort(byScore);
+    const list = (S.proj === "run" ? run : S.proj === "plan" ? plan : pool).slice().sort(byDate);
     return tabNav("Projeler", '<button class="iconbtn fill" data-go="map" aria-label="Harita">' + ic("map") + '</button>', '<div class="seg" role="group" aria-label="Durum" style="margin-top:12px">' + [["all", "Tümü", pool.length], ["run", "Devam Eden", run.length], ["plan", "Planlanan", plan.length]].map(([k, l, n]) => '<button data-proj="' + k + '" aria-pressed="' + (S.proj === k) + '">' + l + '<span class="n">' + n + '</span></button>').join("") + '</div>') +
       '<main class="wrap"><div class="list">' + (list.length ? list.map(pcard).join("") : empty("Bu durumda proje yok")) + '</div></main>';
   };
@@ -399,7 +399,7 @@
     svg += '</svg>';
     const ranked = Object.entries(byCity).sort((a, b) => b[1].length - a[1].length);
     let below;
-    if (sel) below = '<div class="h-sec"><h2 style="font-size:var(--fs-title3)">' + esc(sel) + ' · ' + (byCity[sel] || []).length + ' haber</h2><button class="more" data-act="mapReset">Kapat ' + ic("x", "ic xs") + '</button></div><div class="list">' + (byCity[sel] || []).slice().sort(byScore).map(pcard).join("") + '</div>';
+    if (sel) below = '<div class="h-sec"><h2 style="font-size:var(--fs-title3)">' + esc(sel) + ' · ' + (byCity[sel] || []).length + ' haber</h2><button class="more" data-act="mapReset">Kapat ' + ic("x", "ic xs") + '</button></div><div class="list">' + (byCity[sel] || []).slice().sort(byDate).map(pcard).join("") + '</div>';
     else below = '<div class="h-sec"><h2 style="font-size:var(--fs-title3)">En çok haber olan iller</h2></div><div class="rows">' + ranked.slice(0, 8).map(([c, l]) => '<button class="row" data-city="' + c + '"><span class="ri">' + ic("pin") + '</span><span class="rt"><b>' + c + '</b><small>' + CITY_REGION[c] + ' · en yüksek ★' + Math.max(...l.map(i => i.score)) + '</small></span><span class="cnt">' + l.length + '</span>' + ic("chev", "ic sm chev") + '</button>').join("") + '</div>';
     return nav("Proje Haritası", '<button class="iconbtn" data-go="location" aria-label="Konum filtresi">' + ic("filter") + '</button>', { large: true }) + '<main class="wrap">' +
       '<div class="seg" style="margin-bottom:12px"><button data-act="mapTr" aria-pressed="' + !zm + '">Türkiye</button><button data-act="mapMm" aria-pressed="' + zm + '">Marmara</button></div>' +
@@ -412,7 +412,7 @@
   function doSearch() {
     const q = lc(S.q), el = $("res"); if (!el) return;
     if (!q) { el.innerHTML = '<p class="lead">Örnek: demiryolu, Tekirdağ, rüzgar, ihale</p>'; return; }
-    const r = DATA.filter(i => lc(i.title + " " + i.company + " " + i.summary + " " + i.source + " " + i._c.join(" ") + " " + SECTORS[i._s].n + " " + (NS.TOPIC_LABEL[i._t] || "")).includes(q)).sort(byScore);
+    const r = DATA.filter(i => lc(i.title + " " + i.company + " " + i.summary + " " + i.source + " " + i._c.join(" ") + " " + SECTORS[i._s].n + " " + (NS.TOPIC_LABEL[i._t] || "")).includes(q)).sort(byDate);
     el.innerHTML = r.length ? r.map(ncard).join("") : empty("Sonuç yok", "Başka bir kelime dene.");
   }
 
