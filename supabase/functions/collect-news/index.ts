@@ -1,5 +1,6 @@
 // NEWSPENGUEN — RSS/API toplayıcı (Supabase Edge Function)
 // Boya/kaplama haberleri + boya kullanacak potansiyel projeler. Ek kalite kontrolü: 6 saatlik Claude görevi hidden=true işaretler.
+// v15 (2026-12-08): EKAP 429 verdiği için kapatıldı.
 // v14 (2026-12-08): ilk çalışma sonrası: TED CPV genişletmesi geri alındı (yol işleri doldu), TED reg tespiti düzeltildi
 // ("INFRASTRUCTURII" içindeki TUR), 403/404 veren Marine Log, Coatings World, turkchem çıkarıldı, EKAP istekleri seyrekleştirildi.
 // v13 (2026-12-08): yeni kaynaklar: EKAP ve ilan.gov.tr (Türkiye ihaleleri), Riviera, Splash247, Marine Log, gCaptain,
@@ -64,8 +65,9 @@ const FEEDS: Feed[] = [
 ];
 
 // Türkiye ihale kaynakları: anahtarsız, sitelerin kendi arama arka uçları (resmi açık API değil). Seyrek istek atılır.
-// EKAP sık istekte HTTP 429 veriyor: az terim, istekler arası 4 sn.
-const EKAP_TERMS = ["boya", "kumlama", "çelik konstrüksiyon"];
+// EKAP, Supabase sunucularından gelen her isteğe ilk denemede HTTP 429 veriyor (08.12.2026, iki çalışmada da).
+// Bu yüzden kapalı; terim eklenirse yeniden çalışır. Kamu ihaleleri ilan.gov.tr ve 6 saatlik görevin aramasıyla geliyor.
+const EKAP_TERMS: string[] = [];
 const ILAN_TERMS = ["boya", "boyama", "kumlama", "antikorozif", "çelik konstrüksiyon"];
 const TENDER_FEEDS = new Set(["ted", "ekap", "ilan"]);
 const tenderSeg = (t: string) => /gemi|tersane|r[öo]mork[öo]r|iskele|r[ıi]ht[ıi]m|liman|yat /i.test(t) ? "marine" : /toz boya|elektrostatik/i.test(t) ? "powder" : /okul|hastane|konut|bina|lojman|cami|yurt|i[çc] cephe|d[ıi][şs] cephe|badana/i.test(t) ? "deco" : /\bres\b|\bges\b|santral|trafo|enerji|iletim/i.test(t) ? "energy" : "prot";
