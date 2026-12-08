@@ -1,5 +1,7 @@
 // NEWSPENGUEN — RSS/API toplayıcı (Supabase Edge Function)
 // Boya/kaplama haberleri + boya kullanacak potansiyel projeler. Ek kalite kontrolü: 6 saatlik Claude görevi hidden=true işaretler.
+// v14 (2026-12-08): ilk çalışma sonrası: TED CPV genişletmesi geri alındı (yol işleri doldu), TED reg tespiti düzeltildi
+// ("INFRASTRUCTURII" içindeki TUR), 403/404 veren Marine Log, Coatings World, turkchem çıkarıldı, EKAP istekleri seyrekleştirildi.
 // v13 (2026-12-08): yeni kaynaklar: EKAP ve ilan.gov.tr (Türkiye ihaleleri), Riviera, Splash247, Marine Log, gCaptain,
 // SeaNews Türkiye, Enerji Bakanlığı, PCI endüstriyel kaplama, Coatings World, Turkchem RSS'leri; TED'e köprü, liman ve santral CPV'leri.
 // v12 (2026-12-08): PostgREST 1000 satır sınırı yüzünden mevcut kayıtlar eksik okunuyor, title_key çakışması tüm toplu
@@ -54,18 +56,16 @@ const FEEDS: Feed[] = [
   { id: "riviera-owind", url: "https://www.rivieramm.com/Syndication/DF.cfm?f=6&ft=10&", src: "Riviera Maritime Media Ltd.", lang: "EN" },
   { id: "riviera-ports", url: "https://www.rivieramm.com/Syndication/DF.cfm?f=19&ft=10&", src: "Riviera Maritime Media Ltd.", lang: "EN" },
   { id: "splash", url: "https://splash247.com/feed/", src: "Splash247", lang: "EN" },
-  { id: "marinelog", url: "https://www.marinelog.com/feed/", src: "Marine Log", lang: "EN" },
   { id: "gcaptain", url: "https://gcaptain.com/feed/", src: "gCaptain", lang: "EN" },
-  { id: "seanews", url: "https://www.seanews.com.tr/rss.xml", src: "SeaNews Türkiye", lang: "TR", reg: "tr" },
+  { id: "seanews", url: "https://www.seanews.com.tr/rss.xml", src: "SeaNews Türkiye", lang: "EN" },
   { id: "enerji-haber", url: "https://enerji.gov.tr/RSS/17?t=1", src: "Enerji ve Tabii Kaynaklar Bakanlığı", lang: "TR", reg: "tr" },
   { id: "enerji-duyuru", url: "https://enerji.gov.tr/RSS/15?t=1", src: "Enerji ve Tabii Kaynaklar Bakanlığı", lang: "TR", reg: "tr" },
   { id: "pci-industrial", url: "https://www.pcimag.com/rss/topic/2634", src: "PCI Magazine", lang: "EN" },
-  { id: "coatingsworld", url: "https://www.coatingsworld.com/feed/", src: "Coatings World", lang: "EN" },
-  { id: "turkchem", url: "https://turkchem.net/feed/", src: "turkchem", lang: "TR", reg: "tr" },
 ];
 
 // Türkiye ihale kaynakları: anahtarsız, sitelerin kendi arama arka uçları (resmi açık API değil). Seyrek istek atılır.
-const EKAP_TERMS = ["boya", "boyama", "kumlama", "antikorozif", "korozyon", "epoksi", "çelik konstrüksiyon", "yangın yalıtım"];
+// EKAP sık istekte HTTP 429 veriyor: az terim, istekler arası 4 sn.
+const EKAP_TERMS = ["boya", "kumlama", "çelik konstrüksiyon"];
 const ILAN_TERMS = ["boya", "boyama", "kumlama", "antikorozif", "çelik konstrüksiyon"];
 const TENDER_FEEDS = new Set(["ted", "ekap", "ilan"]);
 const tenderSeg = (t: string) => /gemi|tersane|r[öo]mork[öo]r|iskele|r[ıi]ht[ıi]m|liman|yat /i.test(t) ? "marine" : /toz boya|elektrostatik/i.test(t) ? "powder" : /okul|hastane|konut|bina|lojman|cami|yurt|i[çc] cephe|d[ıi][şs] cephe|badana/i.test(t) ? "deco" : /\bres\b|\bges\b|santral|trafo|enerji|iletim/i.test(t) ? "energy" : "prot";
@@ -204,7 +204,7 @@ Deno.serve(async () => {
     const since = new Date(cutoff).toISOString().slice(0, 10).replace(/-/g, "");
     const r = await fetch("https://api.ted.europa.eu/v3/notices/search", {
       method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(20000),
-      body: JSON.stringify({ query: `classification-cpv IN (45442200 45442120 45442110 45442100 44810000 45221110 45241000 45251100) AND place-of-performance IN (BGR GRC ROU TUR CYP) AND publication-date>=${since}`,
+      body: JSON.stringify({ query: `classification-cpv IN (45442200 45442120 45442110 45442100 44810000) AND place-of-performance IN (BGR GRC ROU TUR CYP) AND publication-date>=${since}`,
         fields: ["publication-number", "notice-title", "publication-date", "deadline-receipt-tender-date-lot", "buyer-name", "classification-cpv"], limit: 100 }),
     });
     const j = await r.json(); let kept = 0;
@@ -216,7 +216,7 @@ Deno.serve(async () => {
       const cpv = (n["classification-cpv"] || []).join(" ");
       const buyer = Object.values(n["buyer-name"] || {})[0] as string[] | undefined;
       const key = norm(title + " " + n["publication-number"]); if (seen.has(key)) continue; seen.add(key);
-      rows.push({ id: "ted-" + n["publication-number"], seg: /45241000/.test(cpv) ? "marine" : /45251100/.test(cpv) ? "energy" : /45442200|45442120|45442110|45221110/.test(cpv) ? "prot" : "deco", reg: /TUR/.test(JSON.stringify(n)) ? "tr" : "global", lang: "EN", kind: "tender", star: false,
+      rows.push({ id: "ted-" + n["publication-number"], seg: /45442200|45442120|45442110/.test(cpv) ? "prot" : "deco", reg: /"TUR"/.test(JSON.stringify(n)) ? "tr" : "global", lang: "EN", kind: "tender", star: false,
         title, summary: [buyer?.[0] ? `Buyer: ${buyer[0]}` : "", dl ? `Deadline: ${dl}` : "", `Notice ${n["publication-number"]}`].filter(Boolean).join(" · "), source: "TED (EU tenders)", date: (n["publication-date"] || "").slice(0, 10),
         url: `https://ted.europa.eu/en/notice/-/detail/${n["publication-number"]}`, feed: "ted", title_key: key, deadline: dl || null, project: false });
       kept++;
@@ -253,7 +253,7 @@ Deno.serve(async () => {
           kept++;
         }
       } catch (e) { errs.push(`${term}: ${String((e as Error).message || e).slice(0, 60)}`); }
-      await new Promise((res) => setTimeout(res, 800));
+      await new Promise((res) => setTimeout(res, 4000));
     }
     report["ekap"] = `${read} okundu / ${kept} alındı` + (errs.length ? " · " + errs.slice(0, 3).join("; ") : "");
   }
@@ -273,7 +273,7 @@ Deno.serve(async () => {
         for (const a of j?.result?.ads || []) {
           read++;
           const title = strip(String(a.title || "")), path = String(a.urlStr || "");
-          if (!title || !path || a.isArchived || BLOCK.test(title)) continue;
+          if (!title || !path || a.isArchived || BLOCK.test(title) || /histokimya|laboratuvar|boyama seti|sa[çc] boya|asans[öo]r/i.test(title)) continue;
           const key = norm(title + " " + (a.adNo || a.id)); if (seen.has(key)) continue; seen.add(key);
           const city = String(a.addressCityName || ""), date = isoOf(String(a.publishStartDate || "")) || new Date().toISOString().slice(0, 10);
           rows.push({ id: "ilan-" + String(a.id || a.adNo), seg: tenderSeg(title), reg: "tr", lang: "TR", kind: "tender", star: isRegion(`${title} ${city} ${a.addressCountyName || ""}`),
