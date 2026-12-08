@@ -157,12 +157,29 @@
       }).catch(() => { });
   })();
 
+  // Sektör haberleri: fırsat puanından bağımsız genel boya ve kaplama haberleri (ürün, şirket, pazar, regülasyon).
+  // Toplayıcının boya filtresinden geçen, proje/ihale olmayan haberler; borsa yorumu ve alakasız içerik ayrıca elenir.
+  const IND_JUNK = /\bstock\b|shares?\b|price target|\\brating|upgrade|downgrade|overvalued|undervalued|fully valued|valuation|dividend|phantom|earnings call|transcript|investors?\b|hisse|pay al[ıi]m|borsa|temett[üu]|[çc]ekili[şs]|kampanya|kurs(u|lar)?\b|tuval|boyama kitab|sanat|resim|oyuncak|makyaj|\\boje\\b|sa[çc] boya|kozmetik|\\bhair\\b|tattoo|d[öo]vme|graffiti|grafiti|mural|kaza(s[ıi]|da)\\b|yang[ıi]n [çc][ıi]kt|recall|wall street|analyst|\\betf|bargain|fully priced|share price|buyback|notes offering|bond (issue|offering)|earnings|financial results|profit forecast|color of the month|colou?r palette|palette that|at[öo]lye|etkinli[ğk]|badanac[ıi]l[ıi]k|do[ğg]al boya/i;
+  const IND_JUNK_SRC = /seeking alpha|yahoo|kalkine|marketscreener|ad hoc news|motley|zacks|simply wall|benzinga|marketbeat|nasdaq|investing|borsatek|foreks|bigpara|barchart|marketwatch|globe and mail|finanzen|fidelity|economic times|^hisse$/i;
+  let IND = [];
+  (function industryLive() {
+    const since = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
+    fetch(SUPA_URL + "/rest/v1/news_items?select=id,seg,reg,lang,kind,title,summary,source,date,url&project=eq.false&feed=not.in.(ted,ekap,ilan)&and=(or(kind.is.null,kind.neq.tender),or(hide_reason.is.null,hide_reason.neq.tekrar))&date=gte." + since + "&order=date.desc&limit=200", { headers: { apikey: SUPA_KEY } })
+      .then(r => r.ok ? r.json() : []).then(rows => {
+        const seenT = new Set(), urls = new Set(DATA.map(i => i.url));
+        IND = (rows || []).filter(r => r.url && r.title && !urls.has(r.url) && !IND_JUNK.test(r.title + " " + (r.summary || "")) && !IND_JUNK_SRC.test(r.source || ""))
+          .filter(r => { const k = lc(r.title).replace(/[^a-z0-9çğıöşü]+/g, " ").trim().slice(0, 60); if (seenT.has(k)) return false; seenT.add(k); return true; })
+          .map(r => enrich({ id: "ind-" + r.id, seg: r.seg, reg: r.reg, lang: r.lang, kind: r.kind || null, title: r.title, summary: r.summary || "", source: r.source || "", date: (r.date || "").slice(0, 10), url: r.url, project: false, score: 0, company: "", why: "" }));
+        if (["home", "sectors", "industry"].includes(cur().name)) render();
+      }).catch(() => { });
+  })();
+
   /* ---------- Durum ---------- */
   const S = {
     saved: store.get("saved", []), calcs: store.get("calcs", []), hidden: store.get("hidden", []), loc: new Set(store.get("loc", [])),
     user: store.get("user", null), session: store.get("session", null), onboarded: store.get("onboarded", false),
     notif: store.get("notif", { region: true, tender: true, weekly: false }),
-    stack: [], seg: "all", kind: "all", proj: "all", savedTab: "opps", q: ""
+    stack: [], seg: "all", kind: "all", proj: "all", savedTab: "opps", q: "", iseg: "all"
   };
   const visible = () => DATA.filter(i => !S.hidden.includes(i._s) && (!S.loc.size || i._c.some(c => S.loc.has(c))));
   const isSaved = id => S.saved.includes(id);
@@ -172,7 +189,7 @@
   const initials = () => { const n = displayName().trim(); if (!S.user) return ic("user", "ic"); return esc(n.split(/\s+/).map(x => x[0]).slice(0, 2).join("").toLocaleUpperCase("tr")); };
 
   /* ---------- Yönlendirme ---------- */
-  const TAB_OF = { home: "home", opps: "sectors", news: "home", search: "home", sectors: "sectors", projects: "projects", map: "projects", calc: "calc", saved: "more", more: "more" };
+  const TAB_OF = { home: "home", opps: "sectors", industry: "sectors", news: "home", search: "home", sectors: "sectors", projects: "projects", map: "projects", calc: "calc", saved: "more", more: "more" };
   const NO_TAB = ["splash", "onboarding", "login", "signup", "project", "news", "location", "calcSurface", "calcSystem", "calcResult", "profile", "legal", "notifs", "help", "about", "settings", "credits"];
   const cur = () => S.stack[S.stack.length - 1] || { name: "home", p: {} };
   function go(name, p = {}, opt = {}) {
@@ -220,6 +237,13 @@
       '<button class="b" data-open="' + esc(i.id) + '" style="text-align:left">' + '<span>' + tag(i) + '</span><h3>' + esc(i.company || i.title) + '</h3>' +
       '<span class="meta"><span class="score">★ ' + i.score + '</span><span class="sep"></span><span>' + esc(place(i)) + '</span><span class="sep"></span><span>' + (KIND[i.kind] || rel(i.date)) + '</span></span></button>' + bmBtn(i) + '</article>';
   }
+  /* Sektör haberi kartı: puan yerine kaynak ve tarih; dokununca orijinal haber açılır */
+  function icard(i) {
+    return '<a class="ncard icard" href="' + esc(i.url) + '" target="_blank" rel="noopener"><span class="thumb">' + scene(i) + '</span>' +
+      '<span class="b"><span>' + tag(i) + (i.lang && i.lang !== "TR" ? ' <span class="tag lang">' + esc(i.lang) + '</span>' : '') + '</span><h3>' + esc(i.title) + '</h3>' +
+      '<span class="meta"><span class="isrc">' + esc(i.source || "") + '</span><span class="sep"></span><span>' + rel(i.date) + '</span></span></span><span class="bm" aria-hidden="true">' + ic("ext", "ic sm") + '</span></a>';
+  }
+  const indPool = () => IND.filter(i => !S.hidden.includes(i._s));
   function pcard(i) {
     return '<article class="pcard"><button class="thumb" data-open="' + esc(i.id) + '" aria-label="' + esc(i.company || i.title) + '">' + scene(i) + '</button>' +
       '<button data-open="' + esc(i.id) + '" style="text-align:left;min-width:0"><h3>' + esc(i.company || i.title) + '</h3><span class="meta"><span class="score">★ ' + i.score + '</span><span class="sep"></span><span>' + SECTORS[i._s].n + '</span></span>' +
@@ -291,6 +315,8 @@
     h += '<section class="hero" aria-roledescription="carousel" aria-label="Öne çıkanlar"><div class="track" id="herotrack">' + hero.map(i => '<button class="slide" data-open="' + esc(i.id) + '">' + scene(i, "h") + '<div class="cap"><span>' + (i.star ? '<span class="tag" style="--c:#E06A00">★ Bölgem</span> ' : '') + tag(i) + '</span><h3>' + esc(i.company || i.title) + '</h3><p>' + esc(i.why || i.summary) + '</p></div></button>').join("") + '</div><div class="dots">' + hero.map((_, k) => '<i class="' + (k ? "" : "on") + '"></i>').join("") + '</div></section>';
     h += '<div class="quick"><button class="qa" data-tab="calc"><span class="qi" style="background:rgba(255,122,0,.16);color:var(--np-amber-400)">' + ic("roller") + '</span><span><b>Boya Hesapla</b><small>Protective sarfiyat</small></span></button><button class="qa" data-go="map"><span class="qi" style="background:rgba(77,184,255,.16);color:var(--np-blue-300)">' + ic("map") + '</span><span><b>Proje Haritası</b><small>' + pool.filter(i => i._c.length && i._c[0] !== GLOBAL).length + ' konumlu haber</small></span></button></div>';
     h += '<div class="h-sec"><h2>Güncel Fırsatlar</h2><button class="more" data-go="opps">Tümü ' + ic("chev", "ic xs") + '</button></div><div class="list">' + rest.slice(0, 6).map(ncard).join("") + '</div>';
+    const ind = indPool().filter(i => S.seg === "all" || S.seg === "star" || i._s === S.seg).sort(byDate);
+    if (ind.length) h += industrySection(ind, 3);
     h += '<p class="foot">Son güncelleme: ' + esc(UPD) + ' · 50+ fırsat puanlı haberler</p></main>';
     return h;
   };
@@ -308,9 +334,24 @@
   // 7 · Sektörler
   V.sectors = () => {
     const pool = visible();
-    return tabNav("Haberler", '<button class="iconbtn fill" data-go="search" aria-label="Ara">' + ic("search") + '</button>') + '<main class="wrap"><p class="lead" style="margin:0 0 14px">Tüm içerik beş ana segmentte toplanır.</p><div class="rows">' +
+    const ind = indPool().sort(byDate);
+    return tabNav("Haberler", '<button class="iconbtn fill" data-go="search" aria-label="Ara">' + ic("search") + '</button>') + '<main class="wrap"><div class="h-sec" style="margin-top:4px"><h2>Fırsat Haberleri</h2></div><p class="lead" style="margin:0 0 14px">Yatırım, proje ve ihale haberleri beş ana segmentte toplanır.</p><div class="rows">' +
       SEC_KEYS.map(k => { const s = SECTORS[k], n = pool.filter(i => i._s === k); const top = n.slice().sort(byScore)[0]; return '<button class="row" data-sector="' + k + '"><span class="ri" style="background:color-mix(in srgb,' + s.c + ' 18%,transparent);color:' + s.c + '">' + ic(s.i) + '</span><span class="rt"><b>' + s.n + '</b><small>' + s.d + (top ? ' · en yüksek ★' + top.score : '') + '</small></span><span class="cnt">' + n.length + '</span>' + ic("chev", "ic sm chev") + '</button>'; }).join("") +
-      '</div></main>';
+      '</div>' + industrySection(ind) + '</main>';
+  };
+  function industrySection(ind, n = 6) {
+    return '<div class="h-sec"><h2>Sektör Haberleri</h2>' + (ind.length > n ? '<button class="more" data-go="industry">Tümü ' + ic("chev", "ic xs") + '</button>' : '') + '</div>' +
+      '<p class="lead" style="margin:-4px 0 12px">Boya ve kaplama dünyasından şirket, ürün, pazar ve regülasyon haberleri.</p>' +
+      '<div class="list">' + (ind.length ? ind.slice(0, n).map(icard).join("") : empty("Sektör haberleri yükleniyor", "Bağlantı yoksa birazdan tekrar dene.", "news")) + '</div>';
+  }
+
+  // 7b · Sektör haberleri (tam liste)
+  V.industry = () => {
+    const pool = indPool().sort(byDate);
+    const keys = ["all"].concat(SEC_KEYS.filter(k => pool.some(i => i._s === k)));
+    const list = S.iseg === "all" ? pool : pool.filter(i => i._s === S.iseg);
+    return nav("Sektör Haberleri", '<button class="iconbtn" data-go="search" aria-label="Ara">' + ic("search") + '</button>', { extra: '<div class="chips" style="margin-top:8px">' + keys.map(k => '<button class="chip" data-iseg="' + k + '" aria-pressed="' + (S.iseg === k) + '">' + (k === "all" ? "Tümü" : PAINT[k]) + ' <span class="n">' + (k === "all" ? pool.length : pool.filter(i => i._s === k).length) + '</span></button>').join("") + '</div>' }) +
+      '<main class="wrap"><div class="list">' + (list.length ? list.map(icard).join("") : empty("Bu filtrede sektör haberi yok", "", "news")) + '</div><p class="foot">Son 30 gün · kaynağa gitmek için habere dokun</p></main>';
   };
 
   // 8 · Projeler
@@ -600,7 +641,7 @@
   document.addEventListener("click", async e => {
     if (suppressClick) { suppressClick = false; e.preventDefault(); return; }
     if (S.segOpen && !e.target.closest(".segdd")) { S.segOpen = false; render(); if (!e.target.closest("[data-tab],[data-go],[data-open],[data-act],[data-save]")) return; }
-    const t = e.target.closest("[data-tab],[data-go],[data-back],[data-open],[data-save],[data-share],[data-seg],[data-kind],[data-proj],[data-sector],[data-ptab],[data-stab],[data-act],[data-locc],[data-locr],[data-loco],[data-city],[data-cmode],[data-m2t],[data-loss],[data-cdel],[data-step]");
+    const t = e.target.closest("[data-tab],[data-go],[data-back],[data-open],[data-save],[data-share],[data-seg],[data-kind],[data-proj],[data-sector],[data-ptab],[data-stab],[data-act],[data-locc],[data-locr],[data-loco],[data-city],[data-cmode],[data-m2t],[data-loss],[data-cdel],[data-step],[data-iseg]");
     if (!t) return;
     const d = t.dataset;
     if (t.tagName === "A") return;
@@ -617,6 +658,7 @@
     if (d.sector) { S.kind = "all"; return go("opps", { sector: d.sector }); }
     if (d.ptab) { cur().p.t = d.ptab; return render(); }
     if (d.stab) { S.savedTab = d.stab; return render(); }
+    if (d.iseg) { S.iseg = d.iseg; return render(); }
     if (d.step) { saveC(); const order = ["calcSurface", "calcSystem", "calcResult"]; const from = order.indexOf(cur().name), to = order.indexOf(d.step); if (to === from) return; S.stack.pop(); S.stack.push({ name: d.step, p: {} }); return render(to < from ? "back" : "fwd"); }
     if (d.city) { cur().p.city = cur().p.city === d.city ? null : d.city; render(); const hs = document.querySelector(".mapbox"); if (hs && cur().p.city) window.scrollTo({ top: hs.getBoundingClientRect().bottom + window.scrollY - 120, behavior: "smooth" }); return; }
     if (d.cmode) { if (d.cmode === "area" && C.mode === "ton" && areaOf() > 0) C.area = Math.round(areaOf()); C.mode = d.cmode; saveC(); return render(); }
