@@ -1,5 +1,10 @@
 // NEWSPENGUEN — RSS/API toplayıcı (Supabase Edge Function)
 // Boya/kaplama haberleri + boya kullanacak potansiyel projeler. Ek kalite kontrolü: 6 saatlik Claude görevi hidden=true işaretler.
+// v15 (2026-12-08): EKAP 429 verdiği için kapatıldı.
+// v14 (2026-12-08): ilk çalışma sonrası: TED CPV genişletmesi geri alındı (yol işleri doldu), TED reg tespiti düzeltildi
+// ("INFRASTRUCTURII" içindeki TUR), 403/404 veren Marine Log, Coatings World, turkchem çıkarıldı, EKAP istekleri seyrekleştirildi.
+// v13 (2026-12-08): yeni kaynaklar: EKAP ve ilan.gov.tr (Türkiye ihaleleri), Riviera, Splash247, Marine Log, gCaptain,
+// SeaNews Türkiye, Enerji Bakanlığı, PCI endüstriyel kaplama, Coatings World, Turkchem RSS'leri; TED'e köprü, liman ve santral CPV'leri.
 // v12 (2026-12-08): PostgREST 1000 satır sınırı yüzünden mevcut kayıtlar eksik okunuyor, title_key çakışması tüm toplu
 // eklemeyi düşürüyordu. Mevcut kayıtlar artık sayfalı okunuyor; toplu ekleme hata verirse satır satır deneniyor.
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -46,7 +51,29 @@ const FEEDS: Feed[] = [
   { id: "dunya", url: "https://www.dunya.com/rss", src: "Dünya", lang: "TR", reg: "tr" },
   { id: "aa-ekonomi", url: "https://www.aa.com.tr/tr/rss/default?cat=ekonomi", src: "Anadolu Ajansı", lang: "TR", reg: "tr" },
   { id: "denizhaber", url: "https://www.denizhaber.net/rss", src: "Deniz Haber", lang: "TR", reg: "tr" },
+  // v13 eklemeleri (Riviera: atıf "Riviera Maritime Media Ltd." kaynak alanında, logo kullanılmaz)
+  { id: "riviera-ship", url: "https://www.rivieramm.com/Syndication/DF.cfm?f=12&ft=10&", src: "Riviera Maritime Media Ltd.", lang: "EN" },
+  { id: "riviera-offshore", url: "https://www.rivieramm.com/Syndication/DF.cfm?f=18&ft=10&", src: "Riviera Maritime Media Ltd.", lang: "EN" },
+  { id: "riviera-owind", url: "https://www.rivieramm.com/Syndication/DF.cfm?f=6&ft=10&", src: "Riviera Maritime Media Ltd.", lang: "EN" },
+  { id: "riviera-ports", url: "https://www.rivieramm.com/Syndication/DF.cfm?f=19&ft=10&", src: "Riviera Maritime Media Ltd.", lang: "EN" },
+  { id: "splash", url: "https://splash247.com/feed/", src: "Splash247", lang: "EN" },
+  { id: "gcaptain", url: "https://gcaptain.com/feed/", src: "gCaptain", lang: "EN" },
+  { id: "seanews", url: "https://www.seanews.com.tr/rss.xml", src: "SeaNews Türkiye", lang: "EN" },
+  { id: "enerji-haber", url: "https://enerji.gov.tr/RSS/17?t=1", src: "Enerji ve Tabii Kaynaklar Bakanlığı", lang: "TR", reg: "tr" },
+  { id: "enerji-duyuru", url: "https://enerji.gov.tr/RSS/15?t=1", src: "Enerji ve Tabii Kaynaklar Bakanlığı", lang: "TR", reg: "tr" },
+  { id: "pci-industrial", url: "https://www.pcimag.com/rss/topic/2634", src: "PCI Magazine", lang: "EN" },
 ];
+
+// Türkiye ihale kaynakları: anahtarsız, sitelerin kendi arama arka uçları (resmi açık API değil). Seyrek istek atılır.
+// EKAP, Supabase sunucularından gelen her isteğe ilk denemede HTTP 429 veriyor (08.12.2026, iki çalışmada da).
+// Bu yüzden kapalı; terim eklenirse yeniden çalışır. Kamu ihaleleri ilan.gov.tr ve 6 saatlik görevin aramasıyla geliyor.
+const EKAP_TERMS: string[] = [];
+const ILAN_TERMS = ["boya", "boyama", "kumlama", "antikorozif", "çelik konstrüksiyon"];
+const TENDER_FEEDS = new Set(["ted", "ekap", "ilan"]);
+const tenderSeg = (t: string) => /gemi|tersane|r[öo]mork[öo]r|iskele|r[ıi]ht[ıi]m|liman|yat /i.test(t) ? "marine" : /toz boya|elektrostatik/i.test(t) ? "powder" : /okul|hastane|konut|bina|lojman|cami|yurt|i[çc] cephe|d[ıi][şs] cephe|badana/i.test(t) ? "deco" : /\bres\b|\bges\b|santral|trafo|enerji|iletim/i.test(t) ? "energy" : "prot";
+const dmy = (d: Date) => `${String(d.getUTCDate()).padStart(2, "0")}.${String(d.getUTCMonth() + 1).padStart(2, "0")}.${d.getUTCFullYear()}`;
+const isoOf = (s: string) => { const m = (s || "").match(/(\d{2})\.(\d{2})\.(\d{4})/); if (m) return `${m[3]}-${m[2]}-${m[1]}`; const t = Date.parse(s); return isNaN(t) ? "" : new Date(t).toISOString().slice(0, 10); };
+const BROWSER = { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36", "Accept-Language": "tr-TR,tr;q=0.9" };
 
 const REGION = /tekirda[gğ]|[çc]erkezk[öo]y|[çc]orlu|ergene|kapakl[ıi]|muratl[ıi]|malkara|hayrabolu|k[ıi]rklareli|l[üu]leburgaz|babaeski|edirne|ke[şs]an|ipsala|uzunk[öo]pr[üu]|enez|saros|trakya|thrace|had[ıi]mk[öo]y|esenyurt|beylikd[üu]z[üu]|silivri|[çc]atalca|arnavutk[öo]y|ba[şs]ak[şs]ehir|ikitelli|avc[ıi]lar|b[üu]y[üu]k[çc]ekmece|sultangazi|esenler|ba[ğg]c[ıi]lar/i;
 const REGION_FALSE = /edirne ?(kap[ıi]|y[öo]n|istikamet|yolu|asfalt|caddesi)|edirne-?istanbul|istanbul-?edirne/gi;
@@ -60,7 +87,7 @@ const SEGRX: [string, RegExp][] = [
   ["corp", /jotun|hempel|akzo|\bppg\b|sherwin|nippon paint|kansai|axalta|basf coat|tikkurila|chugoku|international paint/i],
 ];
 const PAINT=/(^|[^a-zçğıöşü])(boya(?!bat)|boyama|boyan|kaplama|vernik|astar boya|epoksi|epoxy|poli[üu]retan|polyurethane|toz boya|elektrostatik|korozyon|antikoroz|galvaniz|intumescent|int[üu]mesan|yang[ıi]n yal[ıi]t|kumlama|antifoul|paint|coating|coatings|primer|varnish|lacquer|corrosion|anti-corrosi|fireproof|fire protection coat|powder coat|hull coat|marine coat|protective coat|hempa|hempaguard|jotachar|jotamastic|penguard|hardtop|seaforce|chartek|interchar|interseal|steelguard|firetex|jotun|hempel|akzo ?nobel|international paint|\bppg\b|sherwin|nippon paint|kansai|axalta|chugoku|tikkurila|teknos|carboline|rpm international|benjamin moore|asian paints|berger paints|dulux|filli|betek|\bdyo\b|polisan|marshall|dekoratif|decorative paint|permolit|bianca boya)/i;
-const PAINTSRC=/european coatings|pci magazine|coatings world|ted \(eu tenders\)|coatings t[üu]rkiye|paint ?square|ampp/i;
+const PAINTSRC=/european coatings|pci magazine|coatings world|turkchem|ted \(eu tenders\)|coatings t[üu]rkiye|paint ?square|ampp/i;
 const PSIG=/yat[ıi]r[ıi]m|fabrika|tesis|in[şs]a|temel at|ihale|proje|kapasite art|sipari[şs]|kuracak|kurulacak|a[çc][ıi]ld[ıi]|a[çc][ıi]l[ıi][şs]|[çc]ed (olumlu|s[üu]re)|invest|new plant|construction|to build|groundbreak|order(s|ed)? for|contract|tender|expan|commission|newbuild|launch(es|ed) construction/i;
 const PTYPE: [string, RegExp][] = [
  ["marine",/tersane|gemi|yat in[şs]a|yacht|shipyard|vessel|ship ?order|newbuild|tugboat|r[öo]mork[öo]r|feribot|ferry|tanker|bulk carrier|dry ?dock|havuz/i],
@@ -191,13 +218,76 @@ Deno.serve(async () => {
       const cpv = (n["classification-cpv"] || []).join(" ");
       const buyer = Object.values(n["buyer-name"] || {})[0] as string[] | undefined;
       const key = norm(title + " " + n["publication-number"]); if (seen.has(key)) continue; seen.add(key);
-      rows.push({ id: "ted-" + n["publication-number"], seg: /45442200|45442120|45442110/.test(cpv) ? "prot" : "deco", reg: /TUR/.test(JSON.stringify(n)) ? "tr" : "global", lang: "EN", kind: "tender", star: false,
+      rows.push({ id: "ted-" + n["publication-number"], seg: /45442200|45442120|45442110/.test(cpv) ? "prot" : "deco", reg: /"TUR"/.test(JSON.stringify(n)) ? "tr" : "global", lang: "EN", kind: "tender", star: false,
         title, summary: [buyer?.[0] ? `Buyer: ${buyer[0]}` : "", dl ? `Deadline: ${dl}` : "", `Notice ${n["publication-number"]}`].filter(Boolean).join(" · "), source: "TED (EU tenders)", date: (n["publication-date"] || "").slice(0, 10),
         url: `https://ted.europa.eu/en/notice/-/detail/${n["publication-number"]}`, feed: "ted", title_key: key, deadline: dl || null, project: false });
       kept++;
     }
     report["ted"] = `${(j.notices || []).length} okundu / ${kept} alındı`;
   } catch (e) { report["ted"] = "HATA: " + String(e).slice(0, 80); }
+
+  // EKAP: ihale adında arama, ihale tarihi bugünden sonra olanlar
+  {
+    let read = 0, kept = 0; const errs: string[] = [];
+    const today = dmy(new Date());
+    for (const term of EKAP_TERMS) {
+      try {
+        const r = await fetch("https://ekapv2.kik.gov.tr/b_ihalearama/api/Ihale/GetListByParameters", {
+          method: "POST", signal: AbortSignal.timeout(20000),
+          headers: { ...BROWSER, Accept: "application/json", "Content-Type": "application/json", "api-version": "v1", Origin: "https://ekapv2.kik.gov.tr", Referer: "https://ekapv2.kik.gov.tr/ekap/search" },
+          body: JSON.stringify({ searchText: term, filterType: null, ikNdeAra: false, ihaleAdindaAra: true, ihaleIlanindaAra: false, teknikSartnamedeAra: false, idariSartnamedeAra: false, benzerIsMaddesindeAra: false, isinYapilacagiYerMaddesindeAra: false, nitelikTurMiktarMaddesindeAra: false, ihaleBilgilerindeAra: false, sozlesmeTasarisindaAra: false, teklifCetvelindeAra: false,
+            searchType: "GirdigimGibi", iknYili: null, iknSayi: null, ihaleTarihSaatBaslangic: today, ihaleTarihSaatBitis: null, ilanTarihSaatBaslangic: null, ilanTarihSaatBitis: null,
+            yasaKapsami4734List: [], ihaleTuruIdList: [], ihaleUsulIdList: [], ihaleUsulAltIdList: [], ihaleIlIdList: [], ihaleDurumIdList: [], idareIdList: [], ihaleIlanTuruIdList: [], teklifTuruIdList: [], asiriDusukTeklifIdList: [], istisnaMaddeIdList: [], okasBransKodList: [], okasBransAdiList: [], titubbKodList: [], gmdnKodList: [],
+            orderBy: "ihaleTarihi", siralamaTipi: "desc", paginationSkip: 0, paginationTake: 50 }),
+        });
+        if (!r.ok) { errs.push(`${term}: HTTP ${r.status}`); continue; }
+        const j = await r.json();
+        for (const n of j.list || []) {
+          read++;
+          const title = strip(String(n.ihaleAdi || "")), ikn = String(n.ikn || "");
+          if (!title || !ikn || BLOCK.test(title)) continue;
+          const key = norm(title + " " + ikn); if (seen.has(key)) continue; seen.add(key);
+          const il = String(n.ihaleIlAdi || ""), dl = isoOf(String(n.ihaleTarihSaat || ""));
+          if (dl && Date.parse(dl) < Date.now() - 864e5) continue;
+          rows.push({ id: "ekap-" + ikn.replace(/[^0-9a-z]+/gi, "-"), seg: tenderSeg(title), reg: "tr", lang: "TR", kind: "tender", star: isRegion(`${title} ${il}`),
+            title, summary: [n.idareAdi ? `İdare: ${strip(String(n.idareAdi))}` : "", il, dl ? `İhale tarihi: ${dl}` : "", `İKN ${ikn}`].filter(Boolean).join(" · "), source: "EKAP",
+            date: new Date().toISOString().slice(0, 10), url: `https://ekapv2.kik.gov.tr/ekap/search#ikn=${encodeURIComponent(ikn)}`, feed: "ekap", title_key: key, deadline: dl || null, project: false });
+          kept++;
+        }
+      } catch (e) { errs.push(`${term}: ${String((e as Error).message || e).slice(0, 60)}`); }
+      await new Promise((res) => setTimeout(res, 4000));
+    }
+    report["ekap"] = `${read} okundu / ${kept} alındı` + (errs.length ? " · " + errs.slice(0, 3).join("; ") : "");
+  }
+
+  // ilan.gov.tr (Basın İlan Kurumu): başlıkta arama, ilan türü 3 = ihale, son 30 gün
+  {
+    let read = 0, kept = 0; const errs: string[] = [];
+    for (const term of ILAN_TERMS) {
+      try {
+        const r = await fetch("https://www.ilan.gov.tr/api/api/services/app/Ad/AdsByFilter", {
+          method: "POST", signal: AbortSignal.timeout(20000),
+          headers: { ...BROWSER, accept: "text/plain", "content-type": "application/json-patch+json", origin: "https://www.ilan.gov.tr", referer: "https://www.ilan.gov.tr/ilan/tum-ilanlar", "x-request-origin": "IGT-UI", "x-requested-with": "XMLHttpRequest" },
+          body: JSON.stringify({ keys: { t: [term], ats: [3], ppdmin: [dmy(new Date(cutoff))] }, skipCount: 0, maxResultCount: 50 }),
+        });
+        if (!r.ok) { errs.push(`${term}: HTTP ${r.status}`); continue; }
+        const j = await r.json();
+        for (const a of j?.result?.ads || []) {
+          read++;
+          const title = strip(String(a.title || "")), path = String(a.urlStr || "");
+          if (!title || !path || a.isArchived || BLOCK.test(title) || /histokimya|laboratuvar|boyama seti|sa[çc] boya|asans[öo]r/i.test(title)) continue;
+          const key = norm(title + " " + (a.adNo || a.id)); if (seen.has(key)) continue; seen.add(key);
+          const city = String(a.addressCityName || ""), date = isoOf(String(a.publishStartDate || "")) || new Date().toISOString().slice(0, 10);
+          rows.push({ id: "ilan-" + String(a.id || a.adNo), seg: tenderSeg(title), reg: "tr", lang: "TR", kind: "tender", star: isRegion(`${title} ${city} ${a.addressCountyName || ""}`),
+            title, summary: [a.advertiserName ? `İdare: ${strip(String(a.advertiserName))}` : "", [city, a.addressCountyName].filter(Boolean).join(" / "), a.adNo ? `İlan ${a.adNo}` : ""].filter(Boolean).join(" · "), source: "ilan.gov.tr",
+            date, url: path.startsWith("http") ? path : "https://www.ilan.gov.tr" + (path.startsWith("/") ? "" : "/") + path, feed: "ilan", title_key: key, project: false });
+          kept++;
+        }
+      } catch (e) { errs.push(`${term}: ${String((e as Error).message || e).slice(0, 60)}`); }
+      await new Promise((res) => setTimeout(res, 800));
+    }
+    report["ilan"] = `${read} okundu / ${kept} alındı` + (errs.length ? " · " + errs.slice(0, 3).join("; ") : "");
+  }
 
   // Tüm mevcut kayıtlar (title_key tekil kısıtı tüm tabloda geçerli, tarih filtresi yok)
   const ex = await fetchAll((a, b) => sb.from("news_items").select("id,title_key,title").order("id").range(a, b));
@@ -207,7 +297,7 @@ Deno.serve(async () => {
   let dups = 0;
   const fresh = rows.filter((x) => {
     if (exId.has(x.id as string) || exKey.has(x.title_key as string)) return false;
-    if (x.feed === "ted") return true;
+    if (TENDER_FEEDS.has(x.feed as string)) return true;
     const st = stems(x.title as string);
     if (pool.some((p) => nearDup(st, p))) { dups++; return false; }
     pool.push(st); return true;
@@ -229,7 +319,7 @@ Deno.serve(async () => {
   }
   report["eklenemedi"] = failed;
   const all = await fetchAll((a, b) => sb.from("news_items").select("id,title,summary,feed,source,project,reg,star").order("id").range(a, b));
-  const bad = all.filter((x) => BLOCK.test(`${x.title} ${x.summary}`) || BLOCKSRC.test(x.source || "") || (x.feed !== "ted" && !PAINTSRC.test(x.source || "") && !PAINT.test(`${x.title} ${x.source}`) && !projSeg(`${x.title} ${x.summary}`)) || (x.project && x.reg === "global" && !BIG.test(`${x.title} ${x.summary}`)) || (x.feed === "ted" && / – .* – /.test(x.title))).map((x) => x.id);
+  const bad = all.filter((x) => BLOCK.test(`${x.title} ${x.summary}`) || BLOCKSRC.test(x.source || "") || (!TENDER_FEEDS.has(x.feed) && !PAINTSRC.test(x.source || "") && !PAINT.test(`${x.title} ${x.source}`) && !projSeg(`${x.title} ${x.summary}`)) || (x.project && x.reg === "global" && !BIG.test(`${x.title} ${x.summary}`)) || (x.feed === "ted" && / – .* – /.test(x.title))).map((x) => x.id);
   for (let i = 0; i < bad.length; i += 100) await sb.from("news_items").delete().in("id", bad.slice(i, i + 100));
   report["temizlendi"] = bad.length;
   const badSet = new Set(bad);
