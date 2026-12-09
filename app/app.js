@@ -2,7 +2,7 @@
    COATNEWS iOS uygulaması · v2 (Premium Dark)
    Veri: data.js (sitedeki index.html'den derlemede çıkarılır) + Supabase canlı akış.
    Ekranlar: açılış, onboarding, giriş, kayıt, ana sayfa, fırsatlar, sektörler, projeler,
-   proje detayı, haber detayı, konum, proje haritası, hesaplama (giriş, yüzey, sistem, sonuç),
+   proje detayı, haber detayı, konum, hesaplama (giriş, yüzey, sistem, sonuç),
    kayıtlılar, profil ve ayarlar, arama, yeni haberler.
    ========================================================= */
 (function () {
@@ -41,7 +41,6 @@
     eyeoff: '<path d="M3 3l18 18M10.6 5.1A9.7 9.7 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
     check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>', plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>',
     trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
-    map: '<path d="m9 4-6 2.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>',
     gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
     help: '<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',
     info: '<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>',
@@ -96,7 +95,6 @@
     ["Güneydoğu Anadolu", ["Gaziantep", "Kilis", "Adıyaman", "Şanlıurfa", "Diyarbakır", "Mardin", "Batman", "Siirt", "Şırnak"]]
   ];
   const GLOBAL = "Global", MINE = ["İstanbul", "Tekirdağ", "Edirne", "Kırklareli"];
-  const COORD = { "İstanbul": [41.01, 28.97], "Edirne": [41.68, 26.56], "Kırklareli": [41.73, 27.22], "Tekirdağ": [40.98, 27.51], "Çanakkale": [40.15, 26.41], "Kocaeli": [40.77, 29.92], "Yalova": [40.65, 29.27], "Sakarya": [40.78, 30.4], "Bilecik": [40.14, 29.98], "Bursa": [40.19, 29.06], "Balıkesir": [39.65, 27.88], "İzmir": [38.42, 27.14], "Manisa": [38.61, 27.43], "Aydın": [37.85, 27.85], "Denizli": [37.78, 29.09], "Muğla": [37.22, 28.36], "Afyonkarahisar": [38.76, 30.54], "Kütahya": [39.42, 29.98], "Uşak": [38.68, 29.41], "Antalya": [36.9, 30.71], "Isparta": [37.76, 30.55], "Burdur": [37.72, 30.29], "Mersin": [36.81, 34.64], "Adana": [37.0, 35.32], "Hatay": [36.2, 36.16], "Osmaniye": [37.07, 36.25], "Kahramanmaraş": [37.58, 36.94], "Ankara": [39.93, 32.86], "Konya": [37.87, 32.48], "Karaman": [37.18, 33.22], "Aksaray": [38.37, 34.03], "Niğde": [37.97, 34.68], "Nevşehir": [38.62, 34.71], "Kırşehir": [39.15, 34.17], "Kırıkkale": [39.85, 33.51], "Kayseri": [38.73, 35.49], "Sivas": [39.75, 37.02], "Yozgat": [39.82, 34.81], "Çankırı": [40.6, 33.62], "Eskişehir": [39.78, 30.52], "Zonguldak": [41.45, 31.79], "Karabük": [41.2, 32.62], "Bartın": [41.63, 32.34], "Kastamonu": [41.38, 33.78], "Sinop": [42.03, 35.15], "Samsun": [41.29, 36.33], "Ordu": [40.98, 37.88], "Giresun": [40.91, 38.39], "Trabzon": [41.0, 39.72], "Rize": [41.02, 40.52], "Artvin": [41.18, 41.82], "Gümüşhane": [40.46, 39.48], "Bayburt": [40.26, 40.23], "Tokat": [40.31, 36.55], "Amasya": [40.65, 35.83], "Çorum": [40.55, 34.95], "Bolu": [40.74, 31.61], "Düzce": [40.84, 31.16], "Erzurum": [39.9, 41.27], "Erzincan": [39.75, 39.49], "Kars": [40.6, 43.1], "Ardahan": [41.11, 42.7], "Iğdır": [39.92, 44.04], "Ağrı": [39.72, 43.05], "Van": [38.49, 43.38], "Muş": [38.74, 41.49], "Bitlis": [38.4, 42.11], "Bingöl": [38.88, 40.5], "Elazığ": [38.67, 39.22], "Malatya": [38.35, 38.31], "Tunceli": [39.11, 39.55], "Hakkari": [37.58, 43.74], "Gaziantep": [37.07, 37.38], "Kilis": [36.72, 37.12], "Adıyaman": [37.76, 38.28], "Şanlıurfa": [37.16, 38.79], "Diyarbakır": [37.91, 40.24], "Mardin": [37.31, 40.74], "Batman": [37.89, 41.13], "Siirt": [37.93, 41.94], "Şırnak": [37.52, 42.46] };
   const ALIAS = {
     "İstanbul": ["ibb", "iski", "i̇bb", "i̇ski", "çatalca", "silivri", "arnavutköy", "hadımköy", "beyoğlu", "başakşehir", "bayrampaşa", "esenyurt", "büyükçekmece", "küçükçekmece", "avcılar", "beylikdüzü", "eyüpsultan", "sarıyer", "kağıthane", "şişli", "mecidiyeköy", "fatih", "zeytinburnu", "bakırköy", "bağcılar", "güngören", "esenler", "sultangazi", "gaziosmanpaşa", "kadıköy", "üsküdar", "ataşehir", "ümraniye", "maltepe", "kartal", "pendik", "tuzla", "beykoz", "çekmeköy", "sancaktepe", "sultanbeyli", "şile", "avrupa yakası", "anadolu yakası", "asya yakası", "kuzey demir", "inrail"],
     "Tekirdağ": ["çorlu", "çerkezköy", "kapaklı", "ergene", "velimeşe", "hayrabolu", "malkara", "süleymanpaşa", "marmaraereğlisi", "şarköy", "muratlı", "saray"],
@@ -153,7 +151,7 @@
           if (!r.url || urls.has(r.url)) continue; urls.add(r.url);
           DATA.push(enrich({ id: String(r.id), seg: r.seg, reg: r.reg, lang: r.lang, kind: r.kind || null, star: !!r.star, score: +r.score, company: r.company || "", why: r.why || "", title: r.title, summary: r.summary || "", source: r.source, date: (r.date || "").slice(0, 10), url: r.url, deadline: r.deadline || null, project: !!r.project, isNew: (Date.now() - Date.parse(r.date)) < 2 * 864e5 })); n++;
         }
-        if (n && ["home", "opps", "projects", "sectors", "map"].includes(cur().name)) render();
+        if (n && ["home", "opps", "projects", "sectors"].includes(cur().name)) render();
       }).catch(() => { });
   })();
 
@@ -193,7 +191,7 @@
   const initials = () => { const n = displayName().trim(); if (!S.user) return ic("user", "ic"); return esc(n.split(/\s+/).map(x => x[0]).slice(0, 2).join("").toLocaleUpperCase("tr")); };
 
   /* ---------- Yönlendirme ---------- */
-  const TAB_OF = { home: "home", opps: "sectors", industry: "sectors", news: "home", search: "home", sectors: "sectors", projects: "projects", map: "projects", calc: "calc", saved: "more", more: "more" };
+  const TAB_OF = { home: "home", opps: "sectors", industry: "sectors", news: "home", search: "home", sectors: "sectors", projects: "projects", calc: "calc", saved: "more", more: "more" };
   const NO_TAB = ["splash", "onboarding", "login", "signup", "project", "news", "location", "calcSurface", "calcSystem", "calcResult", "profile", "legal", "notifs", "help", "about", "settings", "credits"];
   const cur = () => S.stack[S.stack.length - 1] || { name: "home", p: {} };
   function go(name, p = {}, opt = {}) {
@@ -317,7 +315,7 @@
       segDropdown(pool) + '</header><main class="wrap">';
     if (!list.length) return h + empty("Bu filtrede haber yok", "Konumu ya da filtreyi değiştir.") + '</main>';
     h += '<section class="hero" aria-roledescription="carousel" aria-label="Öne çıkanlar"><div class="track" id="herotrack">' + hero.map(i => '<button class="slide" data-open="' + esc(i.id) + '">' + scene(i, "h") + '<div class="cap"><span>' + (i.star ? '<span class="tag" style="--c:#E06A00">★ Bölgem</span> ' : '') + tag(i) + '</span><h3>' + esc(i.company || i.title) + '</h3><p>' + esc(i.why || i.summary) + '</p></div></button>').join("") + '</div><div class="dots">' + hero.map((_, k) => '<i class="' + (k ? "" : "on") + '"></i>').join("") + '</div></section>';
-    h += '<div class="quick"><button class="qa" data-tab="calc"><span class="qi" style="background:rgba(255,122,0,.16);color:var(--np-amber-400)">' + ic("roller") + '</span><span><b>Boya Hesapla</b><small>Protective sarfiyat</small></span></button><button class="qa" data-go="map"><span class="qi" style="background:rgba(77,184,255,.16);color:var(--np-blue-300)">' + ic("map") + '</span><span><b>Proje Haritası</b><small>' + pool.filter(i => i._c.length && i._c[0] !== GLOBAL).length + ' konumlu haber</small></span></button></div>';
+    h += '<div class="quick"><button class="qa" data-tab="calc"><span class="qi" style="background:rgba(255,122,0,.16);color:var(--np-amber-400)">' + ic("roller") + '</span><span><b>Boya Hesapla</b><small>Protective sarfiyat</small></span></button></div>';
     h += '<div class="h-sec"><h2>Güncel Fırsatlar</h2><button class="more" data-go="opps">Tümü ' + ic("chev", "ic xs") + '</button></div><div class="list">' + rest.slice(0, 6).map(ncard).join("") + '</div>';
     const ind = indPool().filter(i => S.seg === "all" || S.seg === "star" || i._s === S.seg).sort(byDate);
     if (ind.length) h += industrySection(ind, 3);
@@ -363,7 +361,7 @@
     const pool = visible().filter(i => i._isProject);
     const run = pool.filter(i => !i._p), plan = pool.filter(i => i._p);
     const list = (S.proj === "run" ? run : S.proj === "plan" ? plan : pool).slice().sort(byDate);
-    return tabNav("Projeler", '<button class="iconbtn fill" data-go="map" aria-label="Harita">' + ic("map") + '</button>', '<div class="seg" role="group" aria-label="Durum" style="margin-top:12px">' + [["all", "Tümü", pool.length], ["run", "Devam Eden", run.length], ["plan", "Planlanan", plan.length]].map(([k, l, n]) => '<button data-proj="' + k + '" aria-pressed="' + (S.proj === k) + '">' + l + '<span class="n">' + n + '</span></button>').join("") + '</div>') +
+    return tabNav("Projeler", "", '<div class="seg" role="group" aria-label="Durum" style="margin-top:12px">' + [["all", "Tümü", pool.length], ["run", "Devam Eden", run.length], ["plan", "Planlanan", plan.length]].map(([k, l, n]) => '<button data-proj="' + k + '" aria-pressed="' + (S.proj === k) + '">' + l + '<span class="n">' + n + '</span></button>').join("") + '</div>') +
       '<main class="wrap"><div class="list">' + (list.length ? list.map(pcard).join("") : empty("Bu durumda proje yok")) + '</div></main>';
   };
 
@@ -422,34 +420,6 @@
     }
     h += '</div></main><div class="stickybar"><div class="in"><button class="btn" data-act="locApply">Uygula · ' + n + ' haber</button></div></div>';
     return h;
-  };
-
-  // 12 · Proje haritası
-  const PX = (lon, lat) => [(lon - 25.6) * 20.5, (42.4 - lat) * 29];
-  const poly = a => a.map(([lo, la]) => PX(lo, la).map(v => v.toFixed(1)).join(",")).join(" ");
-  const THRACE = [[26.35, 41.75], [26.6, 41.98], [27.5, 42.0], [28.05, 41.95], [28.6, 41.4], [29.05, 41.25], [28.9, 41.02], [28.0, 40.98], [27.5, 40.97], [26.9, 40.55], [26.2, 40.05], [26.4, 40.5], [26.05, 40.75], [26.35, 41.2], [26.6, 41.6]];
-  const ANAT = [[29.1, 41.2], [29.6, 41.18], [30.5, 41.15], [31.8, 41.45], [33.3, 42.0], [35.1, 42.03], [36.3, 41.3], [37.9, 41.05], [39.7, 41.0], [41.5, 41.45], [42.5, 41.55], [43.4, 41.2], [43.6, 40.6], [44.8, 39.7], [44.3, 38.4], [44.7, 37.2], [43.0, 37.3], [41.2, 37.1], [38.0, 36.8], [37.0, 36.7], [36.6, 36.2], [35.9, 35.85], [35.8, 36.3], [36.1, 36.65], [35.0, 36.6], [34.6, 36.8], [33.9, 36.3], [32.8, 36.05], [32.0, 36.5], [30.7, 36.85], [29.6, 36.2], [29.1, 36.6], [28.2, 36.7], [27.4, 37.0], [27.2, 37.8], [26.3, 38.3], [26.8, 38.7], [26.7, 39.3], [26.2, 39.6], [26.3, 40.0], [27.0, 40.4], [28.0, 40.4], [29.0, 40.4], [29.9, 40.75], [29.2, 40.9]];
-  V.map = p => {
-    const pool = visible(), byCity = {};
-    pool.forEach(i => i._c.forEach(c => { if (COORD[c]) (byCity[c] = byCity[c] || []).push(i); }));
-    const sel = p.city, zm = p.zoom === "mm", k = zm ? 3.2 : 1;
-    const globalN = pool.filter(i => i._c[0] === GLOBAL).length;
-    const vb = zm ? "6 4 112 72" : "-6 -10 412 214";
-    let svg = '<svg viewBox="' + vb + '" role="img" aria-label="' + (zm ? "Marmara" : "Türkiye") + ' proje haritası"><defs><pattern id="mdot" width="' + 5 / k + '" height="' + 5 / k + '" patternUnits="userSpaceOnUse"><circle cx="' + 2.5 / k + '" cy="' + 2.5 / k + '" r="' + 1 / k + '" fill="#2E7FD0"/></pattern><radialGradient id="mglow"><stop offset="0" stop-color="#4DB8FF" stop-opacity=".55"/><stop offset="1" stop-color="#4DB8FF" stop-opacity="0"/></radialGradient></defs>' +
-      '<polygon points="' + poly(ANAT) + '" fill="url(#mdot)" stroke="#2F78C8" stroke-width="' + 1 / k + '"/><polygon points="' + poly(THRACE) + '" fill="url(#mdot)" stroke="#2F78C8" stroke-width="' + 1 / k + '"/>';
-    Object.entries(byCity).sort((a, b) => a[1].length - b[1].length).forEach(([c, l]) => {
-      const [x, y] = PX(COORD[c][1], COORD[c][0]), r = (6 + Math.min(8, l.length * 1.2)) / k, on = sel === c, mine = MINE.includes(c);
-      svg += '<g class="bub" data-city="' + c + '" role="button" tabindex="0" aria-label="' + c + ', ' + l.length + ' haber"><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (r + 7 / k) + '" fill="url(#mglow)"/><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r + '" fill="' + (mine ? "#FF7A00" : "#0066FF") + '" stroke="' + (on ? "#fff" : "rgba(255,255,255,.6)") + '" stroke-width="' + (on ? 2.5 : 1.2) / k + '"/><text x="' + x.toFixed(1) + '" y="' + (y + 3.6 / k).toFixed(2) + '" text-anchor="middle" style="font-size:' + (11 / k).toFixed(2) + 'px">' + l.length + '</text>' + (zm ? '<text x="' + x.toFixed(1) + '" y="' + (y + r + 4.2).toFixed(1) + '" text-anchor="middle" class="lbl" style="font-size:3.2px">' + c + '</text>' : '') + '</g>';
-    });
-    svg += '</svg>';
-    const ranked = Object.entries(byCity).sort((a, b) => b[1].length - a[1].length);
-    let below;
-    if (sel) below = '<div class="h-sec"><h2 style="font-size:var(--fs-title3)">' + esc(sel) + ' · ' + (byCity[sel] || []).length + ' haber</h2><button class="more" data-act="mapReset">Kapat ' + ic("x", "ic xs") + '</button></div><div class="list">' + (byCity[sel] || []).slice().sort(byDate).map(pcard).join("") + '</div>';
-    else below = '<div class="h-sec"><h2 style="font-size:var(--fs-title3)">En çok haber olan iller</h2></div><div class="rows">' + ranked.slice(0, 8).map(([c, l]) => '<button class="row" data-city="' + c + '"><span class="ri">' + ic("pin") + '</span><span class="rt"><b>' + c + '</b><small>' + CITY_REGION[c] + ' · en yüksek ★' + Math.max(...l.map(i => i.score)) + '</small></span><span class="cnt">' + l.length + '</span>' + ic("chev", "ic sm chev") + '</button>').join("") + '</div>';
-    return nav("Proje Haritası", '<button class="iconbtn" data-go="location" aria-label="Konum filtresi">' + ic("filter") + '</button>', { large: true }) + '<main class="wrap">' +
-      '<div class="seg" style="margin-bottom:12px"><button data-act="mapTr" aria-pressed="' + !zm + '">Türkiye</button><button data-act="mapMm" aria-pressed="' + zm + '">Marmara</button></div>' +
-      '<div class="mapbox' + (zm ? " zm" : "") + '">' + svg + '</div>' +
-      '<div class="legend"><span><i style="background:#0066FF"></i>Haber sayısı</span><span><i style="background:#FF7A00"></i>Bölgem</span><span>' + ic("globe", "ic xs") + ' Global: ' + globalN + '</span></div>' + below + '</main>';
   };
 
   // Arama
@@ -549,7 +519,7 @@
 
   // Daha fazla
   V.more = () => tabNav("Daha Fazla") + '<main class="wrap"><button class="phead" data-go="profile" style="width:100%"><span class="avatar">' + initials() + '</span><b>' + esc(displayName()) + '</b><small>' + esc(S.user ? S.user.email || "" : "Profil ve hesap") + '</small></button><div class="rows">' +
-    [["bm", "Kayıtlılar", S.saved.length + " haber · " + S.calcs.length + " hesap", "goSaved"], ["map", "Proje Haritası", "Türkiye ve Marmara", "goMap"], ["gear", "Uygulama ayarları", "Segmentler ve konum", "goSettings"], ["bell", "Bildirim tercihleri", "Bölge fırsatları, ihaleler", "notifPrefs"], ["globe", "Dil · Language", window.NPLang && NPLang.get() === "en" ? "English" : "Türkçe", "lang"], ["help", "Yardım ve destek", "Sık sorulanlar, iletişim", "goHelp"], ["info", "Hakkında", "Sürüm " + VERSION + ", gizlilik", "goAbout"]].map(([i, t, s2, a]) => '<button class="row" data-act="' + a + '"><span class="ri">' + ic(i) + '</span><span class="rt"><b>' + t + '</b><small>' + s2 + '</small></span>' + ic("chev", "ic sm chev") + '</button>').join("") + '</div></main>';
+    [["bm", "Kayıtlılar", S.saved.length + " haber · " + S.calcs.length + " hesap", "goSaved"], ["gear", "Uygulama ayarları", "Segmentler ve konum", "goSettings"], ["bell", "Bildirim tercihleri", "Bölge fırsatları, ihaleler", "notifPrefs"], ["globe", "Dil · Language", window.NPLang && NPLang.get() === "en" ? "English" : "Türkçe", "lang"], ["help", "Yardım ve destek", "Sık sorulanlar, iletişim", "goHelp"], ["info", "Hakkında", "Sürüm " + VERSION + ", gizlilik", "goAbout"]].map(([i, t, s2, a]) => '<button class="row" data-act="' + a + '"><span class="ri">' + ic(i) + '</span><span class="rt"><b>' + t + '</b><small>' + s2 + '</small></span>' + ic("chev", "ic sm chev") + '</button>').join("") + '</div></main>';
 
   // 18 · Profil ve ayarlar
   V.profile = () => {
@@ -645,7 +615,7 @@
   document.addEventListener("click", async e => {
     if (suppressClick) { suppressClick = false; e.preventDefault(); return; }
     if (S.segOpen && !e.target.closest(".segdd")) { S.segOpen = false; render(); if (!e.target.closest("[data-tab],[data-go],[data-open],[data-act],[data-save]")) return; }
-    const t = e.target.closest("[data-tab],[data-go],[data-back],[data-open],[data-save],[data-share],[data-seg],[data-kind],[data-proj],[data-sector],[data-ptab],[data-stab],[data-act],[data-locc],[data-locr],[data-loco],[data-city],[data-cmode],[data-m2t],[data-loss],[data-cdel],[data-step],[data-iseg]");
+    const t = e.target.closest("[data-tab],[data-go],[data-back],[data-open],[data-save],[data-share],[data-seg],[data-kind],[data-proj],[data-sector],[data-ptab],[data-stab],[data-act],[data-locc],[data-locr],[data-loco],[data-cmode],[data-m2t],[data-loss],[data-cdel],[data-step],[data-iseg]");
     if (!t) return;
     const d = t.dataset;
     if (t.tagName === "A") return;
@@ -664,7 +634,6 @@
     if (d.stab) { S.savedTab = d.stab; return render(); }
     if (d.iseg) { S.iseg = d.iseg; return render(); }
     if (d.step) { saveC(); const order = ["calcSurface", "calcSystem", "calcResult"]; const from = order.indexOf(cur().name), to = order.indexOf(d.step); if (to === from) return; S.stack.pop(); S.stack.push({ name: d.step, p: {} }); return render(to < from ? "back" : "fwd"); }
-    if (d.city) { cur().p.city = cur().p.city === d.city ? null : d.city; render(); const hs = document.querySelector(".mapbox"); if (hs && cur().p.city) window.scrollTo({ top: hs.getBoundingClientRect().bottom + window.scrollY - 120, behavior: "smooth" }); return; }
     if (d.cmode) { if (d.cmode === "area" && C.mode === "ton" && areaOf() > 0) C.area = Math.round(areaOf()); C.mode = d.cmode; saveC(); return render(); }
     if (d.m2t) { C.m2t = num(d.m2t); saveC(); return render(); }
     if (d.loss) { C.loss = num(d.loss); saveC(); return render(); }
@@ -689,7 +658,6 @@
     if (a === "segDD") { S.segOpen = !S.segOpen; return render(); }
     if (a === "goHome") { if (cur().name === "home") { window.scrollTo({ top: 0, behavior: "smooth" }); return; } return tab("home"); }
     if (a === "goSaved") return go("saved");
-    if (a === "goMap") return go("map");
     if (a === "goLogin") return go("login");
     if (a === "goSettings") return go("settings");
     if (a === "goHelp") return go("help");
@@ -705,8 +673,6 @@
     if (a === "loadCalc") { C = JSON.parse(JSON.stringify(cur().p.calc)); saveC(); return go("calcSurface", {}, { replace: true }); }
     if (a === "delCalc") { S.calcs.splice(+d.k, 1); store.set("calcs", S.calcs); toast("Hesap silindi"); return render(); }
     if (a === "savedCalcs") { S.savedTab = "calcs"; return tab("saved"); }
-    if (a === "mapReset") { cur().p.city = null; return render(); }
-    if (a === "mapTr" || a === "mapMm") { cur().p.zoom = a === "mapMm" ? "mm" : "tr"; return render(); }
   });
 
   document.addEventListener("input", e => {
