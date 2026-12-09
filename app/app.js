@@ -161,7 +161,7 @@
   const IND_JUNK_SRC = /seeking alpha|yahoo|kalkine|marketscreener|ad hoc news|motley|zacks|simply wall|benzinga|marketbeat|nasdaq|investing|borsatek|foreks|bigpara|barchart|marketwatch|globe and mail|finanzen|fidelity|economic times|^hisse$/i;
   // Bölüme girmek için başlıkta sektör terimi ya da sektör yayını şart; köşe yazıları alınmaz
   const IND_NEED = /coating|paint|antifoul|lacquer|varnish|pigment|resin|primer|kaplama|vernik|astar|toz boya|antikoroz|boya (ve |sekt|sanayi|fabrika|[şs]irket|[üu]retic|pazar|devi|marka|tedarik|bayi)|jotun|hempel|akzo|\bppg\b|sherwin|nippon|kansai|axalta|tikkurila|chugoku|carboline|filli|\bdyo\b|polisan|marshall|betek|permolit|bianca/i;
-  const IND_TRADE = /european coatings|pci magazine|turkchem|coatings|paint ?& ?panel|riviera/i;
+  const IND_TRADE = /european coatings|american coatings|pci magazine|turkchem|coatings|paint ?& ?panel|riviera/i;
   const IND_OPINION = /\/(yazi|yazilar|yazar|yazarlar|kose-?yazi\w*|kose-?yazarlari|opinion|column|columns|blog)\//i;
   let IND = [];
   (function industryLive() {

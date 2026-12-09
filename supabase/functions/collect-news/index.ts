@@ -1,5 +1,6 @@
 // NEWSPENGUEN — RSS/API toplayıcı (Supabase Edge Function)
 // Boya/kaplama haberleri + boya kullanacak potansiyel projeler. Ek kalite kontrolü: 6 saatlik Claude görevi hidden=true işaretler.
+// v16 (2026-12-09): AkzoNobel/Axalta: Axalta basın bülteni RSS, EuropaWire (AkzoNobel bültenleri), CHEManager, American Coatings Association, PCI sektör haberleri RSS, Axanzo ve birleşme aramaları.
 // v15 (2026-12-08): EKAP 429 verdiği için kapatıldı.
 // v14 (2026-12-08): ilk çalışma sonrası: TED CPV genişletmesi geri alındı (yol işleri doldu), TED reg tespiti düzeltildi
 // ("INFRASTRUCTURII" içindeki TUR), 403/404 veren Marine Log, Coatings World, turkchem çıkarıldı, EKAP istekleri seyrekleştirildi.
@@ -26,9 +27,10 @@ const FEEDS: Feed[] = [
     ["prot", ['Turkey "steel plant"', 'Turkey "offshore wind"', 'Türkiye factory investment', 'Turkey refinery investment', 'Turkey bridge construction', '"steel structure" contract', '"offshore wind" foundation contract', 'refinery construction contract']],
     ["marine", ['Turkey shipyard', '"new shipyard"', 'shipyard order newbuild']],
     ["powder", ['"aluminium extrusion" plant', '"home appliance" plant investment']],
+    ["corp", ['"Axanzo"', 'AkzoNobel Axalta merger', '"Axalta" coatings news', '"AkzoNobel" coatings news']],
   ] as [string, string[]][]).flatMap(([seg, qs], g) => qs.map((q, i) => ({ id: `bn-${seg}-${g}${i}`, url: GN(q, false), lang: "EN" as const, seg, open: true }))),
   ...([
-    ["corp", ['Jotun Türkiye', 'Jotun boya', '"boya şirketi" satın alma']],
+    ["corp", ['Jotun Türkiye', 'Jotun boya', '"boya şirketi" satın alma', 'AkzoNobel Axalta birleşme', '"AkzoNobel" boya']],
     ["deco", ['"boya sektörü"', '"boya fabrikası"', '"Filli Boya"', '"DYO Boya"', '"Polisan" boya', '"Marshall Boya"', '"dekoratif boya"']],
     ["powder", ['"toz boya"', '"elektrostatik toz"']],
     ["marine", ['"gemi boyası"', 'tersane boya', '"karina boyası"']],
@@ -62,6 +64,12 @@ const FEEDS: Feed[] = [
   { id: "enerji-haber", url: "https://enerji.gov.tr/RSS/17?t=1", src: "Enerji ve Tabii Kaynaklar Bakanlığı", lang: "TR", reg: "tr" },
   { id: "enerji-duyuru", url: "https://enerji.gov.tr/RSS/15?t=1", src: "Enerji ve Tabii Kaynaklar Bakanlığı", lang: "TR", reg: "tr" },
   { id: "pci-industrial", url: "https://www.pcimag.com/rss/topic/2634", src: "PCI Magazine", lang: "EN" },
+  // v16 eklemeleri: AkzoNobel-Axalta birleşmesini yayınlayan kaynaklar (Recep, 09.12.2026)
+  { id: "axalta-ir", url: "https://api.client.notified.com/api/rss/publish/view/41984?type=press", src: "Axalta", lang: "EN" },
+  { id: "europawire", url: "https://news.europawire.eu/feed/", src: "EuropaWire", lang: "EN" },
+  { id: "chemanager", url: "https://chemanager-online.com/en/rss/type/news/", src: "CHEManager", lang: "EN" },
+  { id: "aca", url: "https://www.paint.org/feed/", src: "American Coatings Association", lang: "EN" },
+  { id: "pci-industry", url: "https://www.pcimag.com/rss/topic/2648", src: "PCI Magazine", lang: "EN" },
 ];
 
 // Türkiye ihale kaynakları: anahtarsız, sitelerin kendi arama arka uçları (resmi açık API değil). Seyrek istek atılır.
@@ -87,7 +95,7 @@ const SEGRX: [string, RegExp][] = [
   ["corp", /jotun|hempel|akzo|\bppg\b|sherwin|nippon paint|kansai|axalta|basf coat|tikkurila|chugoku|international paint/i],
 ];
 const PAINT=/(^|[^a-zçğıöşü])(boya(?!bat)|boyama|boyan|kaplama|vernik|astar boya|epoksi|epoxy|poli[üu]retan|polyurethane|toz boya|elektrostatik|korozyon|antikoroz|galvaniz|intumescent|int[üu]mesan|yang[ıi]n yal[ıi]t|kumlama|antifoul|paint|coating|coatings|primer|varnish|lacquer|corrosion|anti-corrosi|fireproof|fire protection coat|powder coat|hull coat|marine coat|protective coat|hempa|hempaguard|jotachar|jotamastic|penguard|hardtop|seaforce|chartek|interchar|interseal|steelguard|firetex|jotun|hempel|akzo ?nobel|international paint|\bppg\b|sherwin|nippon paint|kansai|axalta|chugoku|tikkurila|teknos|carboline|rpm international|benjamin moore|asian paints|berger paints|dulux|filli|betek|\bdyo\b|polisan|marshall|dekoratif|decorative paint|permolit|bianca boya)/i;
-const PAINTSRC=/european coatings|pci magazine|coatings world|turkchem|ted \(eu tenders\)|coatings t[üu]rkiye|paint ?square|ampp/i;
+const PAINTSRC=/european coatings|american coatings|pci magazine|coatings world|turkchem|ted \(eu tenders\)|coatings t[üu]rkiye|paint ?square|ampp/i;
 const PSIG=/yat[ıi]r[ıi]m|fabrika|tesis|in[şs]a|temel at|ihale|proje|kapasite art|sipari[şs]|kuracak|kurulacak|a[çc][ıi]ld[ıi]|a[çc][ıi]l[ıi][şs]|[çc]ed (olumlu|s[üu]re)|invest|new plant|construction|to build|groundbreak|order(s|ed)? for|contract|tender|expan|commission|newbuild|launch(es|ed) construction/i;
 const PTYPE: [string, RegExp][] = [
  ["marine",/tersane|gemi|yat in[şs]a|yacht|shipyard|vessel|ship ?order|newbuild|tugboat|r[öo]mork[öo]r|feribot|ferry|tanker|bulk carrier|dry ?dock|havuz/i],
