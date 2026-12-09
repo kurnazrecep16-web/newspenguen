@@ -157,6 +157,8 @@
   };
   /* Kapsamlar: site (il belli) · national (Türkiye geneli) · abroad (yurt dışı). Odak bölge yalnız site haberlerini süzer. */
   const shown = () => DATA.filter(i => !S.hidden.includes(i._s));
+  // Ayarlarda kapatılan segmentler akıştan sessizce düşmesin: kullanıcıya bir satırla söylenir
+  const hiddenNote = () => S.hidden.length ? '<button class="hidnote" data-act="goSettings">' + ic("eye", "ic xs") + esc(S.hidden.map(k => PAINT[k] || k).join(", ")) + ' gizli · Ayarlar ' + ic("chev", "ic xs") + '</button>' : '';
   const inFocus = i => i._scope === "site" && i._c.some(c => S.loc.has(c));
   const visible = () => shown().filter(i => i._scope !== "abroad" && (!S.loc.size || inFocus(i)));
   const nationalPool = () => shown().filter(i => i._scope === "national");
@@ -297,7 +299,7 @@
     let h = '<header class="navbar"><div class="navrow"><button class="homemark" data-act="goHome" aria-label="Ana Sayfa">' + MARK() + '</button><span class="sp"></span><button class="chg" data-go="location">' + ic("pin", "ic xs") + 'Değiştir</button></div>' +
       '<div class="rhead"><small>' + (S.loc.size === 1 ? "Odak ilin" : S.loc.size ? "Odak bölgen" : "Konum seçilmedi") + '</small><h1>' + esc(focusName()) + '</h1></div>' +
       (cities.length > 1 ? '<div class="chips" style="margin-top:10px">' + ['<button class="chip" data-city="" aria-pressed="' + !S.city + '">Tümü</button>'].concat(cities.sort((a, b) => cnt(b) - cnt(a) || a.localeCompare(b, "tr")).map(c => '<button class="chip" data-city="' + esc(c) + '" aria-pressed="' + (S.city === c) + '">' + esc(c) + '</button>')).join("") + '</div>' : '') +
-      '</header><main class="wrap">';
+      '</header><main class="wrap">' + hiddenNote();
     if (!list.length) {
       const reg = S.loc.size ? CITY_REGION[[...S.loc][0]] : null, regN = reg ? shown().filter(i => i._scope === "site" && i._c.some(c => CITY_REGION[c] === reg)).length : 0;
       h += '<div class="emptyloc">' + ic("pin") + '<b>' + (S.loc.size === 1 ? "Bu ilde" : "Bu bölgede") + ' şu an fırsat yok</b><p>Son 30 günde ' + esc(focusName()) + ' için proje ya da ihale çıkmadı.</p>' +
@@ -336,7 +338,7 @@
     const list = (k === "tender" ? base.filter(i => i.kind === "tender") : k === "proj" ? base.filter(i => i._isProject) : base).slice().sort(byDate);
     let h = tabNav("Haberler", '<button class="iconbtn fill" data-go="search" aria-label="Ara">' + ic("search") + '</button>',
       '<div class="seg" role="group" aria-label="Kapsam" style="margin-top:10px">' + scopes.map(([s2, l]) => '<button data-scope="' + s2 + '" aria-pressed="' + (S.scope === s2) + '">' + esc(l) + '</button>').join("") + '</div>' +
-      '<div class="chips" style="margin-top:10px">' + kinds.map(([kk, l]) => '<button class="chip" data-kind="' + kk + '" aria-pressed="' + (k === kk) + '">' + l + '</button>').join("") + '</div>') + '<main class="wrap">';
+      '<div class="chips" style="margin-top:10px">' + kinds.map(([kk, l]) => '<button class="chip" data-kind="' + kk + '" aria-pressed="' + (k === kk) + '">' + l + '</button>').join("") + '</div>') + '<main class="wrap">' + hiddenNote();
     if (k === "ind") return h + '<div class="list">' + (ind.length ? ind.sort(byDate).map(icard).join("") : empty("Sektör haberi yok", "", "news")) + '</div></main>';
     if (!list.length) return h + empty("Bu kapsamda haber yok", "Kapsamı ya da filtreyi değiştir.") + '</main>';
     if (S.scope === "world") {

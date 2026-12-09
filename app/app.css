@@ -512,3 +512,4 @@ img.scene{display:block;width:100%;height:100%;object-fit:cover}
 .rad{width:22px;height:22px;border-radius:50%;border:2px solid var(--np-line-2);flex:none;margin-left:10px}
 .rad.on{border:7px solid var(--np-blue-500)}
 .rows .cities{padding-left:16px}
+.hidnote{display:flex;align-items:center;gap:6px;margin:10px 0 4px;padding:8px 12px;border-radius:var(--r-sm);background:rgba(255,122,0,.12);color:var(--np-amber-400);font-size:var(--fs-foot);font-weight:600;width:100%;text-align:left}
