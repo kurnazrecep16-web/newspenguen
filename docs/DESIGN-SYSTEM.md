@@ -37,12 +37,12 @@ Montserrat (başlık, menü, buton) · Inter (arayüz, gövde) · Source Serif 4
 
 ## Menü
 
-Ana Sayfa · Haberler (segmentler) · Projeler · Hesapla · Daha Fazla (Kayıtlılar, harita, ayarlar, dil, yardım, hakkında). Arama Ana Sayfa üst çubuğunda. Misafir okuma açık; TR/EN tercih saklanır.
+Ana Sayfa · Haberler (segmentler) · Projeler · Hesapla · Daha Fazla (Kayıtlılar, ayarlar, dil, yardım, hakkında). Arama Ana Sayfa üst çubuğunda. Misafir okuma açık; TR/EN tercih saklanır.
 
 ## Boşluk, köşe, gölge
 
 - 4 pt ızgara: 4 · 8 · 12 · 16 · 20 · 24 · 32 · 40. Ekran kenar boşluğu 20 pt.
-- Köşe yarıçapı: 8 (etiket) · 12 (giriş alanı) · 14 (buton, satır grubu) · 18 (kart) · 24 (büyük kart, harita) · tam (çip).
+- Köşe yarıçapı: 8 (etiket) · 12 (giriş alanı) · 14 (buton, satır grubu) · 18 (kart) · 24 (büyük kart) · tam (çip).
 - Gölge: kart `0 10px 30px rgba(0,0,0,.35)`, birincil buton `0 10px 26px rgba(47,107,255,.38)`.
 - Dokunma hedefi en az 44×44 pt. Güvenli alanlar `env(safe-area-inset-*)` ile.
 
@@ -58,7 +58,6 @@ Ana Sayfa · Haberler (segmentler) · Projeler · Hesapla · Daha Fazla (Kayıtl
 | Kartlar | `.ncard` (haber), `.pcard` (proje), `.card`, `.hero/.slide` | Konuya uygun vektör görsel (`scenes.js`) |
 | Liste satırı | `.rows`, `.row`, `.ri`, `.rt`, `.cnt` | iOS gruplu liste |
 | Detay | `.dhero`, `.dtitle`, `.facts`, `.why`, `.related` | |
-| Harita | `.mapbox`, `.bub`, `.legend` | Türkiye / Marmara yakınlaştırma |
 | Hesaplama | `.steps`, `.opt`, `.pills`, `.layer`, `.film`, `.result`, `.kpis`, `.lres` | |
 | Alt sayfa ve bildirim | `.sheet`, `.toast` | |
 

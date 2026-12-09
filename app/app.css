@@ -183,7 +183,7 @@ input,textarea{font:inherit;color:inherit}
 .dots i.on{width:18px;background:#fff}
 
 /* Hızlı erişim */
-.quick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:var(--s4)}
+.quick{display:grid;grid-template-columns:1fr;gap:10px;margin-top:var(--s4)}
 .qa{display:flex;align-items:center;gap:10px;padding:12px;min-width:0;border-radius:var(--r-lg);background:var(--np-night-700);border:1px solid var(--np-line);text-align:left}
 .qa>span:last-child{min-width:0}
 .qa .qi{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto}
@@ -241,20 +241,6 @@ input,textarea{font:inherit;color:inherit}
 .pcard h3{margin:0 0 4px;font-size:15px;line-height:1.28;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .status{display:inline-flex;align-items:center;gap:5px;font-size:var(--fs-cap);font-weight:600}
 .status::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--st,var(--np-green-400))}
-
-/* Harita */
-.mapbox{position:relative;border-radius:var(--r-xl);overflow:hidden;background:radial-gradient(90% 90% at 50% 40%,#12305A,#081A33);border:1px solid var(--np-line);aspect-ratio:412/214}
-.mapbox.zm{aspect-ratio:112/72}
-.bub text.lbl{font-weight:600;fill:#C9D4E3}
-.mapbox svg{width:100%;height:100%;display:block}
-.bub{cursor:pointer}
-.bub text{font:800 12px var(--font);fill:#fff}
-.mapctl{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:8px}
-.mapctl button{width:44px;height:44px;border-radius:14px;background:rgba(7,21,43,.7);border:1px solid var(--np-line);display:grid;place-items:center;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-.mapsheet{position:absolute;left:10px;right:10px;bottom:10px;border-radius:var(--r-lg);background:rgba(10,20,51,.94);border:1px solid var(--np-line-2);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:8px;max-height:52%;overflow:auto}
-.mapsheet .hd{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 8px;font-size:var(--fs-sub);font-weight:700}
-.legend{display:flex;gap:14px;font-size:var(--fs-cap);color:var(--np-grey-300);margin:10px 2px 0;flex-wrap:wrap}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 
 /* Konum ekranı */
 .search{display:flex;align-items:center;gap:10px;height:46px;padding:0 14px;border-radius:var(--r-sm);background:var(--np-night-600);border:1px solid var(--np-line)}
@@ -415,7 +401,7 @@ body{background:#F5F7FA}
 .iconbtn{color:var(--ink)}
 .iconbtn.fill{background:#fff;border:1px solid var(--np-line);box-shadow:var(--sh-card)}
 .iconbtn .dot{box-shadow:0 0 0 2px #fff}
-.card,.ncard,.pcard,.qa,.locbar,.rows,.rel,.layer,.ccalc,.opt,.mapbox{box-shadow:var(--sh-card)}
+.card,.ncard,.pcard,.qa,.locbar,.rows,.rel,.layer,.ccalc,.opt{box-shadow:var(--sh-card)}
 .ncard,.pcard,.qa,.locbar,.rows,.rel,.layer,.ccalc,.card{border-color:rgba(11,31,59,.06)}
 .chip{background:#fff;border-color:rgba(11,31,59,.08);color:var(--np-grey-300)}
 .seg,.steps{background:#EBEFF5;border-color:transparent}
@@ -446,10 +432,6 @@ body{background:#F5F7FA}
 .toast{background:var(--ink);color:#fff;border-color:transparent}
 .stickybar{background:linear-gradient(0deg,#F5F7FA 60%,rgba(245,247,250,0))}
 .langpill{background:#fff;border-color:rgba(11,31,59,.12);color:var(--ink);backdrop-filter:none;-webkit-backdrop-filter:none}
-.mapbox{background:linear-gradient(180deg,#EAF3FF,#DCEBFF);border-color:rgba(0,102,255,.12)}
-.mapsheet{background:rgba(255,255,255,.96)}
-.mapctl button{background:rgba(255,255,255,.9);color:var(--ink)}
-.bub text.lbl{fill:#4A5A73}
 @media (min-width:600px){body{box-shadow:0 0 0 1px rgba(11,31,59,.08)}}
 
 /* Görsel üzerindeki koyu alanlar */
