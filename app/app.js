@@ -161,13 +161,17 @@
   // Toplayıcının boya filtresinden geçen, proje/ihale olmayan haberler; borsa yorumu ve alakasız içerik ayrıca elenir.
   const IND_JUNK = /\bstock\b|shares?\b|price target|\brating|upgrade|downgrade|overvalued|undervalued|fully valued|valuation|dividend|phantom|earnings call|transcript|investors?\b|hisse|pay al[ıi]m|borsa|temett[üu]|[çc]ekili[şs]|kampanya|kurs(u|lar)?\b|tuval|boyama kitab|sanat|resim|oyuncak|makyaj|\boje\b|sa[çc] boya|kozmetik|\bhair\b|tattoo|d[öo]vme|graffiti|grafiti|mural|kaza(s[ıi]|da)\b|yang[ıi]n [çc][ıi]kt|recall|wall street|analyst|\betf|bargain|fully priced|share price|buyback|notes offering|bond (issue|offering)|earnings|financial results|profit forecast|color of the month|colou?r palette|palette that|at[öo]lye|etkinli[ğk]|badanac[ıi]l[ıi]k|do[ğg]al boya/i;
   const IND_JUNK_SRC = /seeking alpha|yahoo|kalkine|marketscreener|ad hoc news|motley|zacks|simply wall|benzinga|marketbeat|nasdaq|investing|borsatek|foreks|bigpara|barchart|marketwatch|globe and mail|finanzen|fidelity|economic times|^hisse$/i;
+  // Bölüme girmek için başlıkta sektör terimi ya da sektör yayını şart; köşe yazıları alınmaz
+  const IND_NEED = /coating|paint|antifoul|lacquer|varnish|pigment|resin|primer|kaplama|vernik|astar|toz boya|antikoroz|boya (ve |sekt|sanayi|fabrika|[şs]irket|[üu]retic|pazar|devi|marka|tedarik|bayi)|jotun|hempel|akzo|\bppg\b|sherwin|nippon|kansai|axalta|tikkurila|chugoku|carboline|filli|\bdyo\b|polisan|marshall|betek|permolit|bianca/i;
+  const IND_TRADE = /european coatings|pci magazine|turkchem|coatings|paint ?& ?panel|riviera/i;
+  const IND_OPINION = /\/(yazi|yazilar|yazar|yazarlar|kose-?yazi\w*|kose-?yazarlari|opinion|column|columns|blog)\//i;
   let IND = [];
   (function industryLive() {
     const since = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
     fetch(SUPA_URL + "/rest/v1/news_items?select=id,seg,reg,lang,kind,title,summary,source,date,url&project=eq.false&feed=not.in.(ted,ekap,ilan)&and=(or(kind.is.null,kind.neq.tender),or(hide_reason.is.null,hide_reason.neq.tekrar))&date=gte." + since + "&order=date.desc&limit=200", { headers: { apikey: SUPA_KEY } })
       .then(r => r.ok ? r.json() : []).then(rows => {
         const seenT = new Set(), urls = new Set(DATA.map(i => i.url));
-        IND = (rows || []).filter(r => r.url && r.title && !urls.has(r.url) && !IND_JUNK.test(r.title + " " + (r.summary || "")) && !IND_JUNK_SRC.test(r.source || ""))
+        IND = (rows || []).filter(r => r.url && r.title && !urls.has(r.url) && !IND_JUNK.test(r.title + " " + (r.summary || "")) && !IND_JUNK_SRC.test(r.source || "") && !IND_OPINION.test(r.url) && (IND_TRADE.test(r.source || "") || IND_NEED.test(r.title)))
           .filter(r => { const k = lc(r.title).replace(/[^a-z0-9çğıöşü]+/g, " ").trim().slice(0, 60); if (seenT.has(k)) return false; seenT.add(k); return true; })
           .map(r => enrich({ id: "ind-" + r.id, seg: r.seg, reg: r.reg, lang: r.lang, kind: r.kind || null, title: r.title, summary: r.summary || "", source: r.source || "", date: (r.date || "").slice(0, 10), url: r.url, project: false, score: 0, company: "", why: "" }));
         if (["home", "sectors", "industry"].includes(cur().name)) render();
