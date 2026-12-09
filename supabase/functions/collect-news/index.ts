@@ -1,5 +1,6 @@
 // NEWSPENGUEN — RSS/API toplayıcı (Supabase Edge Function)
 // Boya/kaplama haberleri + boya kullanacak potansiyel projeler. Ek kalite kontrolü: 6 saatlik Claude görevi hidden=true işaretler.
+// v17 (2026-12-09): Türkçe kaynaklar: Sanayi Gazetesi, SteelRadar, Emlakkulisi, Dünya Enerji Konseyi Türkiye, Ekonomist RSS; Ekonomi Gazetesi vb. için Bing site aramaları.
 // v16 (2026-12-09): AkzoNobel/Axalta: Axalta basın bülteni RSS, EuropaWire (AkzoNobel bültenleri), CHEManager, American Coatings Association, PCI sektör haberleri RSS, Axanzo ve birleşme aramaları.
 // v15 (2026-12-08): EKAP 429 verdiği için kapatıldı.
 // v14 (2026-12-08): ilk çalışma sonrası: TED CPV genişletmesi geri alındı (yol işleri doldu), TED reg tespiti düzeltildi
@@ -40,6 +41,7 @@ const FEEDS: Feed[] = [
     ["prot", ['"fabrika yatırımı"', '"kapasite artışı" yatırım', '"ÇED olumlu"', 'YEKA ihale', '"RES projesi"', '"GES projesi"', '"köprü" ihale', '"çelik konstrüksiyon"', '"organize sanayi" yeni fabrika', 'rafineri yatırım', '"veri merkezi" yatırım', 'liman yatırımı',
       'Tekirdağ fabrika', 'Çerkezköy fabrika', 'Çorlu fabrika', 'Kırklareli yatırım', 'Lüleburgaz fabrika', 'Edirne yatırım', 'Hadımköy fabrika', 'Esenyurt fabrika', 'Silivri yatırım', 'Arnavutköy fabrika', 'Ergene OSB', 'Velimeşe OSB']],
     ["prot", ['"endüstriyel boya"', '"koruyucu boya"', '"boyama işi" ihale', '"boya işi" ihale', 'antikorozif boya', '"kumlama ve boya"', '"yangın yalıtım" boya', 'epoksi "zemin kaplama"', 'köprü boyama', 'boya Tekirdağ', 'boya Kırklareli', 'boya Edirne', '"boya" yatırım fabrika']],
+    ["corp", ['site:ekonomigazetesi.com boya', 'site:ekonomigazetesi.com fabrika yatırım', 'site:steelradar.com çelik', 'site:ekonomist.com.tr boya', 'site:sanayigazetesi.com.tr boya', 'site:sanayigazetesi.com.tr fabrika yatırımı', 'site:emlakkulisi.com proje inşaat']],
   ] as [string, string[]][]).flatMap(([seg, qs], g) => qs.map((q, i) => ({ id: `bn-tr-${seg}-${g}${i}`, url: GN(q, true), lang: "TR" as const, reg: "tr" as const, seg, open: true }))),
   { id: "eurocoat", url: "https://www.european-coatings.com/feed/", src: "European Coatings", lang: "EN" },
   { id: "pci", url: "https://www.pcimag.com/rss/topic/2646-breaking-news", src: "PCI Magazine", lang: "EN" },
@@ -70,6 +72,10 @@ const FEEDS: Feed[] = [
   { id: "chemanager", url: "https://chemanager-online.com/en/rss/type/news/", src: "CHEManager", lang: "EN" },
   { id: "aca", url: "https://www.paint.org/feed/", src: "American Coatings Association", lang: "EN" },
   { id: "pci-industry", url: "https://www.pcimag.com/rss/topic/2648", src: "PCI Magazine", lang: "EN" },
+  // v17 eklemeleri: Türkçe kaynaklar (Recep, 09.12.2026). Sanayi Gazetesi ve SteelRadar RSS 403, Emlakkulisi 523 verdi;
+  // bu siteler Bing site aramasıyla alınıyor.
+  { id: "wec-tr", url: "https://www.worldenergy.org.tr/cat/energy-news/feed/", src: "Dünya Enerji Konseyi Türkiye", lang: "TR", reg: "tr" },
+  { id: "ekonomist", url: "https://www.ekonomist.com.tr/rss", src: "Ekonomist", lang: "TR", reg: "tr" },
 ];
 
 // Türkiye ihale kaynakları: anahtarsız, sitelerin kendi arama arka uçları (resmi açık API değil). Seyrek istek atılır.
