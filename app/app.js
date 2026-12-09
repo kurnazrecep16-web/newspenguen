@@ -207,21 +207,22 @@
     ["bridge", "Pavshinsky cable-stayed bridge, Krasnogorsk", "Gennady Grachev", "CC BY 2.0", "https://commons.wikimedia.org/wiki/File:Pavshinsky_cable-stayed_bridge,_Krasnogorsk_(19187612931).jpg", "https://creativecommons.org/licenses/by/2.0/"]
   ];
   /* Gerçek fotoğraflar (COATNEWS tasarımı): yalnızca haberin konusu fotoğrafla eşleşiyorsa; yoksa konuya göre çizim */
-  const PHOTO_OF = { ship: "ship", port: "ship", wind: "wind", offshore: "wind", bridge: "bridge", refinery: "refinery", pipeline: "refinery", building: "building", plant: "plant", tank: "tank" };
+  // Konuya en yakın gerçek fotoğraf; karşılığı olmayan konularda çizim yerine sade marka kartı
+  const PHOTO_OF = { ship: "ship", port: "ship", wind: "wind", offshore: "wind", bridge: "bridge", rail: "bridge", road: "bridge", tunnel: "bridge", refinery: "refinery", pipeline: "refinery", building: "building", airport: "building", plant: "plant", grid: "plant", solar: "plant", tank: "tank", water: "tank" };
   const photoSrc = n => (window.NP_PHOTOS && window.NP_PHOTOS[n]) || ((window.NP_PHOTO_BASE || "photos/") + n + ".jpg");
   const photoImg = n => '<img class="scene" src="' + photoSrc(n) + '" alt="" loading="lazy" decoding="async">';
   const photoFor = i => PHOTO_OF[i._t] || (i._t === "factory" && i.seg === "powder" ? "powder" : "");
-  const scene = (i, k = "") => { const n = photoFor(i); return n ? photoImg(n) : NS.sceneSVG(i._t, i.id + k); };
+  const scene = (i, k = "") => { const n = photoFor(i); return n ? photoImg(n) : '<span class="scene ptile" style="--c:' + SECTORS[i._s].c + '">' + ic(SECTORS[i._s].i) + '<em>' + esc(NS.TOPIC_LABEL[i._t] || SECTORS[i._s].n) + '</em></span>'; };
   function place(i) {
     const L = i._L || {};
     if (i._scope === "abroad") return [L.district, COUNTRY_NAME[L.country] || (L.country ? L.country : "Yurt dışı")].filter(Boolean).join(", ");
     if (i._scope === "national" || !i._c.length) return "Türkiye geneli";
     return i._c.length === 1 ? i._c[0] + (L.district ? " · " + L.district : "") : i._c.length <= 3 ? i._c.join(", ") : i._c.length + " il";
   }
-  /* Sade liste kartı: başlık + konum; segment yalnız renkli nokta */
+  /* Liste kartı: üstte görsel (segment etiketiyle), altında başlık + konum */
   function lcard(i) {
     const when = i.deadline ? "son teklif " + fdate(i.deadline) : rel(i.date);
-    return '<button class="lcard" data-open="' + esc(i.id) + '"><i style="--c:' + SECTORS[i._s].c + '" aria-hidden="true"></i><span><b>' + esc(i.company || i.title) + '</b><small>' + ic("pin", "ic xs") + esc(place(i)) + ' · ' + esc(when) + '</small></span></button>';
+    return '<button class="lcard" data-open="' + esc(i.id) + '"><span class="lim">' + scene(i) + '<i style="--c:' + SECTORS[i._s].c + '">' + esc(SECTORS[i._s].n) + '</i></span><span class="lt"><b>' + esc(i.company || i.title) + '</b><small>' + ic("pin", "ic xs") + esc(place(i)) + ' · ' + esc(when) + '</small></span></button>';
   }
   function ncard(i) {
     return '<article class="ncard"><button class="thumb" data-open="' + esc(i.id) + '" aria-label="' + esc(i.company || i.title) + '">' + scene(i) + '</button>' +
@@ -296,7 +297,7 @@
     if (S.city && !cities.includes(S.city)) S.city = null;
     const list = S.city ? pool.filter(i => i._c.includes(S.city)) : pool;
     const nat = nationalPool().length, abr = abroadPool().length;
-    let h = '<header class="navbar"><div class="navrow"><button class="homemark" data-act="goHome" aria-label="Ana Sayfa">' + MARK() + '</button><span class="sp"></span><button class="chg" data-go="location">' + ic("pin", "ic xs") + 'Değiştir</button></div>' +
+    let h = '<header class="navbar"><div class="navrow"><button class="brand" data-act="goHome" aria-label="Ana Sayfa">' + MARK() + '<span><b>COAT<span style="color:var(--np-blue-500)">NEWS</span></b><small>Global Coatings Media</small></span></button><button class="chg" data-go="location">' + ic("pin", "ic xs") + 'Değiştir</button></div>' +
       '<div class="rhead"><small>' + (S.loc.size === 1 ? "Odak ilin" : S.loc.size ? "Odak bölgen" : "Konum seçilmedi") + '</small><h1>' + esc(focusName()) + '</h1></div>' +
       (cities.length > 1 ? '<div class="chips" style="margin-top:10px">' + ['<button class="chip" data-city="" aria-pressed="' + !S.city + '">Tümü</button>'].concat(cities.sort((a, b) => cnt(b) - cnt(a) || a.localeCompare(b, "tr")).map(c => '<button class="chip" data-city="' + esc(c) + '" aria-pressed="' + (S.city === c) + '">' + esc(c) + '</button>')).join("") + '</div>' : '') +
       '</header><main class="wrap">' + hiddenNote();
@@ -306,7 +307,7 @@
         (reg && regN && focusName() !== reg ? '<button class="btn" data-lreg="' + esc(reg) + '">' + esc(reg) + '\'nın tümünü göster</button>' : '<button class="btn" data-go="location">Konumu değiştir</button>') + '</div>';
     } else {
       const top = list[0];
-      h += '<button class="lhero" data-open="' + esc(top.id) + '">' + scene(top, "h") + '<span class="cap"><b>' + esc(top.company || top.title) + '</b><small>' + ic("pin", "ic xs") + esc(place(top)) + '</small></span></button>';
+      h += '<button class="lhero" data-open="' + esc(top.id) + '">' + scene(top, "h") + '<span class="cap"><i style="--c:' + SECTORS[top._s].c + '">' + esc(SECTORS[top._s].n) + '</i><b>' + esc(top.company || top.title) + '</b><small>' + ic("pin", "ic xs") + esc(place(top)) + ' · ' + esc(top.deadline ? "son teklif " + fdate(top.deadline) : rel(top.date)) + '</small></span></button>';
       if (list.length > 1) h += '<div class="h-sec"><h2>Son fırsatlar</h2>' + (list.length > 9 ? '<button class="more" data-go="opps">' + list.length + ' fırsat ' + ic("chev", "ic xs") + '</button>' : '') + '</div><div class="llist">' + list.slice(1, 9).map(lcard).join("") + '</div>';
     }
     if (S.loc.size && (nat || abr)) h += '<button class="morelink" data-act="goScope">' + (nat ? 'Türkiye geneli ' + nat : '') + (nat && abr ? ' · ' : '') + (abr ? 'Dünya ' + abr : '') + ' ' + ic("chev", "ic xs") + '</button>';
