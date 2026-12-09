@@ -32,12 +32,12 @@ ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id && wait.has(m.id)) 
 const send = (method, params = {}) => new Promise(r => { const i = ++id; wait.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
 const js = async expr => { const r = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true }); return r.result && r.result.result && r.result.result.value; };
 
-let n = 0;
+let n = 0, fails = 0;
 async function shot(name) {
   await sleep(1800);
   const f = `${out}/${String(++n).padStart(2, "0")}-${name}.png`;
-  execFileSync("bash", ["-c", `adb exec-out screencap -p > "${f}"`]);
-  console.log("ekran:", f);
+  try { execFileSync("bash", ["-c", `adb exec-out screencap -p > "${f}"`]); console.log("ekran:", f); }
+  catch (e) { console.log("ekran alınamadı:", f, String(e.stderr || e.message).trim()); fails++; if (fails >= 3) throw new Error("emülatör yanıt vermiyor"); }
 }
 
 for (let i = 0; i < 20 && !(await js("!!window.NPApp")); i++) await sleep(1000);

@@ -97,7 +97,8 @@ jobs:
           status: ${{ (github.event.inputs.track || 'internal') == 'production' && 'draft' || 'completed' }}
 
   emulator:
-    # Uygulamayı gerçek bir Android emülatöründe açar, ekran görüntüleri ve kısa video kaydeder.
+    # Uygulamayı gerçek bir Android emülatöründe açar ve ekran görüntüleri alır.
+    # (Eşzamanlı ekran kaydı yazılım GPU'lu emülatörü çökertiyordu, kaldırıldı.)
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -115,23 +116,22 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Emülatörde çalıştır
+      - name: Emülatörde çalıştır (ekran görüntüleri)
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
           target: google_apis
           arch: x86_64
           profile: pixel_7
+          ram-size: 4096M
+          disk-size: 4096M
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
             adb install -r app-debug.apk
             adb shell settings put system screen_off_timeout 600000
-            adb shell "screenrecord --time-limit 90 /sdcard/coatnews.mp4" & sleep 2
             adb shell monkey -p io.github.kurnazrecep16.coatnews -c android.intent.category.LAUNCHER 1
             node scripts/android/emulator-tour.mjs emulator-shots
-            sleep 3; adb shell pkill -INT screenrecord || true; sleep 4
-            adb pull /sdcard/coatnews.mp4 emulator-shots/coatnews-emulator.mp4 || true
             adb logcat -d -s Capacitor:* chromium:* > emulator-shots/logcat.txt || true
       - uses: actions/upload-artifact@v4
         if: always()
