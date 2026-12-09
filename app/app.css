@@ -542,3 +542,13 @@ img.scene{display:block;width:100%;height:100%;object-fit:cover}
 .ptile .ic{width:44px;height:44px;opacity:.9;color:color-mix(in srgb,var(--c) 70%,#fff)}
 .ptile em{font-style:normal;font-family:var(--font-display);font-weight:700;font-size:13px;color:rgba(255,255,255,.78)}
 .lhero .ptile,.lcard .lim .ptile{position:absolute;inset:0}
+
+/* Ana sayfa: sektör haberleri şeridi */
+.ind-sec{border-top:0;padding-top:0;margin-top:6px}
+.strip-ind{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--gutter);scrollbar-width:none;margin:0 calc(-1 * var(--gutter)) 18px;padding:2px var(--gutter) 4px}
+.strip-ind::-webkit-scrollbar{display:none}
+.scard{flex:0 0 232px;scroll-snap-align:start;text-align:left;border-radius:var(--r-lg);overflow:hidden;background:var(--np-night-700);border:1px solid var(--np-line);box-shadow:var(--sh-card)}
+.scard .lim{position:relative;display:block;height:118px;background:#0B1F3B;overflow:hidden}
+.scard .lim .scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scard b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:10px 12px 0;font-family:var(--font-serif);font-size:15px;line-height:1.3;font-weight:600;min-height:58px}
+.scard small{display:block;margin:6px 12px 12px;font-size:var(--fs-cap);color:var(--np-grey-500);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

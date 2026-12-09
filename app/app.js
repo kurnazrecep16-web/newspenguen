@@ -301,6 +301,9 @@
       '<div class="rhead"><small>' + (S.loc.size === 1 ? "Odak ilin" : S.loc.size ? "Odak bölgen" : "Konum seçilmedi") + '</small><h1>' + esc(focusName()) + '</h1></div>' +
       (cities.length > 1 ? '<div class="chips" style="margin-top:10px">' + ['<button class="chip" data-city="" aria-pressed="' + !S.city + '">Tümü</button>'].concat(cities.sort((a, b) => cnt(b) - cnt(a) || a.localeCompare(b, "tr")).map(c => '<button class="chip" data-city="' + esc(c) + '" aria-pressed="' + (S.city === c) + '">' + esc(c) + '</button>')).join("") + '</div>' : '') +
       '</header><main class="wrap">' + hiddenNote();
+    // Sektör haberleri: üstte yatay şerit (genel boya ve kaplama haberleri, konumdan bağımsız)
+    const ind = indPool().sort(byDate).slice(0, 10);
+    if (ind.length) h += '<div class="h-sec ind-sec"><h2>Sektör Haberleri</h2><button class="more" data-go="industry">Tümü ' + ic("chev", "ic xs") + '</button></div><div class="strip-ind">' + ind.map(i => '<button class="scard" data-open="' + esc(i.id) + '"><span class="lim">' + scene(i) + '</span><b>' + esc(i.title) + '</b><small>' + esc(i.source || "") + ' · ' + esc(rel(i.date)) + '</small></button>').join("") + '</div>';
     if (!list.length) {
       const reg = S.loc.size ? CITY_REGION[[...S.loc][0]] : null, regN = reg ? shown().filter(i => i._scope === "site" && i._c.some(c => CITY_REGION[c] === reg)).length : 0;
       h += '<div class="emptyloc">' + ic("pin") + '<b>' + (S.loc.size === 1 ? "Bu ilde" : "Bu bölgede") + ' şu an fırsat yok</b><p>Son 30 günde ' + esc(focusName()) + ' için proje ya da ihale çıkmadı.</p>' +
