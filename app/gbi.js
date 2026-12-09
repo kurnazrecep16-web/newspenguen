@@ -72,7 +72,7 @@
   const inactive = () => '<section class="qcard gbi-note"><h3>' + t("Brand Intelligence henüz etkin değil", "Brand Intelligence is not active yet") + '</h3><p>' +
     t("Marka izleme veritabanı kurulduğunda ve ilk taramalar tamamlandığında haberler ve istatistikler burada görünecek. Bu ekranda örnek veya tahmini veri gösterilmez.",
       "News and statistics will appear here once the brand monitoring database is set up and the first scans finish. No sample or estimated data is shown on this screen.") + '</p></section>';
-  const failed = k => notReady(k) ? inactive() : '<section class="qcard gbi-note"><h3>' + t("Veri alınamadı", "Could not load data") + '</h3><p>' + esc(G.err[k] && G.err[k].message) + '</p><button class="btn secondary" data-gbi="retry" data-k="' + esc(k) + '">' + t("Tekrar dene", "Retry") + '</button></section>';
+  const failed = k => notReady(k) ? inactive() : '<section class="qcard gbi-note"><h3>' + t("Veri alınamadı", "Could not load data") + '</h3><p>' + esc(G.err[k] && (/failed to fetch|networkerror|load failed/i.test(G.err[k].message || "") ? t("Bağlantı kurulamadı. İnternet bağlantını kontrol edip tekrar dene.", "Could not connect. Check your internet connection and try again.") : G.err[k].message)) + '</p><button class="btn secondary" data-gbi="retry" data-k="' + esc(k) + '">' + t("Tekrar dene", "Retry") + '</button></section>';
   const empty = s => '<p class="gbi-empty">' + s + '</p>';
   function state(key, loader, ok) {
     const v = use(key, loader);
