@@ -34,7 +34,7 @@ const js = async expr => { const r = await send("Runtime.evaluate", { expression
 
 let n = 0, fails = 0;
 async function shot(name) {
-  await sleep(1800);
+  await sleep(1200);
   const f = `${out}/${String(++n).padStart(2, "0")}-${name}.png`;
   try { execFileSync("bash", ["-c", `adb exec-out screencap -p > "${f}"`]); console.log("ekran:", f); }
   catch (e) { console.log("ekran alınamadı:", f, String(e.stderr || e.message).trim()); fails++; if (fails >= 3) throw new Error("emülatör yanıt vermiyor"); }

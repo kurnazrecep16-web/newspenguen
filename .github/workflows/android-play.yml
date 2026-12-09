@@ -99,6 +99,9 @@ jobs:
   emulator:
     # Uygulamayı gerçek bir Android emülatöründe açar ve ekran görüntüleri alır.
     # (Eşzamanlı ekran kaydı yazılım GPU'lu emülatörü çökertiyordu, kaldırıldı.)
+    # Yalnızca elle çalıştırmada (Run workflow): GitHub'ın yazılım GPU'lu emülatörü açılıştan ~2 dk sonra
+    # kapanabiliyor; bu önizleme adımı PR ve main derlemelerini kırmızıya çevirmesin.
+    if: github.event_name == 'workflow_dispatch'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -123,6 +126,7 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_7
+          emulator-boot-timeout: 600
           ram-size: 4096M
           disk-size: 4096M
           disable-animations: false
