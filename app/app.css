@@ -161,10 +161,9 @@ input,textarea{font:inherit;color:inherit}
 .bm[aria-pressed="true"]{color:var(--np-blue-400)}
 .bm[aria-pressed="true"] svg{fill:currentColor}
 .list{display:flex;flex-direction:column;gap:10px}
-/* Sektör haberi kartı (dış bağlantı) */
+/* Sektör haberi kartı (dokununca özet ekranı) */
 .icard{color:inherit;text-decoration:none}
 .icard .thumb{display:block}
-.icard .bm{color:var(--np-grey-500)}
 .icard .meta{min-width:0}
 .icard .isrc{min-width:0;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--np-blue-300);font-weight:600}
 .tag.lang{--c:var(--np-grey-500)}

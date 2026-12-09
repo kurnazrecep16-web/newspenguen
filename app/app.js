@@ -138,7 +138,7 @@
   const MONTHS = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
   const fdate = d => { const x = pD(d); return x ? x.getUTCDate() + " " + MONTHS[x.getUTCMonth()] + " " + x.getUTCFullYear() : (d || ""); };
   function rel(d) { const x = pD(d); if (!x) return d || ""; const n = Math.floor((Date.now() - x) / 864e5); if (n <= 0) return "bugün"; if (n === 1) return "dün"; if (n < 14) return n + " gün önce"; return fdate(d); }
-  const get = id => DATA.find(i => i.id === id);
+  const get = id => DATA.find(i => i.id === id) || IND.find(i => i.id === id);
   const readMin = i => Math.max(1, Math.round(((i.summary || "").split(/\s+/).length + (i.why || "").split(/\s+/).length) / 180) + 1);
 
   // Supabase canlı akış (son 30 gün, 50+ puan)
@@ -172,7 +172,7 @@
         IND = (rows || []).filter(r => r.url && r.title && !urls.has(r.url) && !IND_JUNK.test(r.title + " " + (r.summary || "")) && !IND_JUNK_SRC.test(r.source || "") && !IND_OPINION.test(r.url) && (IND_TRADE.test(r.source || "") || IND_NEED.test(r.title)))
           .filter(r => { const k = lc(r.title).replace(/[^a-z0-9çğıöşü]+/g, " ").trim().slice(0, 60); if (seenT.has(k)) return false; seenT.add(k); return true; })
           .map(r => enrich({ id: "ind-" + r.id, seg: r.seg, reg: r.reg, lang: r.lang, kind: r.kind || null, title: r.title, summary: r.summary || "", source: r.source || "", date: (r.date || "").slice(0, 10), url: r.url, project: false, score: 0, company: "", why: "" }));
-        if (["home", "sectors", "industry"].includes(cur().name)) render();
+        if (["home", "sectors", "industry", "news", "saved"].includes(cur().name)) render();
       }).catch(() => { });
   })();
 
@@ -239,11 +239,11 @@
       '<button class="b" data-open="' + esc(i.id) + '" style="text-align:left">' + '<span>' + tag(i) + '</span><h3>' + esc(i.company || i.title) + '</h3>' +
       '<span class="meta"><span class="score">★ ' + i.score + '</span><span class="sep"></span><span>' + esc(place(i)) + '</span><span class="sep"></span><span>' + (KIND[i.kind] || rel(i.date)) + '</span></span></button>' + bmBtn(i) + '</article>';
   }
-  /* Sektör haberi kartı: puan yerine kaynak ve tarih; dokununca orijinal haber açılır */
+  /* Sektör haberi kartı: puan yerine kaynak ve tarih; dokununca kısa özet ekranı açılır */
   function icard(i) {
-    return '<a class="ncard icard" href="' + esc(i.url) + '" target="_blank" rel="noopener"><span class="thumb">' + scene(i) + '</span>' +
-      '<span class="b"><span>' + tag(i) + (i.lang && i.lang !== "TR" ? ' <span class="tag lang">' + esc(i.lang) + '</span>' : '') + '</span><h3>' + esc(i.title) + '</h3>' +
-      '<span class="meta"><span class="isrc">' + esc(i.source || "") + '</span><span class="sep"></span><span>' + rel(i.date) + '</span></span></span><span class="bm" aria-hidden="true">' + ic("ext", "ic sm") + '</span></a>';
+    return '<article class="ncard icard"><button class="thumb" data-open="' + esc(i.id) + '" aria-label="' + esc(i.title) + '">' + scene(i) + '</button>' +
+      '<button class="b" data-open="' + esc(i.id) + '" style="text-align:left"><span>' + tag(i) + (i.lang && i.lang !== "TR" ? ' <span class="tag lang">' + esc(i.lang) + '</span>' : '') + '</span><h3>' + esc(i.title) + '</h3>' +
+      '<span class="meta"><span class="isrc">' + esc(i.source || "") + '</span><span class="sep"></span><span>' + rel(i.date) + '</span></span></button>' + bmBtn(i) + '</article>';
   }
   const indPool = () => IND.filter(i => !S.hidden.includes(i._s));
   function pcard(i) {
@@ -391,7 +391,7 @@
     const rel2 = DATA.filter(x => x.id !== i.id && x._s === i._s).sort(byScore).slice(0, 2);
     const heroNav = '<header class="navbar"><div class="navrow"><button class="iconbtn" data-back="1" aria-label="Geri">' + ic("left") + '</button><span class="sp"></span>' + bmBtn(i, "iconbtn") + '<button class="iconbtn" data-share="' + esc(i.id) + '" aria-label="Paylaş">' + ic("share") + '</button></div></header>';
     let h = '<div class="dhero">' + scene(i, "h") + heroNav + '<div class="cap"><span>' + tag(i) + (i.kind ? ' <span class="tag soft" style="--c:#9AD4FF">' + KIND[i.kind] + '</span>' : '') + '</span><h1 class="dtitle">' + esc(i.title) + '</h1><span class="meta">' + ic("calendar", "ic xs") + '<span>' + fdate(i.date) + '</span><span class="sep"></span>' + ic("clock", "ic xs") + '<span>' + readMin(i) + ' dk okuma</span><span class="sep"></span><span>' + esc(i.source) + '</span></span></div></div><main class="wrap">';
-    h += '<p class="body">' + esc(i.summary) + '</p>';
+    h += '<div class="h-sec" style="margin-top:14px"><h2 style="font-size:var(--fs-title3)">Kısa özet</h2></div><p class="body">' + (i.summary && i.summary !== i.title ? esc(i.summary) : '<span class="muted">Bu haber için kaynakta özet yok. Ayrıntılar için orijinal habere bakın.</span>') + '</p>' + (i.lang && i.lang !== "TR" ? '<p class="muted" style="font-size:12px;margin-top:6px">Özet kaynağın kendi dilinde (' + esc(i.lang) + ') gösteriliyor.</p>' : '');
     if (i.why) h += '<div class="why" style="margin-top:18px"><div class="h"><span>Neden fırsat</span><span>★ ' + i.score + '/100</span></div>' + (i.company ? '<p style="font-weight:700;margin-bottom:6px">' + esc(i.company) + '</p>' : '') + '<p>' + esc(i.why) + '</p></div>';
     h += '<div class="card facts" style="margin-top:14px">' + [["pin", "Konum", place(i)], ["layers", "Segment", SECTORS[i._s].n + " · " + (NS.TOPIC_LABEL[i._t] || "")], ["calendar", i.deadline ? "Son teklif tarihi" : "Yayın tarihi", i.deadline || fdate(i.date)]].map(([ii, l, v]) => '<div class="fact"><span class="fi">' + ic(ii) + '</span><span><small>' + l + '</small><b>' + esc(v) + '</b></span></div>').join("") + '</div>';
     if (rel2.length) h += '<div class="h-sec"><h2 style="font-size:var(--fs-title3)">İlgili haberler</h2></div><div class="related">' + rel2.map(x => '<button class="rel" data-open="' + esc(x.id) + '"><div class="thumb">' + scene(x) + '</div><b>' + esc(x.company || x.title) + '</b></button>').join("") + '</div>';
