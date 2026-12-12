@@ -2,15 +2,19 @@
   "name": "newspenguen",
   "version": "1.0.0",
   "private": true,
-  "description": "COATNEWS iOS uygulaması (Capacitor)",
+  "description": "COATNEWS iOS ve Android uygulaması (Capacitor)",
   "scripts": {
     "build:www": "node scripts/build-www.mjs",
-    "sync": "npm run build:www && npx cap sync ios",
+    "sync": "npm run build:www && npx cap sync",
+    "sync:ios": "npm run build:www && npx cap sync ios",
+    "sync:android": "npm run build:www && npx cap sync android",
     "test:bi": "node --test tests/bi/*.test.ts",
     "test:bi-db": "bash scripts/bi-db-test.sh",
     "bi:seed": "node scripts/bi-seed-sql.mjs"
   },
   "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/app": "^8.1.2",
     "@capacitor/browser": "8.0.5",
     "@capacitor/core": "8.6.3",
     "@capacitor/ios": "8.6.3",
