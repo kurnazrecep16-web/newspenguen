@@ -73,58 +73,27 @@
   /* ---------- Sektörler (konuya göre) ---------- */
   /* Beş ana segment (haberin seg alanı) */
   const SECTORS = {
-    marine: { n: "Marine Coatings", d: "Gemiler, tersaneler, offshore, limanlar ve deniz altyapısı", i: "ship", c: "var(--seg-marine)" },
-    prot: { n: "Protective Coatings", d: "Korozyon koruma, çelik yapılar, tanklar, köprüler ve endüstriyel tesisler", i: "factory", c: "var(--seg-prot)" },
-    powder: { n: "Powder Coatings", d: "Toz boya teknolojileri, uygulama hatları ve üretim yatırımları", i: "box", c: "var(--seg-powder)" },
-    deco: { n: "Decorative Coatings", d: "Mimari boyalar, iç ve dış cephe, renk ve yapı yüzeyleri", i: "drop", c: "var(--seg-deco)" },
-    energy: { n: "Energy", d: "Rüzgar, güneş, santraller ve enerji altyapısı", i: "bolt", c: "var(--seg-energy)" }
+    marine: { n: "Denizcilik Boyaları", d: "Gemiler, tersaneler, offshore, limanlar ve deniz altyapısı", i: "ship", c: "var(--seg-marine)" },
+    prot: { n: "Koruyucu Boyalar", d: "Korozyon koruma, çelik yapılar, tanklar, köprüler ve endüstriyel tesisler", i: "factory", c: "var(--seg-prot)" },
+    powder: { n: "Toz Boyalar", d: "Toz boya teknolojileri, uygulama hatları ve üretim yatırımları", i: "box", c: "var(--seg-powder)" },
+    deco: { n: "Dekoratif Boyalar", d: "Mimari boyalar, iç ve dış cephe, renk ve yapı yüzeyleri", i: "drop", c: "var(--seg-deco)" },
+    energy: { n: "Enerji", d: "Rüzgar, güneş, santraller ve enerji altyapısı", i: "bolt", c: "var(--seg-energy)" }
   };
   const SEC_KEYS = Object.keys(SECTORS);
   const TOPIC_SECTOR = { rail: "infra", bridge: "infra", tunnel: "infra", road: "infra", water: "infra", airport: "infra", wind: "energy", solar: "energy", grid: "energy", plant: "energy", offshore: "energy", port: "marine", ship: "marine", refinery: "petro", pipeline: "petro", tank: "petro", factory: "industry", steel: "industry", building: "building" };
   const KIND = { tender: "İhale", investment: "Yatırım", finance: "Finansman", deal: "Anlaşma" };
-  const PAINT = { marine: "Marine", prot: "Protective", deco: "Decorative", powder: "Toz Boya", energy: "Enerji" };
+  const PAINT = { marine: "Denizcilik", prot: "Koruyucu", deco: "Dekoratif", powder: "Toz Boya", energy: "Enerji" };
 
-  /* ---------- Konum: bölgeler, iller, koordinatlar ---------- */
-  const REGIONS = [
-    ["Marmara", ["İstanbul", "Edirne", "Kırklareli", "Tekirdağ", "Çanakkale", "Kocaeli", "Yalova", "Sakarya", "Bilecik", "Bursa", "Balıkesir"]],
-    ["Ege", ["İzmir", "Manisa", "Aydın", "Denizli", "Muğla", "Afyonkarahisar", "Kütahya", "Uşak"]],
-    ["Akdeniz", ["Antalya", "Isparta", "Burdur", "Mersin", "Adana", "Hatay", "Osmaniye", "Kahramanmaraş"]],
-    ["İç Anadolu", ["Ankara", "Konya", "Karaman", "Aksaray", "Niğde", "Nevşehir", "Kırşehir", "Kırıkkale", "Kayseri", "Sivas", "Yozgat", "Çankırı", "Eskişehir"]],
-    ["Karadeniz", ["Zonguldak", "Karabük", "Bartın", "Kastamonu", "Sinop", "Samsun", "Ordu", "Giresun", "Trabzon", "Rize", "Artvin", "Gümüşhane", "Bayburt", "Tokat", "Amasya", "Çorum", "Bolu", "Düzce"]],
-    ["Doğu Anadolu", ["Erzurum", "Erzincan", "Kars", "Ardahan", "Iğdır", "Ağrı", "Van", "Muş", "Bitlis", "Bingöl", "Elazığ", "Malatya", "Tunceli", "Hakkari"]],
-    ["Güneydoğu Anadolu", ["Gaziantep", "Kilis", "Adıyaman", "Şanlıurfa", "Diyarbakır", "Mardin", "Batman", "Siirt", "Şırnak"]]
-  ];
-  const GLOBAL = "Global", MINE = ["İstanbul", "Tekirdağ", "Edirne", "Kırklareli"];
-  const ALIAS = {
-    "İstanbul": ["ibb", "iski", "i̇bb", "i̇ski", "çatalca", "silivri", "arnavutköy", "hadımköy", "beyoğlu", "başakşehir", "bayrampaşa", "esenyurt", "büyükçekmece", "küçükçekmece", "avcılar", "beylikdüzü", "eyüpsultan", "sarıyer", "kağıthane", "şişli", "mecidiyeköy", "fatih", "zeytinburnu", "bakırköy", "bağcılar", "güngören", "esenler", "sultangazi", "gaziosmanpaşa", "kadıköy", "üsküdar", "ataşehir", "ümraniye", "maltepe", "kartal", "pendik", "tuzla", "beykoz", "çekmeköy", "sancaktepe", "sultanbeyli", "şile", "avrupa yakası", "anadolu yakası", "asya yakası", "kuzey demir", "inrail"],
-    "Tekirdağ": ["çorlu", "çerkezköy", "kapaklı", "ergene", "velimeşe", "hayrabolu", "malkara", "süleymanpaşa", "marmaraereğlisi", "şarköy", "muratlı", "saray"],
-    "Edirne": ["keşan", "uzunköprü", "ipsala", "enez", "havsa", "yenimuhacir"],
-    "Kırklareli": ["lüleburgaz", "babaeski", "vize", "pınarhisar", "demirköy"],
-    "Kocaeli": ["gebze", "dilovası", "izmit", "i̇zmit", "körfez", "derince", "gölcük", "kartepe", "darıca", "çayırova", "şekerpınar", "başiskele", "uzmar"],
-    "Bursa": ["gemlik", "inegöl", "mudanya", "mustafakemalpaşa", "nilüfer", "osmangazi", "orhangazi", "orhaneli"],
-    "Balıkesir": ["bandırma", "edremit", "ayvalık", "gönen"], "Çanakkale": ["biga", "lapseki", "gelibolu"], "Sakarya": ["adapazarı", "hendek", "karasu"],
-    "İzmir": ["aliağa", "bergama", "torbalı", "kemalpaşa", "menemen", "çiğli", "star rafineri"], "Aydın": ["söke", "kuşadası", "nazilli", "didim", "buharkent", "kuyucak", "çıldır"],
-    "Muğla": ["bodrum", "fethiye", "marmaris", "milas", "dalaman"], "Mersin": ["tarsus", "silifke", "erdemli", "akkuyu"], "Hatay": ["iskenderun", "antakya", "dörtyol"],
-    "Adana": ["ceyhan", "yumurtalık", "kozan"], "Şanlıurfa": ["birecik", "siverek", "viranşehir"], "Antalya": ["alanya", "manavgat", "kemer", "gazipaşa", "mahmutlar"],
-    "Zonguldak": ["çaycuma"], "Kayseri": ["incesu", "melikgazi"], "Konya": ["ılgın", "sarayönü"], "Ankara": ["kahramankazan"], "Kütahya": ["simav"], "Malatya": ["darende"], "Samsun": ["ladik", "havza"], "Eskişehir": ["türasaş"]
-  };
-  const CITY_REGION = {};
-  REGIONS.forEach(([r, cs]) => cs.forEach(c => (CITY_REGION[c] = r)));
-  const LTR = "a-zçğıöşüâîû";
-  const wordRx = w => new RegExp("(^|[^" + LTR + "])" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![" + LTR + "])");
-  const MATCHERS = Object.keys(CITY_REGION).map(c => [c, [lc(c)].concat(ALIAS[c] || []).map(wordRx)]);
-  function citiesOf(i) {
-    if (i.reg && i.reg !== "tr") return [GLOBAL];
-    const t = lc((i.company || "") + " " + i.title + " " + (i.summary || ""));
-    const out = [];
-    for (const [c, rxs] of MATCHERS) if (rxs.some(rx => rx.test(t))) out.push(c);
-    return out;
-  }
+  /* ---------- Konum: app/loc.js (toplayıcıyla ortak çözücü) ---------- */
+  const { REGIONS, CITY_REGION, COUNTRY_NAME } = window.NPLoc;
+  // Toplayıcının yazdığı loc_* alanları varsa onlar, yoksa metinden çözüm
+  const locOf = i => i.loc_scope ? { scope: i.loc_scope, country: i.loc_country || null, provinces: i.loc_provinces || [], district: i.loc_district || null } : NPLoc.locate(i);
+  const LOC_KEYS = ["loc_scope", "loc_country", "loc_provinces", "loc_district"];
 
   /* ---------- Veri ---------- */
   const planned = i => /çed|planlan|mutabakat|hedef|kurulacak|planned|plans|ihale|tender|teklif|halkın görüş/i.test((i.title || "") + " " + (i.summary || "") + " " + (i.company || ""));
   function enrich(i) {
-    i._t = NS.topicOf(i); i._s = SECTORS[i.seg] ? i.seg : (TOPIC_SECTOR[i._t] === "energy" ? "energy" : TOPIC_SECTOR[i._t] === "marine" ? "marine" : "prot"); i._c = citiesOf(i); i._p = planned(i);
+    i._t = NS.topicOf(i); i._s = SECTORS[i.seg] ? i.seg : (TOPIC_SECTOR[i._t] === "energy" ? "energy" : TOPIC_SECTOR[i._t] === "marine" ? "marine" : "prot"); i._L = locOf(i); i._c = i._L.provinces; i._scope = i._L.scope; i._p = planned(i);
     i._isProject = i.project === true || i.kind === "investment" || /proje|inşaat|yapım|tesis/i.test(i.company || "");
     return i;
   }
@@ -144,14 +113,17 @@
   // Supabase canlı akış (son 30 gün, 50+ puan)
   (function live() {
     const since = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
-    fetch(SUPA_URL + "/rest/v1/news_items?select=id,seg,reg,lang,kind,star,title,summary,source,date,url,deadline,project,score,company,why&hidden=eq.false&score=gte." + MINSCORE + "&date=gte." + since + "&order=date.desc&limit=400", { headers: { apikey: SUPA_KEY } })
+    fetch(SUPA_URL + "/rest/v1/news_items?select=id,seg,reg,lang,kind,star,title,summary,source,date,url,deadline,project,score,company,why,loc_scope,loc_country,loc_provinces,loc_district&hidden=eq.false&score=gte." + MINSCORE + "&date=gte." + since + "&order=date.desc&limit=400", { headers: { apikey: SUPA_KEY } })
       .then(r => r.ok ? r.json() : []).then(rows => {
-        const urls = new Set(DATA.map(i => i.url)); let n = 0;
+        const byUrl = new Map(DATA.map(i => [i.url, i])); let n = 0;
         for (const r of rows || []) {
-          if (!r.url || urls.has(r.url)) continue; urls.add(r.url);
-          DATA.push(enrich({ id: String(r.id), seg: r.seg, reg: r.reg, lang: r.lang, kind: r.kind || null, star: !!r.star, score: +r.score, company: r.company || "", why: r.why || "", title: r.title, summary: r.summary || "", source: r.source, date: (r.date || "").slice(0, 10), url: r.url, deadline: r.deadline || null, project: !!r.project, isNew: (Date.now() - Date.parse(r.date)) < 2 * 864e5 })); n++;
+          const old = r.url && byUrl.get(r.url);
+          if (old) { if (r.loc_scope) { LOC_KEYS.forEach(k => (old[k] = r[k])); enrich(old); n++; } continue; }
+          if (!r.url) continue; n++;
+          DATA.push(enrich({ loc_scope: r.loc_scope, loc_country: r.loc_country, loc_provinces: r.loc_provinces, loc_district: r.loc_district, id: String(r.id), seg: r.seg, reg: r.reg, lang: r.lang, kind: r.kind || null, star: !!r.star, score: +r.score, company: r.company || "", why: r.why || "", title: r.title, summary: r.summary || "", source: r.source, date: (r.date || "").slice(0, 10), url: r.url, deadline: r.deadline || null, project: !!r.project, isNew: (Date.now() - Date.parse(r.date)) < 2 * 864e5 }));
+          byUrl.set(r.url, DATA[DATA.length - 1]); n++;
         }
-        if (n && ["home", "opps", "projects", "sectors"].includes(cur().name)) render();
+        if (n && ["home", "opps", "projects", "sectors", "location"].includes(cur().name)) render();
       }).catch(() => { });
   })();
 
@@ -178,12 +150,26 @@
 
   /* ---------- Durum ---------- */
   const S = {
-    saved: store.get("saved", []), calcs: store.get("calcs", []), hidden: store.get("hidden", []), loc: new Set(store.get("loc", [])),
+    saved: store.get("saved", []), calcs: store.get("calcs", []), hidden: store.get("hidden", []), loc: new Set(store.get("loc", []).filter(c => CITY_REGION[c])), city: null, scope: "local",
     user: store.get("user", null), session: store.get("session", null), onboarded: store.get("onboarded", false),
     notif: store.get("notif", { region: true, tender: true, weekly: false }),
     stack: [], seg: "all", kind: "all", proj: "all", savedTab: "opps", q: "", iseg: "all"
   };
-  const visible = () => DATA.filter(i => !S.hidden.includes(i._s) && (!S.loc.size || i._c.some(c => S.loc.has(c))));
+  /* Kapsamlar: site (il belli) · national (Türkiye geneli) · abroad (yurt dışı). Odak bölge yalnız site haberlerini süzer. */
+  const shown = () => DATA.filter(i => !S.hidden.includes(i._s));
+  // Ayarlarda kapatılan segmentler akıştan sessizce düşmesin: kullanıcıya bir satırla söylenir
+  const hiddenNote = () => S.hidden.length ? '<button class="hidnote" data-act="goSettings">' + ic("eye", "ic xs") + esc(S.hidden.map(k => PAINT[k] || k).join(", ")) + ' gizli · Ayarlar ' + ic("chev", "ic xs") + '</button>' : '';
+  const inFocus = i => i._scope === "site" && i._c.some(c => S.loc.has(c));
+  const visible = () => shown().filter(i => i._scope !== "abroad" && (!S.loc.size || inFocus(i)));
+  const nationalPool = () => shown().filter(i => i._scope === "national");
+  const abroadPool = () => shown().filter(i => i._scope === "abroad");
+  // Odak adı: tam bölge ise bölge adı, tek il ise il adı
+  function focusName() {
+    if (!S.loc.size) return "Türkiye";
+    const full = REGIONS.filter(([, cs]) => cs.every(c => S.loc.has(c)));
+    if (full.length === 1 && full[0][1].length === S.loc.size) return full[0][0];
+    const l = [...S.loc]; return l.length === 1 ? l[0] : l.length === 2 ? l.join(", ") : l[0] + " +" + (l.length - 1);
+  }
   const isSaved = id => S.saved.includes(id);
   function toggleSave(id) { S.saved = isSaved(id) ? S.saved.filter(x => x !== id) : [id, ...S.saved]; store.set("saved", S.saved); toast(isSaved(id) ? "Kaydedildi" : "Kayıtlardan çıkarıldı"); }
   function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("show"), 1900); }
@@ -191,7 +177,7 @@
   const initials = () => { const n = displayName().trim(); if (!S.user) return ic("user", "ic"); return esc(n.split(/\s+/).map(x => x[0]).slice(0, 2).join("").toLocaleUpperCase("tr")); };
 
   /* ---------- Yönlendirme ---------- */
-  const TAB_OF = { home: "home", opps: "sectors", industry: "sectors", news: "home", search: "home", sectors: "sectors", projects: "projects", calc: "calc", saved: "more", more: "more" };
+  const TAB_OF = { home: "home", opps: "sectors", industry: "sectors", news: "home", search: "home", sectors: "sectors", projects: "sectors", calc: "calc", saved: "more", more: "more" };
   const NO_TAB = ["splash", "onboarding", "login", "signup", "project", "news", "location", "calcSurface", "calcSystem", "calcResult", "profile", "legal", "notifs", "help", "about", "settings", "credits"];
   const cur = () => S.stack[S.stack.length - 1] || { name: "home", p: {} };
   function go(name, p = {}, opt = {}) {
@@ -221,19 +207,23 @@
     ["bridge", "Pavshinsky cable-stayed bridge, Krasnogorsk", "Gennady Grachev", "CC BY 2.0", "https://commons.wikimedia.org/wiki/File:Pavshinsky_cable-stayed_bridge,_Krasnogorsk_(19187612931).jpg", "https://creativecommons.org/licenses/by/2.0/"]
   ];
   /* Gerçek fotoğraflar (COATNEWS tasarımı): yalnızca haberin konusu fotoğrafla eşleşiyorsa; yoksa konuya göre çizim */
-  const PHOTO_OF = { ship: "ship", port: "ship", wind: "wind", offshore: "wind", bridge: "bridge", refinery: "refinery", pipeline: "refinery", building: "building", plant: "plant", tank: "tank" };
+  // Konuya en yakın gerçek fotoğraf; karşılığı olmayan konularda çizim yerine sade marka kartı
+  const PHOTO_OF = { ship: "ship", port: "ship", wind: "wind", offshore: "wind", bridge: "bridge", rail: "bridge", road: "bridge", tunnel: "bridge", refinery: "refinery", pipeline: "refinery", building: "building", airport: "building", plant: "plant", grid: "plant", solar: "plant", tank: "tank", water: "tank" };
   const photoSrc = n => (window.NP_PHOTOS && window.NP_PHOTOS[n]) || ((window.NP_PHOTO_BASE || "photos/") + n + ".jpg");
   const photoImg = n => '<img class="scene" src="' + photoSrc(n) + '" alt="" loading="lazy" decoding="async">';
   const photoFor = i => PHOTO_OF[i._t] || (i._t === "factory" && i.seg === "powder" ? "powder" : "");
-  /* Ana sayfa segment filtresi: tek düğme, aşağı açılan seçenek listesi */
-  const segDropdown = pool => {
-    const opts = [["all", "Tümü", pool.length, "", ""], ["star", "Bölgem", pool.filter(i => i.star).length, "", "var(--np-amber-400)"]].concat(SEC_KEYS.map(k => [k, SECTORS[k].n, pool.filter(i => i._s === k).length, SECTORS[k].i, SECTORS[k].c]));
-    const cur0 = opts.find(o => o[0] === S.seg) || opts[0];
-    return '<div class="segdd' + (S.segOpen ? ' open' : '') + '"><button class="ddbtn" data-act="segDD" aria-expanded="' + !!S.segOpen + '" aria-haspopup="listbox">' + ic("filter", "ic sm") + '<span class="ddl"><small>Segment</small><b>' + esc(cur0[1]) + ' <span class="n">' + cur0[2] + '</span></b></span>' + ic("chev", "ic sm ddchev") + '</button>' +
-      (S.segOpen ? '<div class="ddpanel" role="listbox" aria-label="Segment">' + opts.map(([k, l, n, icn, c]) => '<button class="ddopt' + (n ? '' : ' zero') + '" role="option" aria-selected="' + (S.seg === k) + '" data-seg="' + k + '"><span class="ddi" style="--c:' + (c || 'var(--np-blue-500)') + '">' + (icn ? ic(icn, "ic sm") : (k === "star" ? '★' : ic("layers", "ic sm"))) + '</span><span class="ddt">' + esc(l) + '</span><span class="n">' + n + '</span>' + (S.seg === k ? ic("check", "ic sm ddck") : '<span style="width:18px"></span>') + '</button>').join("") + '</div>' : '') + '</div>';
-  };
-  const scene = (i, k = "") => { const n = photoFor(i); return n ? photoImg(n) : NS.sceneSVG(i._t, i.id + k); };
-  const place = i => i._c[0] === GLOBAL ? "Global" : i._c.length ? i._c.slice(0, 2).join(" · ") : "Türkiye";
+  const scene = (i, k = "") => { const n = photoFor(i); return n ? photoImg(n) : '<span class="scene ptile" style="--c:' + SECTORS[i._s].c + '">' + ic(SECTORS[i._s].i) + '<em>' + esc(NS.TOPIC_LABEL[i._t] || SECTORS[i._s].n) + '</em></span>'; };
+  function place(i) {
+    const L = i._L || {};
+    if (i._scope === "abroad") return [L.district, COUNTRY_NAME[L.country] || (L.country ? L.country : "Yurt dışı")].filter(Boolean).join(", ");
+    if (i._scope === "national" || !i._c.length) return "Türkiye geneli";
+    return i._c.length === 1 ? i._c[0] + (L.district ? " · " + L.district : "") : i._c.length <= 3 ? i._c.join(", ") : i._c.length + " il";
+  }
+  /* Liste kartı: üstte görsel (segment etiketiyle), altında başlık + konum */
+  function lcard(i) {
+    const when = i.deadline ? "son teklif " + fdate(i.deadline) : rel(i.date);
+    return '<button class="lcard" data-open="' + esc(i.id) + '"><span class="lim">' + scene(i) + '<i style="--c:' + SECTORS[i._s].c + '">' + esc(SECTORS[i._s].n) + '</i></span><span class="lt"><b>' + esc(i.company || i.title) + '</b><small>' + ic("pin", "ic xs") + esc(place(i)) + ' · ' + esc(when) + '</small></span></button>';
+  }
   function ncard(i) {
     return '<article class="ncard"><button class="thumb" data-open="' + esc(i.id) + '" aria-label="' + esc(i.company || i.title) + '">' + scene(i) + '</button>' +
       '<button class="b" data-open="' + esc(i.id) + '" style="text-align:left">' + '<span>' + tag(i) + '</span><h3>' + esc(i.company || i.title) + '</h3>' +
@@ -254,13 +244,7 @@
   const empty = (t, s, icon = "search") => '<div class="empty">' + ic(icon) + '<b>' + t + '</b>' + (s || "") + '</div>';
   const nav = (title, right = "", opt = {}) => '<header class="navbar"><div class="navrow">' + (opt.noBack ? "" : '<button class="iconbtn" data-back="1" aria-label="Geri">' + ic("left") + '</button>') + (opt.large ? '<span class="sp"></span>' : '<h1 class="ntitle">' + esc(title) + '</h1>') + (right || (opt.noBack ? "" : '<span style="width:44px"></span>')) + '</div>' + (opt.large ? '<h1 class="ltitle">' + esc(title) + '</h1>' : '') + (opt.extra || "") + '</header>';
   const tabNav = (title, right = "", extra = "") => '<header class="navbar"><div class="navrow">' + (S.stack.length > 1 ? '<button class="iconbtn" data-back="1" aria-label="Geri">' + ic("left") + '</button>' : '<button class="homemark" data-act="goHome" aria-label="Ana Sayfa" style="width:44px">' + MARK() + '</button>') + '<h1 class="ltitle" style="flex:1;margin:0">' + esc(title) + '</h1>' + (right || '<span style="width:44px;flex:0 0 auto"></span>') + '</div>' + extra + '</header>';
-  function locLabel() {
-    if (!S.loc.size) return "Tüm Türkiye ve Global";
-    const full = REGIONS.filter(([, cs]) => cs.every(c => S.loc.has(c))).map(([r]) => r);
-    const rest = [...S.loc].filter(c => !full.includes(CITY_REGION[c]));
-    const parts = full.concat(rest);
-    return parts.length <= 2 ? parts.join(", ") : parts.slice(0, 2).join(", ") + " +" + (parts.length - 2);
-  }
+  const locLabel = () => S.loc.size ? focusName() : "Tüm Türkiye";
   const locBar = () => '<button class="locbar' + (S.loc.size ? " on" : "") + '" data-go="location">' + ic("pin") + '<span><small>Konum</small><b>' + esc(locLabel()) + '</b></span>' + ic("chev", "ic sm") + '</button>';
 
   const langPill = (st = "") => '<button class="langpill" data-act="lang" aria-label="Dil · Language" style="' + st + '">' + ic("globe", "ic xs") + (window.NPLang && NPLang.get() === "en" ? "EN" : "TR") + '</button>';
@@ -276,9 +260,9 @@
 
   // 2 · Onboarding
   const ONB = [
-    { t: "ship", photo: "ship", h: "Boya ve kaplama sektörünün haberleri", p: "Marine, Protective, Powder, Decorative ve Energy segmentlerindeki projeleri ve yatırımları tek yerde takip et." },
+    { t: "ship", photo: "ship", h: "Boya ve kaplama sektörünün haberleri", p: "Denizcilik, koruyucu, toz, dekoratif ve enerji boyası segmentlerindeki projeleri ve yatırımları tek yerde takip et." },
     { t: "wind", photo: "wind", h: "Bölgendeki fırsatları ilk sen gör", p: "İl ya da bölge seç; ihaleler, yatırımlar ve finansman haberleri sana göre süzülsün." },
-    { t: "steel", photo: "tank", h: "Protective boya hesabı cebinde", p: "Çelik tonajından yüzey alanını, katlardan boya miktarını ve maliyeti saniyeler içinde hesapla." }
+    { t: "steel", photo: "tank", h: "Koruyucu boya hesabı cebinde", p: "Çelik tonajından yüzey alanını, katlardan boya miktarını ve maliyeti saniyeler içinde hesapla." }
   ];
   V.onboarding = p => {
     const k = p.k || 0, o = ONB[k];
@@ -305,41 +289,67 @@
     '<label class="check"><input type="checkbox" name="terms" required><span><button type="button" style="color:var(--np-blue-300);font-weight:600" data-go="legal">Kullanım koşulları ve gizlilik politikasını</button> okudum, kabul ediyorum.</span></label>' +
     '<div class="err" id="ferr"></div><button class="btn" type="submit">Kayıt Ol</button></form><p class="foot-note">Zaten hesabın var mı? <button data-back="1">Giriş yap</button></p></div>';
 
-  // 5 · Ana sayfa
+  // 5 · Ana sayfa: odak bölge başlığı, il çipleri, tek manşet, iki satırlı liste
   V.home = () => {
-    const pool = visible(), list = S.seg === "all" ? pool : S.seg === "star" ? pool.filter(i => i.star) : pool.filter(i => i._s === S.seg);
-    const hero = list.slice().sort(byDate).slice(0, 4), rest = list.filter(i => !hero.includes(i)).sort(byDate);
-    const anyNew = pool.some(i => i.isNew);
-    let h = '<header class="navbar"><div class="navrow"><button class="brand" data-act="goHome" aria-label="Ana Sayfa">' + MARK() + '<span><b>COAT<span style="color:var(--np-blue-500)">NEWS</span></b><small>Global Coatings Media</small></span></button>' + langPill() +
-      '<button class="iconbtn fill" data-go="notifs" aria-label="Yeni haberler">' + ic("bell") + (anyNew ? '<span class="dot"></span>' : '') + '</button><button class="avatar" data-go="profile" aria-label="Profil">' + initials() + '</button></div>' + locBar() +
-      segDropdown(pool) + '</header><main class="wrap">';
-    if (!list.length) return h + empty("Bu filtrede haber yok", "Konumu ya da filtreyi değiştir.") + '</main>';
-    h += '<section class="hero" aria-roledescription="carousel" aria-label="Öne çıkanlar"><div class="track" id="herotrack">' + hero.map(i => '<button class="slide" data-open="' + esc(i.id) + '">' + scene(i, "h") + '<div class="cap"><span>' + (i.star ? '<span class="tag" style="--c:#E06A00">★ Bölgem</span> ' : '') + tag(i) + '</span><h3>' + esc(i.company || i.title) + '</h3><p>' + esc(i.why || i.summary) + '</p></div></button>').join("") + '</div><div class="dots">' + hero.map((_, k) => '<i class="' + (k ? "" : "on") + '"></i>').join("") + '</div></section>';
-    h += '<div class="quick"><button class="qa" data-tab="calc"><span class="qi" style="background:rgba(255,122,0,.16);color:var(--np-amber-400)">' + ic("roller") + '</span><span><b>Boya Hesapla</b><small>Protective sarfiyat</small></span></button></div>';
-    h += '<div class="h-sec"><h2>Güncel Fırsatlar</h2><button class="more" data-go="opps">Tümü ' + ic("chev", "ic xs") + '</button></div><div class="list">' + rest.slice(0, 6).map(ncard).join("") + '</div>';
-    const ind = indPool().filter(i => S.seg === "all" || S.seg === "star" || i._s === S.seg).sort(byDate);
-    if (ind.length) h += industrySection(ind, 3);
-    h += '<p class="foot">Son güncelleme: ' + esc(UPD) + ' · 50+ fırsat puanlı haberler</p></main>';
+    const pool = visible().sort(byDate);
+    const cities = S.loc.size ? [...new Set(pool.flatMap(i => i._c.filter(c => S.loc.has(c))))] : [];
+    const cnt = c => pool.filter(i => i._c.includes(c)).length;
+    if (S.city && !cities.includes(S.city)) S.city = null;
+    const list = S.city ? pool.filter(i => i._c.includes(S.city)) : pool;
+    const nat = nationalPool().length, abr = abroadPool().length;
+    let h = '<header class="navbar"><div class="navrow"><button class="brand" data-act="goHome" aria-label="Ana Sayfa">' + MARK() + '<span><b>COAT<span style="color:var(--np-blue-500)">NEWS</span></b><small>Global Coatings Media</small></span></button><button class="chg" data-go="location">' + ic("pin", "ic xs") + 'Değiştir</button></div>' +
+      '<div class="rhead"><small>' + (S.loc.size === 1 ? "Odak ilin" : S.loc.size ? "Odak bölgen" : "Konum seçilmedi") + '</small><h1>' + esc(focusName()) + '</h1></div>' +
+      (cities.length > 1 ? '<div class="chips" style="margin-top:10px">' + ['<button class="chip" data-city="" aria-pressed="' + !S.city + '">Tümü</button>'].concat(cities.sort((a, b) => cnt(b) - cnt(a) || a.localeCompare(b, "tr")).map(c => '<button class="chip" data-city="' + esc(c) + '" aria-pressed="' + (S.city === c) + '">' + esc(c) + '</button>')).join("") + '</div>' : '') +
+      '</header><main class="wrap">' + hiddenNote();
+    // Sektör haberleri: üstte yatay şerit (genel boya ve kaplama haberleri, konumdan bağımsız)
+    const ind = indPool().sort(byDate).slice(0, 10);
+    if (ind.length) h += '<div class="h-sec ind-sec"><h2>Sektör Haberleri</h2><button class="more" data-go="industry">Tümü ' + ic("chev", "ic xs") + '</button></div><div class="strip-ind">' + ind.map(i => '<button class="scard" data-open="' + esc(i.id) + '"><span class="lim">' + scene(i) + '</span><b>' + esc(i.title) + '</b><small>' + esc(i.source || "") + ' · ' + esc(rel(i.date)) + '</small></button>').join("") + '</div>';
+    if (!list.length) {
+      const reg = S.loc.size ? CITY_REGION[[...S.loc][0]] : null, regN = reg ? shown().filter(i => i._scope === "site" && i._c.some(c => CITY_REGION[c] === reg)).length : 0;
+      h += '<div class="emptyloc">' + ic("pin") + '<b>' + (S.loc.size === 1 ? "Bu ilde" : "Bu bölgede") + ' şu an fırsat yok</b><p>Son 30 günde ' + esc(focusName()) + ' için proje ya da ihale çıkmadı.</p>' +
+        (reg && regN && focusName() !== reg ? '<button class="btn" data-lreg="' + esc(reg) + '">' + esc(reg) + '\'nın tümünü göster</button>' : '<button class="btn" data-go="location">Konumu değiştir</button>') + '</div>';
+    } else {
+      const top = list[0];
+      h += '<button class="lhero" data-open="' + esc(top.id) + '">' + scene(top, "h") + '<span class="cap"><i style="--c:' + SECTORS[top._s].c + '">' + esc(SECTORS[top._s].n) + '</i><b>' + esc(top.company || top.title) + '</b><small>' + ic("pin", "ic xs") + esc(place(top)) + ' · ' + esc(top.deadline ? "son teklif " + fdate(top.deadline) : rel(top.date)) + '</small></span></button>';
+      if (list.length > 1) h += '<div class="h-sec"><h2>Son fırsatlar</h2>' + (list.length > 9 ? '<button class="more" data-go="opps">' + list.length + ' fırsat ' + ic("chev", "ic xs") + '</button>' : '') + '</div><div class="llist">' + list.slice(1, 9).map(lcard).join("") + '</div>';
+    }
+    if (S.loc.size && (nat || abr)) h += '<button class="morelink" data-act="goScope">' + (nat ? 'Türkiye geneli ' + nat : '') + (nat && abr ? ' · ' : '') + (abr ? 'Dünya ' + abr : '') + ' ' + ic("chev", "ic xs") + '</button>';
+    else if (abr) h += '<button class="morelink" data-act="goWorld">Dünyada ' + abr + ' fırsat ' + ic("chev", "ic xs") + '</button>';
+    h += '<p class="foot">Son güncelleme: ' + esc(UPD) + '</p></main>';
     return h;
   };
 
   // 6 · Güncel fırsatlar
   V.opps = p => {
     const pool = visible().filter(i => !p.sector || i._s === p.sector);
-    const list = (S.kind === "all" ? pool : pool.filter(i => i.kind === S.kind)).sort(byDate);
-    const title = p.sector ? SECTORS[p.sector].n : "Güncel Fırsatlar";
+    const kk = ["tender", "investment", "finance", "deal"].includes(S.kind) ? S.kind : "all";
+    const list = (kk === "all" ? pool : pool.filter(i => i.kind === kk)).sort(byDate);
+    const title = p.sector ? SECTORS[p.sector].n : focusName();
     const kinds = ["all", "tender", "investment", "finance", "deal"].filter(k => k === "all" || pool.some(i => i.kind === k));
-    return nav(title, '<button class="iconbtn" data-go="search" aria-label="Ara">' + ic("search") + '</button>', { extra: '<div class="chips" style="margin-top:8px">' + kinds.map(k => '<button class="chip" data-kind="' + k + '" aria-pressed="' + (S.kind === k) + '">' + (k === "all" ? "Tümü" : KIND[k]) + ' <span class="n">' + (k === "all" ? pool.length : pool.filter(i => i.kind === k).length) + '</span></button>').join("") + '</div>' }) +
-      '<main class="wrap"><div class="list">' + (list.length ? list.map(ncard).join("") : empty("Bu filtrede fırsat yok")) + '</div></main>';
+    return nav(title, '<button class="iconbtn" data-go="search" aria-label="Ara">' + ic("search") + '</button>', { extra: '<div class="chips" style="margin-top:8px">' + kinds.map(k => '<button class="chip" data-kind="' + k + '" aria-pressed="' + (kk === k) + '">' + (k === "all" ? "Tümü" : KIND[k]) + ' <span class="n">' + (k === "all" ? pool.length : pool.filter(i => i.kind === k).length) + '</span></button>').join("") + '</div>' }) +
+      '<main class="wrap"><div class="llist">' + (list.length ? list.map(lcard).join("") : empty("Bu filtrede fırsat yok")) + '</div></main>';
   };
 
   // 7 · Sektörler
   V.sectors = () => {
-    const pool = visible();
-    const ind = indPool().sort(byDate);
-    return tabNav("Haberler", '<button class="iconbtn fill" data-go="search" aria-label="Ara">' + ic("search") + '</button>') + '<main class="wrap"><div class="h-sec" style="margin-top:4px"><h2>Fırsat Haberleri</h2></div><p class="lead" style="margin:0 0 14px">Yatırım, proje ve ihale haberleri beş ana segmentte toplanır.</p><div class="rows">' +
-      SEC_KEYS.map(k => { const s = SECTORS[k], n = pool.filter(i => i._s === k); const top = n.slice().sort(byScore)[0]; return '<button class="row" data-sector="' + k + '"><span class="ri" style="background:color-mix(in srgb,' + s.c + ' 18%,transparent);color:' + s.c + '">' + ic(s.i) + '</span><span class="rt"><b>' + s.n + '</b><small>' + s.d + (top ? ' · en yüksek ★' + top.score : '') + '</small></span><span class="cnt">' + n.length + '</span>' + ic("chev", "ic sm chev") + '</button>'; }).join("") +
-      '</div>' + industrySection(ind) + '</main>';
+    const local = !!S.loc.size;
+    if (!local && S.scope === "local") S.scope = "tr";
+    const scopes = (local ? [["local", focusName()]] : []).concat([["tr", "Türkiye"], ["world", "Dünya"]]);
+    const base = S.scope === "local" ? visible() : S.scope === "tr" ? shown().filter(i => i._scope !== "abroad") : abroadPool();
+    const ind = indPool().filter(i => S.scope === "world" ? i.reg !== "tr" : i.reg === "tr");
+    const kinds = [["all", "Tümü", base.length], ["tender", "İhaleler", base.filter(i => i.kind === "tender").length], ["proj", "Projeler", base.filter(i => i._isProject).length], ["ind", "Sektör", ind.length]].filter(([k, , n]) => k === "all" || n);
+    const k = kinds.some(x => x[0] === S.kind) ? S.kind : "all";
+    const list = (k === "tender" ? base.filter(i => i.kind === "tender") : k === "proj" ? base.filter(i => i._isProject) : base).slice().sort(byDate);
+    let h = tabNav("Haberler", '<button class="iconbtn fill" data-go="search" aria-label="Ara">' + ic("search") + '</button>',
+      '<div class="seg" role="group" aria-label="Kapsam" style="margin-top:10px">' + scopes.map(([s2, l]) => '<button data-scope="' + s2 + '" aria-pressed="' + (S.scope === s2) + '">' + esc(l) + '</button>').join("") + '</div>' +
+      '<div class="chips" style="margin-top:10px">' + kinds.map(([kk, l]) => '<button class="chip" data-kind="' + kk + '" aria-pressed="' + (k === kk) + '">' + l + '</button>').join("") + '</div>') + '<main class="wrap">' + hiddenNote();
+    if (k === "ind") return h + '<div class="list">' + (ind.length ? ind.sort(byDate).map(icard).join("") : empty("Sektör haberi yok", "", "news")) + '</div></main>';
+    if (!list.length) return h + empty("Bu kapsamda haber yok", "Kapsamı ya da filtreyi değiştir.") + '</main>';
+    if (S.scope === "world") {
+      const by = {}; list.forEach(i => { const c = (i._L && i._L.country) || "?"; (by[c] = by[c] || []).push(i); });
+      return h + Object.keys(by).sort((a, b) => by[b].length - by[a].length).map(c => '<h3 class="gh">' + esc(COUNTRY_NAME[c] || "Diğer ülkeler") + ' <span>' + by[c].length + '</span></h3><div class="llist">' + by[c].map(lcard).join("") + '</div>').join("") + '</main>';
+    }
+    return h + '<div class="llist">' + list.map(lcard).join("") + '</div></main>';
   };
   function industrySection(ind, n = 6) {
     return '<div class="h-sec"><h2>Sektör Haberleri</h2>' + (ind.length > n ? '<button class="more" data-go="industry">Tümü ' + ic("chev", "ic xs") + '</button>' : '') + '</div>' +
@@ -374,7 +384,7 @@
     h += '<div class="seg" role="tablist" style="margin:6px 0 16px">' + [["general", "Genel"], ["detail", "Detay"], ["docs", "Doküman"]].map(([k, l]) => '<button role="tab" data-ptab="' + k + '" aria-pressed="' + (t === k) + '">' + l + '</button>').join("") + '</div>';
     if (t === "general") {
       h += '<div class="h-sec" style="margin-top:0"><h2 style="font-size:var(--fs-title3)">Kısa özet</h2></div><p class="body" style="margin-bottom:16px">' + (i.summary && i.summary !== i.title ? esc(i.summary) : '<span class="muted">Bu haber için kaynakta özet yok. Ayrıntılar için orijinal habere bakın.</span>') + '</p>';
-      h += '<div class="card facts">' + [["pin", "Konum", place(i)], ["clock", "Durum", i._p ? "Planlanan" : "Devam Ediyor"], ["calendar", i.deadline ? "Son teklif tarihi" : i.edate ? "Hedef tarih" : "Yayın tarihi", i.deadline || i.edate || fdate(i.date)], ["brief", "Tür", KIND[i.kind] || "Haber"], ["layers", "Boya segmenti", PAINT[i.seg] || "–"]].map(([ii, l, v]) => '<div class="fact"><span class="fi">' + ic(ii) + '</span><span><small>' + l + '</small><b>' + esc(v) + '</b></span></div>').join("") + '</div>';
+      h += '<div class="card facts">' + [["pin", "Konum", place(i)], ["clock", "Durum", i._p ? "Planlanan" : "Devam Ediyor"], ["calendar", i.deadline ? "Son teklif tarihi" : i.edate ? "Hedef tarih" : "Yayın tarihi", fdate(i.deadline || i.edate || i.date)], ["brief", "Tür", KIND[i.kind] || "Haber"], ["layers", "Boya segmenti", PAINT[i.seg] || "–"]].map(([ii, l, v]) => '<div class="fact"><span class="fi">' + ic(ii) + '</span><span><small>' + l + '</small><b>' + esc(v) + '</b></span></div>').join("") + '</div>';
       if (i.why) h += '<div class="why" style="margin-top:14px"><div class="h"><span>Neden fırsat</span><span>★ ' + i.score + '/100</span></div><p>' + esc(i.why) + '</p></div>';
     } else if (t === "detail") {
       h += '<h2 style="font-size:var(--fs-title3);margin:0 0 8px">' + esc(i.title) + '</h2><p class="body">' + esc(i.summary) + '</p><div class="card" style="margin-top:16px"><div class="meta">' + ic("doc", "ic xs") + '<span>' + esc(i.source) + '</span><span class="sep"></span><span>' + fdate(i.date) + '</span><span class="sep"></span><span>' + esc(i.lang || "") + '</span></div></div>';
@@ -394,7 +404,7 @@
     let h = '<div class="dhero">' + scene(i, "h") + heroNav + '<div class="cap"><span>' + tag(i) + (i.kind ? ' <span class="tag soft" style="--c:#9AD4FF">' + KIND[i.kind] + '</span>' : '') + '</span><h1 class="dtitle">' + esc(i.title) + '</h1><span class="meta">' + ic("calendar", "ic xs") + '<span>' + fdate(i.date) + '</span><span class="sep"></span>' + ic("clock", "ic xs") + '<span>' + readMin(i) + ' dk okuma</span><span class="sep"></span><span>' + esc(i.source) + '</span></span></div></div><main class="wrap">';
     h += '<div class="h-sec" style="margin-top:14px"><h2 style="font-size:var(--fs-title3)">Kısa özet</h2></div><p class="body">' + (i.summary && i.summary !== i.title ? esc(i.summary) : '<span class="muted">Bu haber için kaynakta özet yok. Ayrıntılar için orijinal habere bakın.</span>') + '</p>' + (i.lang && i.lang !== "TR" ? '<p class="muted" style="font-size:12px;margin-top:6px">Özet kaynağın kendi dilinde (' + esc(i.lang) + ') gösteriliyor.</p>' : '');
     if (i.why) h += '<div class="why" style="margin-top:18px"><div class="h"><span>Neden fırsat</span><span>★ ' + i.score + '/100</span></div>' + (i.company ? '<p style="font-weight:700;margin-bottom:6px">' + esc(i.company) + '</p>' : '') + '<p>' + esc(i.why) + '</p></div>';
-    h += '<div class="card facts" style="margin-top:14px">' + [["pin", "Konum", place(i)], ["layers", "Segment", SECTORS[i._s].n + " · " + (NS.TOPIC_LABEL[i._t] || "")], ["calendar", i.deadline ? "Son teklif tarihi" : "Yayın tarihi", i.deadline || fdate(i.date)]].map(([ii, l, v]) => '<div class="fact"><span class="fi">' + ic(ii) + '</span><span><small>' + l + '</small><b>' + esc(v) + '</b></span></div>').join("") + '</div>';
+    h += '<div class="card facts" style="margin-top:14px">' + [["pin", "Konum", place(i)], ["layers", "Segment", SECTORS[i._s].n + " · " + (NS.TOPIC_LABEL[i._t] || "")], ["calendar", i.deadline ? "Son teklif tarihi" : "Yayın tarihi", fdate(i.deadline || i.date)]].map(([ii, l, v]) => '<div class="fact"><span class="fi">' + ic(ii) + '</span><span><small>' + l + '</small><b>' + esc(v) + '</b></span></div>').join("") + '</div>';
     if (rel2.length) h += '<div class="h-sec"><h2 style="font-size:var(--fs-title3)">İlgili haberler</h2></div><div class="related">' + rel2.map(x => '<button class="rel" data-open="' + esc(x.id) + '"><div class="thumb">' + scene(x) + '</div><b>' + esc(x.company || x.title) + '</b></button>').join("") + '</div>';
     h += '<a class="btn" style="margin-top:18px" href="' + esc(i.url) + '" target="_blank" rel="noopener">Orijinal haberi oku ' + ic("ext", "ic sm") + '</a></main>';
     return h;
@@ -402,25 +412,30 @@
 
   // 11 · Konum seçimi
   V.location = p => {
-    const d = p.draft || (p.draft = { sel: new Set(S.loc), open: REGIONS.find(([, cs]) => cs.some(c => S.loc.has(c)))?.[0] || null, q: "" });
-    const all = DATA.filter(i => !S.hidden.includes(i._s)), cnt = {};
+    const isRegion = cs => cs.length === S.loc.size && cs.every(c => S.loc.has(c));
+    const curReg = (REGIONS.find(([, cs]) => isRegion(cs)) || [null])[0];
+    const d = p.draft || (p.draft = { mode: S.loc.size && !curReg ? "city" : "region", reg: curReg, sel: new Set(S.loc), open: REGIONS.find(([, cs]) => cs.some(c => S.loc.has(c)))?.[0] || null, q: "" });
+    const all = shown().filter(i => i._scope === "site"), cnt = {};
     all.forEach(i => i._c.forEach(c => (cnt[c] = (cnt[c] || 0) + 1)));
-    const q = lc(d.q), n = all.filter(i => !d.sel.size || i._c.some(c => d.sel.has(c))).length;
-    let h = nav("Konum", '<button class="iconbtn" data-act="locNone" aria-label="Temizle" style="width:auto;padding:0 6px;font-size:15px;color:var(--np-blue-300)">Temizle</button>', { large: true }) + '<main class="wrap" style="padding-bottom:90px">';
-    h += '<label class="search">' + ic("search") + '<input type="search" placeholder="Konum ara…" value="' + esc(d.q) + '" data-locq="1" aria-label="Konum ara"></label>';
-    h += '<div class="rows" style="margin-top:14px"><button class="row" data-act="locAll"><span class="ri">' + ic("pin") + '</span><span class="rt"><b>Tüm Türkiye ve Global</b><small>Konum filtresi yok</small></span><span class="cbox' + (d.sel.size ? "" : " on") + '"></span></button>' +
-      '<button class="row" data-act="locMine"><span class="ri" style="color:var(--np-amber-400);background:rgba(255,122,0,.14)">' + ic("star") + '</span><span class="rt"><b>Bölgem</b><small>İstanbul + Trakya</small></span><span class="cbox' + (MINE.every(c => d.sel.has(c)) ? " on" : MINE.some(c => d.sel.has(c)) ? " part" : "") + '"></span></button>' +
-      '<button class="row" data-locc="' + GLOBAL + '"><span class="ri">' + ic("globe") + '</span><span class="rt"><b>Global</b><small>Yurt dışı projeler</small></span><span class="cnt">' + (cnt[GLOBAL] || 0) + '</span><span class="cbox' + (d.sel.has(GLOBAL) ? " on" : "") + '"></span></button></div>';
-    h += '<div class="h-sec" style="margin-top:20px"><h2 style="font-size:var(--fs-headline)">Bölgeler</h2></div><div class="rows">';
-    for (const [r, cs] of REGIONS) {
-      const list = q ? cs.filter(c => lc(c).includes(q)) : cs; if (!list.length) continue;
-      const rc = cs.reduce((s, c) => s + (cnt[c] || 0), 0), selN = cs.filter(c => d.sel.has(c)).length, open = q || d.open === r;
-      h += '<div><div class="row" style="padding-right:8px"><button class="cbox' + (selN === cs.length ? " on" : selN ? " part" : "") + '" data-locr="' + r + '" aria-label="' + r + ' bölgesinin tümü" style="margin:0 7px"></button><button class="rt" data-loco="' + r + '" style="text-align:left;display:flex;align-items:center;gap:8px;min-height:44px"><span style="flex:1"><b>' + r + '</b><small>' + rc + ' haber' + (selN ? ' · ' + selN + ' il seçili' : '') + '</small></span>' + ic(open ? "down" : "chev", "ic sm chev") + '</button></div>';
-      if (open) h += '<div class="cities">' + list.slice().sort((a, b) => (cnt[b] || 0) - (cnt[a] || 0) || a.localeCompare(b, "tr")).map(c => '<button class="city' + (d.sel.has(c) ? " on" : "") + (cnt[c] ? "" : " zero") + '" data-locc="' + c + '">' + c + (cnt[c] ? '<span>' + cnt[c] + '</span>' : '') + '</button>').join("") + '</div>';
-      h += '</div>';
+    const regN = cs => all.filter(i => i._c.some(c => cs.includes(c))).length;
+    let h = nav("Konum", "", { large: true }) + '<main class="wrap" style="padding-bottom:96px">';
+    if (d.mode === "region") {
+      h += '<p class="lead" style="margin:0 0 12px">Ana sayfa yalnız bu bölgedeki proje sahalarını gösterir. Türkiye geneli ve dünya haberleri Haberler sekmesinde.</p><div class="rows">' +
+        [[null, "Tüm Türkiye", all.length + shown().filter(i => i._scope === "national").length]].concat(REGIONS.map(([r, cs]) => [r, r, regN(cs)])).map(([r, l, n]) => '<button class="row" data-lreg="' + esc(r || "") + '" data-pick="1"><span class="rt"><b>' + l + '</b></span><span class="cnt">' + n + '</span><span class="rad' + (d.reg === r ? " on" : "") + '"></span></button>').join("") +
+        '</div><button class="morelink" data-act="locMode" style="margin-top:6px">Bölge yerine il seç ' + ic("chev", "ic xs") + '</button>';
+    } else {
+      const q = lc(d.q);
+      h += '<label class="search">' + ic("search") + '<input type="search" placeholder="İl ara…" value="' + esc(d.q) + '" data-locq="1" aria-label="İl ara"></label><div class="rows" style="margin-top:12px">';
+      for (const [r, cs] of REGIONS) {
+        const list = q ? cs.filter(c => lc(c).includes(q)) : cs; if (!list.length) continue;
+        const selN = cs.filter(c => d.sel.has(c)).length, open = q || d.open === r;
+        h += '<div><button class="row" data-loco="' + r + '"><span class="rt"><b>' + r + '</b><small>' + regN(cs) + ' fırsat' + (selN ? ' · ' + selN + ' il seçili' : '') + '</small></span>' + ic(open ? "down" : "chev", "ic sm chev") + '</button>';
+        if (open) h += '<div class="cities">' + list.slice().sort((a, b) => (cnt[b] || 0) - (cnt[a] || 0) || a.localeCompare(b, "tr")).map(c => '<button class="city' + (d.sel.has(c) ? " on" : "") + (cnt[c] ? "" : " zero") + '" data-locc="' + c + '">' + c + (cnt[c] ? '<span>' + cnt[c] + '</span>' : '') + '</button>').join("") + '</div>';
+        h += '</div>';
+      }
+      h += '</div><button class="morelink" data-act="locMode" style="margin-top:6px">Bölge seçimine dön ' + ic("chev", "ic xs") + '</button>';
     }
-    h += '</div></main><div class="stickybar"><div class="in"><button class="btn" data-act="locApply">Uygula · ' + n + ' haber</button></div></div>';
-    return h;
+    return h + '</main><div class="stickybar"><div class="in"><button class="btn" data-act="locApply">Uygula</button></div></div>';
   };
 
   // Arama
@@ -461,8 +476,8 @@
   const stepsBar = n => '<div class="steps" role="list">' + [["calcSurface", "Yüzey Bilgisi"], ["calcSystem", "Sistem"], ["calcResult", "Sonuç"]].map(([k, l], j) => '<button role="listitem" data-step="' + k + '"' + (j === n ? ' aria-current="step"' : '') + ' class="' + (j < n ? "done" : "") + '"><i>' + (j < n ? "✓" : j + 1) + '</i>' + l + '</button>').join("") + '</div>';
   const fin = (k, label, val, unit, attrs = "", cls = "") => '<label class="field"><span class="lbl">' + label + '</span><span class="input ' + cls + '"><input inputmode="decimal" ' + attrs + ' value="' + esc(String(val ?? "")) + '" placeholder="0"><span class="unit">' + unit + '</span></span></label>';
 
-  V.calc = () => tabNav("Boya Hesapla") + '<main class="wrap"><div class="intro-photo">' + photoImg("tank") + '<b>Protective Paint Calculator</b></div>' +
-    '<h1 style="font-size:var(--fs-title1);margin:0;font-weight:800">Protective Boya Hesapla</h1><p class="lead">Çelik tonajı ya da yüzey alanı, fire oranı ve boya katlarının bilgileriyle sarfiyatı ve maliyeti hesapla.</p>' +
+  V.calc = () => tabNav("Boya Hesapla") + '<main class="wrap"><div class="intro-photo">' + photoImg("tank") + '<b>Koruyucu Boya Hesabı</b></div>' +
+    '<h1 style="font-size:var(--fs-title1);margin:0;font-weight:800">Koruyucu Boya Hesapla</h1><p class="lead">Çelik tonajı ya da yüzey alanı, fire oranı ve boya katlarının bilgileriyle sarfiyatı ve maliyeti hesapla.</p>' +
     '<div class="feat">' + ["Tonajdan yüzey alanı (m²)", "Kat bazında sarfiyat (L)", "Kuru ve yaş film kalınlığı", "Toplam boya miktarı ve maliyet ($)"].map(t => '<div><span>' + ic("check", "ic xs") + '</span>' + t + '</div>').join("") + '</div>' +
     '<button class="btn" data-go="calcSurface">Hesaplamaya Başla</button>' + (S.calcs.length ? '<button class="btn ghost" style="margin-top:6px" data-act="savedCalcs">Kayıtlı hesaplar (' + S.calcs.length + ')</button>' : '') + '</main>';
 
@@ -504,7 +519,7 @@
   };
   function calcText(c = C) {
     const r = calc(c);
-    return "COATNEWS · Protective boya hesabı\n" + (c.mode === "ton" ? "Çelik: " + f(num(c.ton), 0) + " ton × " + f(num(c.m2t), 0) + " m²/t = " : "Alan: ") + f(r.A, 0) + " m² · Fire: %" + f(r.L * 100, 0) + "\n" +
+    return "COATNEWS · Koruyucu boya hesabı\n" + (c.mode === "ton" ? "Çelik: " + f(num(c.ton), 0) + " ton × " + f(num(c.m2t), 0) + " m²/t = " : "Alan: ") + f(r.A, 0) + " m² · Fire: %" + f(r.L * 100, 0) + "\n" +
       r.rows.map((x, i) => (i + 1) + ". " + (x.n || "Kat") + ": " + x.coats + " × " + f(x.dft, 0) + " µm DFT (WFT " + (x.wft || "–") + " µm, KM %" + f(x.vs, 0) + ") → " + f(x.liters, 0) + " L" + (x.cost ? ", " + usd(x.cost) : "")).join("\n") +
       "\nToplam: " + f(r.liters, 0) + " L · toplam DFT " + f(r.dft, 0) + " µm" + (r.cost ? "\nMaliyet: " + usd(r.cost) + " (" + usd(r.cpm, 2) + "/m²)" : "");
   }
@@ -519,7 +534,7 @@
   };
 
   // Daha fazla
-  V.more = () => tabNav("Daha Fazla") + '<main class="wrap"><button class="phead" data-go="profile" style="width:100%"><span class="avatar">' + initials() + '</span><b>' + esc(displayName()) + '</b><small>' + esc(S.user ? S.user.email || "" : "Profil ve hesap") + '</small></button><div class="rows">' +
+  V.more = () => tabNav("Profil") + '<main class="wrap"><button class="phead" data-go="profile" style="width:100%"><span class="avatar">' + initials() + '</span><b>' + esc(displayName()) + '</b><small>' + esc(S.user ? S.user.email || "" : "Profil ve hesap") + '</small></button><div class="rows">' +
     [["bm", "Kayıtlılar", S.saved.length + " haber · " + S.calcs.length + " hesap", "goSaved"], ["gear", "Uygulama ayarları", "Segmentler ve konum", "goSettings"], ["bell", "Bildirim tercihleri", "Bölge fırsatları, ihaleler", "notifPrefs"], ["globe", "Dil · Language", window.NPLang && NPLang.get() === "en" ? "English" : "Türkçe", "lang"], ["help", "Yardım ve destek", "Sık sorulanlar, iletişim", "goHelp"], ["info", "Hakkında", "Sürüm " + VERSION + ", gizlilik", "goAbout"]].map(([i, t, s2, a]) => '<button class="row" data-act="' + a + '"><span class="ri">' + ic(i) + '</span><span class="rt"><b>' + t + '</b><small>' + s2 + '</small></span>' + ic("chev", "ic sm chev") + '</button>').join("") + '</div></main>';
 
   // 18 · Profil ve ayarlar
@@ -532,7 +547,7 @@
   V.settings = () => nav("Uygulama Ayarları") + '<main class="wrap"><div class="h-sec" style="margin-top:4px"><h2 style="font-size:var(--fs-headline)">İlgi alanların</h2></div><p class="lead" style="margin:-6px 0 12px">Kapattığın sektörler akışta görünmez.</p><div class="rows">' +
     SEC_KEYS.map(k => '<label class="row"><span class="ri" style="background:color-mix(in srgb,' + SECTORS[k].c + ' 18%,transparent);color:' + SECTORS[k].c + '">' + ic(SECTORS[k].i) + '</span><span class="rt"><b>' + SECTORS[k].n + '</b><small>' + SECTORS[k].d + '</small></span><input type="checkbox" class="switch" data-hide="' + k + '"' + (S.hidden.includes(k) ? "" : " checked") + ' aria-label="' + SECTORS[k].n + '"></label>').join("") + '</div>' +
     '<div class="h-sec"><h2 style="font-size:var(--fs-headline)">Konum</h2></div>' + locBar() + '</main>';
-  V.help = () => nav("Yardım ve Destek") + '<main class="wrap prose"><section class="qcard"><h3>Haberler nereden geliyor?</h3><p>COATNEWS, sektör yayınlarını ve kamu ihale duyurularını her 6 saatte bir tarar; boya ve kaplama ihtiyacı doğurabilecek projeleri 0–100 arası fırsat puanıyla listeler. 50 puanın altındakiler gösterilmez.</p></section><section class="qcard"><h3>Konum filtresi nasıl çalışır?</h3><p>Haber metnindeki il, ilçe ve kurum adlarından konum bulunur (ör. Çorlu → Tekirdağ). Bölge ya da il seçerek akışı daraltabilirsin.</p></section><section class="qcard"><h3>Boya hesabı ne kadar kesin?</h3><p>Hesap; teknik föydeki hacimce katı madde ve film kalınlığıyla standart formülü kullanır. Ton başına yüzey değerleri tipiktir, kesin sonuç için proje metrajını kullan.</p></section><section class="qcard"><h3>Segmentler nasıl çalışır?</h3><p>Her haber Marine, Protective, Powder, Decorative veya Energy segmentlerinden birine atanır. Haberler sekmesinden segment seçerek o alandaki içerikleri görebilirsin.</p></section><section class="qcard"><h3>Dil nasıl değiştirilir?</h3><p>Ana sayfadaki TR/EN düğmesinden ya da Daha Fazla › Dil · Language satırından. Haber başlık ve özetleri kaynağın dilinde kalır.</p></section></main>';
+  V.help = () => nav("Yardım ve Destek") + '<main class="wrap prose"><section class="qcard"><h3>Haberler nereden geliyor?</h3><p>COATNEWS, sektör yayınlarını ve kamu ihale duyurularını her 6 saatte bir tarar; boya ve kaplama ihtiyacı doğurabilecek projeleri 0–100 arası fırsat puanıyla listeler. 50 puanın altındakiler gösterilmez.</p></section><section class="qcard"><h3>Konum filtresi nasıl çalışır?</h3><p>Her haberin konumu, şirketin merkezi değil projenin yapılacağı yerdir (ör. Çorlu → Tekirdağ). İhalelerde ilanın kendi il ya da ülke bilgisi kullanılır. Ana sayfa seçtiğin bölge ya da illerdeki projeleri gösterir; Türkiye geneli ve yurt dışı haberler Haberler sekmesinde ayrı durur.</p></section><section class="qcard"><h3>Boya hesabı ne kadar kesin?</h3><p>Hesap; teknik föydeki hacimce katı madde ve film kalınlığıyla standart formülü kullanır. Ton başına yüzey değerleri tipiktir, kesin sonuç için proje metrajını kullan.</p></section><section class="qcard"><h3>Segmentler nasıl çalışır?</h3><p>Her haber Denizcilik, Koruyucu, Toz, Dekoratif veya Enerji segmentlerinden birine atanır. Görmek istemediğin segmentleri Profil › Uygulama ayarları bölümünden kapatabilirsin.</p></section><section class="qcard"><h3>Dil nasıl değiştirilir?</h3><p>Profil › Dil · Language satırından. Haber başlık ve özetleri kaynağın dilinde kalır.</p></section></main>';
   V.about = () => nav("Hakkında") + '<main class="wrap"><div class="phead">' + MARK() .replace('class="mark"', 'class="mark" style="width:80px;height:80px"') + '<b>COAT<span style="color:var(--np-blue-500)">NEWS</span></b><small>Sürüm ' + VERSION + ' · Global Coatings Media</small></div><p class="lead" style="text-align:center;margin:0 0 20px">COATNEWS; boya ve kaplama sektöründeki haberleri, yatırımları, teknolojileri ve pazar gelişmelerini bağımsız editoryal bir yaklaşımla bir araya getiren çok dilli medya platformudur.</p><div class="rows"><button class="row" data-go="legal"><span class="ri">' + ic("shield") + '</span><span class="rt"><b>Gizlilik politikası ve kullanım koşulları</b></span>' + ic("chev", "ic sm chev") + '</button><button class="row" data-go="credits"><span class="ri">' + ic("info") + '</span><span class="rt"><b>Fotoğraf kaynakları</b><small>Yazarlar ve lisanslar</small></span>' + ic("chev", "ic sm chev") + '</button></div><p class="foot">Veri: kamuya açık haber ve ihale kaynakları. Haber içerikleri ilgili yayıncılara aittir.<br>Son veri güncellemesi: ' + esc(UPD) + '</p></main>';
   V.credits = () => nav("Fotoğraf Kaynakları") + '<main class="wrap"><p class="lead" style="margin:6px 0 14px">Uygulamadaki fotoğraflar Wikimedia Commons\'tan alınmış, kırpılıp küçültülmüştür. Haber içerikleriyle ilgili değildir, konuyu temsil eder.</p><div class="list">' + PHOTO_CREDITS.map(([n, t, a, l, u, lu]) => '<div class="ccalc" style="align-items:flex-start"><span class="thumb" style="width:72px;height:56px">' + photoImg(n) + '</span><span style="flex:1;min-width:0"><b style="display:block;font-size:14px">' + esc(t) + '</b><small class="muted" style="display:block;font-size:12px;margin-top:2px">' + esc(a) + ' · ' + (lu ? '<a href="' + lu + '" target="_blank" rel="noopener" style="color:var(--np-blue-500)">' + esc(l) + '</a>' : esc(l)) + '</small><a href="' + u + '" target="_blank" rel="noopener" style="display:block;font-size:12px;color:var(--np-blue-500);margin-top:2px">Wikimedia Commons ↗</a></span></div>').join("") + '</div></main>';
   V.legal = () => nav("Gizlilik ve Koşullar") + '<main class="wrap prose"><section class="qcard"><h3>Gizlilik politikası</h3><p>COATNEWS reklam veya takip amaçlı veri toplamaz. Kayıtlı haberlerin, hesapların, konum ve ilgi alanı tercihlerin yalnızca cihazında saklanır. Hesap açarsan adın ve e-posta adresin, kimlik doğrulama için güvenli bir sunucuda (Supabase) tutulur ve üçüncü taraflarla paylaşılmaz.</p></section><section class="qcard"><h3>İçerik kaynakları</h3><p>Her haberin orijinal yayıncısı ve kaynak bağlantısı gösterilir. Özetler bilgilendirme amaçlıdır; asıl içerik ilgili yayıncıya aittir ve orijinal yayının yerine geçmez.</p></section><section class="qcard"><h3>Kullanım koşulları</h3><p>Boya hesapları tahmini değerlerdir; uygulama öncesi ürün teknik föyü ve proje spesifikasyonu esas alınmalıdır.</p></section></main>';
@@ -567,7 +582,7 @@
     if (NO_TAB.includes(name)) tb.hidden = true;
     else {
       tb.hidden = false; const t = TAB_OF[name] || "home";
-      tb.innerHTML = '<div class="in">' + [["home", "Ana Sayfa", "home"], ["sectors", "Haberler", "news"], ["projects", "Projeler", "brief"], ["calc", "Hesapla", "calc"], ["more", "Daha Fazla", "more"]].map(([k, l, i]) => '<button class="tab" data-tab="' + k + '"' + (t === k ? ' aria-current="page"' : '') + '>' + ic(i) + l + '</button>').join("") + '</div>';
+      tb.innerHTML = '<div class="in">' + [["home", "Ana Sayfa", "home"], ["sectors", "Haberler", "news"], ["calc", "Hesapla", "calc"], ["more", "Profil", "user"]].map(([k, l, i]) => '<button class="tab" data-tab="' + k + '"' + (t === k ? ' aria-current="page"' : '') + '>' + ic(i) + l + '</button>').join("") + '</div>';
     }
     if (name === "search") { doSearch(); const q = $("q"); if (q && !q.value) setTimeout(() => q.focus(), 50); }
     if (name === "home") heroDots();
@@ -616,7 +631,7 @@
   document.addEventListener("click", async e => {
     if (suppressClick) { suppressClick = false; e.preventDefault(); return; }
     if (S.segOpen && !e.target.closest(".segdd")) { S.segOpen = false; render(); if (!e.target.closest("[data-tab],[data-go],[data-open],[data-act],[data-save]")) return; }
-    const t = e.target.closest("[data-tab],[data-go],[data-back],[data-open],[data-save],[data-share],[data-seg],[data-kind],[data-proj],[data-sector],[data-ptab],[data-stab],[data-act],[data-locc],[data-locr],[data-loco],[data-cmode],[data-m2t],[data-loss],[data-cdel],[data-step],[data-iseg]");
+    const t = e.target.closest("[data-tab],[data-go],[data-back],[data-open],[data-save],[data-share],[data-seg],[data-kind],[data-proj],[data-sector],[data-ptab],[data-stab],[data-act],[data-city],[data-scope],[data-lreg],[data-locc],[data-locr],[data-loco],[data-cmode],[data-m2t],[data-loss],[data-cdel],[data-step],[data-iseg]");
     if (!t) return;
     const d = t.dataset;
     if (t.tagName === "A") return;
@@ -639,14 +654,19 @@
     if (d.m2t) { C.m2t = num(d.m2t); saveC(); return render(); }
     if (d.loss) { C.loss = num(d.loss); saveC(); return render(); }
     if (d.cdel) { if (C.layers.length > 1) { C.layers.splice(+d.cdel, 1); saveC(); render(); } else toast("En az bir kat olmalı"); return; }
+    if (d.city !== undefined) { S.city = d.city || null; return render(); }
+    if (d.scope) { S.scope = d.scope; S.kind = "all"; return render(); }
+    if (d.lreg !== undefined && cur().name !== "location") { const cs = (REGIONS.find(([r]) => r === d.lreg) || [0, []])[1]; S.loc = new Set(cs); S.city = null; store.set("loc", [...S.loc]); return render(); }
     const dr = cur().p.draft;
+    if (d.lreg !== undefined) { dr.reg = d.lreg || null; dr.sel = new Set(dr.reg ? REGIONS.find(([r]) => r === dr.reg)[1] : []); return render(); }
     if (d.locc) { dr.sel.has(d.locc) ? dr.sel.delete(d.locc) : dr.sel.add(d.locc); return render(); }
     if (d.locr) { const cs = REGIONS.find(([r]) => r === d.locr)[1], all = cs.every(c => dr.sel.has(c)); cs.forEach(c => all ? dr.sel.delete(c) : dr.sel.add(c)); return render(); }
     if (d.loco) { dr.open = dr.open === d.loco ? null : d.loco; return render(); }
     const a = d.act;
-    if (a === "locAll" || a === "locNone") { dr.sel.clear(); return render(); }
-    if (a === "locMine") { const on = MINE.every(c => dr.sel.has(c)); MINE.forEach(c => on ? dr.sel.delete(c) : dr.sel.add(c)); return render(); }
-    if (a === "locApply") { S.loc = new Set(dr.sel); store.set("loc", [...S.loc]); S.seg = "all"; toast(S.loc.size ? "Konum filtresi uygulandı" : "Tüm konumlar gösteriliyor"); return back(); }
+    if (a === "locMode") { dr.mode = dr.mode === "region" ? "city" : "region"; if (dr.mode === "region") { dr.reg = (REGIONS.find(([, cs]) => cs.length === dr.sel.size && cs.every(c => dr.sel.has(c))) || [null])[0]; dr.sel = new Set(dr.reg ? REGIONS.find(([r]) => r === dr.reg)[1] : []); } return render(); }
+    if (a === "locApply") { S.loc = new Set(dr.sel); S.city = null; S.scope = S.loc.size ? "local" : "tr"; store.set("loc", [...S.loc]); toast(S.loc.size ? focusName() + " seçildi" : "Tüm Türkiye gösteriliyor"); return back(); }
+    if (a === "goScope") { S.scope = "tr"; S.kind = "all"; return tab("sectors"); }
+    if (a === "goWorld") { S.scope = "world"; S.kind = "all"; return tab("sectors"); }
     if (a === "onbGo") { const j = +t.dataset.k, k0 = cur().p.k || 0; if (j === k0) return; cur().p.k = j; return render(j > k0 ? "fwd" : "back"); }
     if (a === "onbNext") { cur().p.k = (cur().p.k || 0) + 1; return render("fwd"); }
     if (a === "onbDone") { S.onboarded = true; store.set("onboarded", true); return go(S.user ? "home" : "login", {}, { root: true }); }
