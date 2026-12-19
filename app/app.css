@@ -483,3 +483,72 @@ img.scene{display:block;width:100%;height:100%;object-fit:cover}
 .ddck{color:var(--np-blue-500)}
 @media (prefers-reduced-motion:reduce){.ddpanel{animation:none}}
 .onb .dots{pointer-events:auto}.onb .dots i{cursor:pointer}.onb{touch-action:pan-y;will-change:transform}
+
+/* ---------- Konum odaklı sade ana sayfa (2026-12-09) ---------- */
+.homemark .mark{width:34px;height:34px}
+.chg{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:var(--r-pill);font-size:var(--fs-sub);font-weight:600;color:var(--np-blue-500);background:var(--np-night-700);border:1px solid var(--np-line-2)}
+.rhead{margin-top:6px}
+.rhead small{display:block;font-size:var(--fs-cap);font-weight:600;color:var(--np-grey-500)}
+.rhead h1{margin:2px 0 0;font-family:var(--font-display);font-size:var(--fs-large);font-weight:800;letter-spacing:-.5px;line-height:1.1}
+.lhero{position:relative;display:block;width:100%;height:220px;border-radius:var(--r-xl);overflow:hidden;background:#0B1F3B;text-align:left;margin-top:4px;box-shadow:var(--sh-card)}
+.lhero .scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lhero .cap{position:absolute;left:0;right:0;bottom:0;padding:48px 16px 14px;background:linear-gradient(180deg,transparent,rgba(7,21,43,.88));color:#F5F7FA}
+.lhero .cap b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-family:var(--font-display);font-size:var(--fs-title3);line-height:1.2}
+.lhero .cap small{display:flex;align-items:center;gap:4px;margin-top:6px;font-size:var(--fs-foot);color:#C9D4E3}
+.llist{display:flex;flex-direction:column}
+.llist{gap:14px}
+.lcard{display:block;width:100%;text-align:left;border-radius:var(--r-lg);overflow:hidden;background:var(--np-night-700);border:1px solid var(--np-line);box-shadow:var(--sh-card)}
+.lcard .lim{position:relative;display:block;height:168px;background:#0B1F3B;overflow:hidden}
+.lcard .lim .scene,.lcard .lim svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lcard .lim i{position:absolute;left:10px;top:10px;font-style:normal;font-size:11.5px;font-weight:700;color:#fff;background:var(--c);border-radius:var(--r-pill);padding:4px 9px}
+.lcard .lt{display:block;padding:12px 14px 14px}
+.lcard b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:var(--fs-callout);line-height:1.3;font-weight:600}
+.lcard small{display:flex;align-items:center;gap:4px;margin-top:4px;font-size:var(--fs-foot);color:var(--np-grey-500)}
+.lcard small .ic{flex:none}
+.morelink{display:flex;align-items:center;gap:4px;margin:16px 0 0;font-size:var(--fs-sub);font-weight:600;color:var(--np-blue-500)}
+.gh{margin:20px 0 2px;font-family:var(--font-display);font-size:var(--fs-headline);font-weight:800}
+.gh span{font-size:var(--fs-foot);color:var(--np-grey-500);font-weight:600}
+.emptyloc{text-align:center;padding:32px 20px;margin-top:16px;border-radius:var(--r-lg);background:var(--np-night-700);border:1px solid var(--np-line)}
+.emptyloc .ic{width:36px;height:36px;color:var(--np-blue-500)}
+.emptyloc b{display:block;margin-top:8px;font-family:var(--font-display);font-size:var(--fs-title3)}
+.emptyloc p{margin:6px 0 16px;color:var(--np-grey-500);font-size:var(--fs-sub)}
+.rad{width:22px;height:22px;border-radius:50%;border:2px solid var(--np-line-2);flex:none;margin-left:10px}
+.rad.on{border:7px solid var(--np-blue-500)}
+.rows .cities{padding-left:16px}
+.hidnote{display:flex;align-items:center;gap:6px;margin:10px 0 4px;padding:8px 12px;border-radius:var(--r-sm);background:rgba(255,122,0,.12);color:var(--np-amber-400);font-size:var(--fs-foot);font-weight:600;width:100%;text-align:left}
+.h-sec .more{white-space:nowrap}
+
+/* Görseller üstte: haber ve proje kartları */
+.ncard,.pcard{grid-template-columns:1fr 32px;align-items:start}
+.ncard>.thumb,.pcard>.thumb{grid-column:1 / -1;height:168px;width:100%;border-radius:var(--r-md)}
+.ncard>.thumb .scene,.pcard>.thumb .scene{width:100%;height:100%;object-fit:cover}
+
+/* Editoryal görünüm: serif başlıklar, ince ayraçlar, net hiyerarşi */
+.lcard b,.lhero .cap b,.ncard h3,.pcard h3{font-family:var(--font-serif);letter-spacing:0}
+.lcard b{font-size:18px;line-height:1.28;font-weight:600}
+.lcard .lt{padding:12px 16px 16px}
+.lcard small{margin-top:8px}
+.lhero{height:280px}
+.lhero .cap{padding:64px 18px 18px}
+.lhero .cap i{display:inline-block;font-style:normal;font-size:11.5px;font-weight:700;color:#fff;background:var(--c);border-radius:var(--r-pill);padding:4px 9px;margin-bottom:10px}
+.lhero .cap b{font-size:23px;line-height:1.22;font-weight:700;-webkit-line-clamp:3}
+.h-sec{border-top:1px solid var(--np-line-2);padding-top:16px}
+.rhead h1{font-size:30px}
+.navbar .brand b{font-size:16px}
+.navbar .brand small{font-size:11px}
+
+/* Fotoğrafı olmayan haberler için sade marka kartı */
+.ptile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;height:100%;background:radial-gradient(120% 90% at 20% 10%,color-mix(in srgb,var(--c) 38%,#0B1F3B) 0%,#0B1F3B 70%);color:#fff}
+.ptile .ic{width:44px;height:44px;opacity:.9;color:color-mix(in srgb,var(--c) 70%,#fff)}
+.ptile em{font-style:normal;font-family:var(--font-display);font-weight:700;font-size:13px;color:rgba(255,255,255,.78)}
+.lhero .ptile,.lcard .lim .ptile{position:absolute;inset:0}
+
+/* Ana sayfa: sektör haberleri şeridi */
+.ind-sec{border-top:0;padding-top:0;margin-top:6px}
+.strip-ind{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--gutter);scrollbar-width:none;margin:0 calc(-1 * var(--gutter)) 18px;padding:2px var(--gutter) 4px}
+.strip-ind::-webkit-scrollbar{display:none}
+.scard{flex:0 0 232px;scroll-snap-align:start;text-align:left;border-radius:var(--r-lg);overflow:hidden;background:var(--np-night-700);border:1px solid var(--np-line);box-shadow:var(--sh-card)}
+.scard .lim{position:relative;display:block;height:118px;background:#0B1F3B;overflow:hidden}
+.scard .lim .scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scard b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:10px 12px 0;font-family:var(--font-serif);font-size:15px;line-height:1.3;font-weight:600;min-height:58px}
+.scard small{display:block;margin:6px 12px 12px;font-size:var(--fs-cap);color:var(--np-grey-500);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

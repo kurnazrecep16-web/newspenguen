@@ -1,5 +1,7 @@
 // NEWSPENGUEN — RSS/API toplayıcı (Supabase Edge Function)
 // Boya/kaplama haberleri + boya kullanacak potansiyel projeler. Ek kalite kontrolü: 6 saatlik Claude görevi hidden=true işaretler.
+// v18 (2026-12-09): konum alanları (loc_scope, loc_country, loc_provinces, loc_district, loc_source): TED uygulama yeri, ilan.gov.tr ili,
+// haberlerde loc.js (app/loc.js ile aynı) metin çözücüsü. 6 saatlik Claude görevi loc_source=regex satırları düzeltir.
 // v17 (2026-12-09): Türkçe kaynaklar: Sanayi Gazetesi, SteelRadar, Emlakkulisi, Dünya Enerji Konseyi Türkiye, Ekonomist RSS; Ekonomi Gazetesi vb. için Bing site aramaları.
 // v16 (2026-12-09): AkzoNobel/Axalta: Axalta basın bülteni RSS, EuropaWire (AkzoNobel bültenleri), CHEManager, American Coatings Association, PCI sektör haberleri RSS, Axanzo ve birleşme aramaları.
 // v15 (2026-12-08): EKAP 429 verdiği için kapatıldı.
@@ -10,6 +12,10 @@
 // v12 (2026-12-08): PostgREST 1000 satır sınırı yüzünden mevcut kayıtlar eksik okunuyor, title_key çakışması tüm toplu
 // eklemeyi düşürüyordu. Mevcut kayıtlar artık sayfalı okunuyor; toplu ekleme hata verirse satır satır deneniyor.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import "./loc.js";
+
+// deno-lint-ignore no-explicit-any
+const NPLoc = (globalThis as any).NPLoc as { locate: (i: Record<string, unknown>) => { scope: string; country: string | null; provinces: string[]; district: string | null } };
 
 type Feed = { id: string; url: string; src?: string; lang: "EN" | "TR"; reg?: "tr" | "global"; seg?: string; open?: boolean };
 
@@ -218,11 +224,14 @@ Deno.serve(async () => {
 
   try {
     const since = new Date(cutoff).toISOString().slice(0, 10).replace(/-/g, "");
-    const r = await fetch("https://api.ted.europa.eu/v3/notices/search", {
+    const tedQ = (extra: string[]) => fetch("https://api.ted.europa.eu/v3/notices/search", {
       method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(20000),
       body: JSON.stringify({ query: `classification-cpv IN (45442200 45442120 45442110 45442100 44810000) AND place-of-performance IN (BGR GRC ROU TUR CYP) AND publication-date>=${since}`,
-        fields: ["publication-number", "notice-title", "publication-date", "deadline-receipt-tender-date-lot", "buyer-name", "classification-cpv"], limit: 100 }),
+        fields: ["publication-number", "notice-title", "publication-date", "deadline-receipt-tender-date-lot", "buyer-name", "classification-cpv", ...extra], limit: 100 }),
     });
+    // Uygulama yeri (ülke) ve alıcı şehri; API bu alanları reddederse eski alan listesiyle yeniden sorulur.
+    let r = await tedQ(["place-of-performance", "buyer-city"]);
+    if (!r.ok) { report["ted_alan"] = `HTTP ${r.status}, konum alanları olmadan denendi`; r = await tedQ([]); }
     const j = await r.json(); let kept = 0;
     for (const n of j.notices || []) {
       const nt = n["notice-title"] || {}; const full = (nt.eng || nt.ENG || Object.values(nt)[0] || "") as string; const title = full.split(" – ").slice(0, 2).join(" – ");
@@ -232,7 +241,9 @@ Deno.serve(async () => {
       const cpv = (n["classification-cpv"] || []).join(" ");
       const buyer = Object.values(n["buyer-name"] || {})[0] as string[] | undefined;
       const key = norm(title + " " + n["publication-number"]); if (seen.has(key)) continue; seen.add(key);
-      rows.push({ id: "ted-" + n["publication-number"], seg: /45442200|45442120|45442110/.test(cpv) ? "prot" : "deco", reg: /"TUR"/.test(JSON.stringify(n)) ? "tr" : "global", lang: "EN", kind: "tender", star: false,
+      const pop = JSON.stringify(n["place-of-performance"] || "").match(/\b(BGR|GRC|ROU|TUR|CYP)\b/)?.[1] || null;
+      const bcity = (Object.values(n["buyer-city"] || {})[0] as string[] | undefined)?.[0] || null;
+      rows.push({ loc_country: pop, loc_district: bcity, loc_source: pop ? "tender_field" : null, id: "ted-" + n["publication-number"], seg: /45442200|45442120|45442110/.test(cpv) ? "prot" : "deco", reg: /"TUR"/.test(JSON.stringify(n)) ? "tr" : "global", lang: "EN", kind: "tender", star: false,
         title, summary: [buyer?.[0] ? `Buyer: ${buyer[0]}` : "", dl ? `Deadline: ${dl}` : "", `Notice ${n["publication-number"]}`].filter(Boolean).join(" · "), source: "TED (EU tenders)", date: (n["publication-date"] || "").slice(0, 10),
         url: `https://ted.europa.eu/en/notice/-/detail/${n["publication-number"]}`, feed: "ted", title_key: key, deadline: dl || null, project: false });
       kept++;
@@ -292,7 +303,7 @@ Deno.serve(async () => {
           if (!title || !path || a.isArchived || BLOCK.test(title) || /histokimya|laboratuvar|boyama seti|sa[çc] boya|asans[öo]r/i.test(title)) continue;
           const key = norm(title + " " + (a.adNo || a.id)); if (seen.has(key)) continue; seen.add(key);
           const city = String(a.addressCityName || ""), date = isoOf(String(a.publishStartDate || "")) || new Date().toISOString().slice(0, 10);
-          rows.push({ id: "ilan-" + String(a.id || a.adNo), seg: tenderSeg(title), reg: "tr", lang: "TR", kind: "tender", star: isRegion(`${title} ${city} ${a.addressCountyName || ""}`),
+          rows.push({ loc_province: city || null, loc_district: a.addressCountyName ? String(a.addressCountyName) : null, id: "ilan-" + String(a.id || a.adNo), seg: tenderSeg(title), reg: "tr", lang: "TR", kind: "tender", star: isRegion(`${title} ${city} ${a.addressCountyName || ""}`),
             title, summary: [a.advertiserName ? `İdare: ${strip(String(a.advertiserName))}` : "", [city, a.addressCountyName].filter(Boolean).join(" / "), a.adNo ? `İlan ${a.adNo}` : ""].filter(Boolean).join(" · "), source: "ilan.gov.tr",
             date, url: path.startsWith("http") ? path : "https://www.ilan.gov.tr" + (path.startsWith("/") ? "" : "/") + path, feed: "ilan", title_key: key, project: false });
           kept++;
@@ -317,6 +328,17 @@ Deno.serve(async () => {
     pool.push(st); return true;
   });
   report["tekrar_atlandi"] = dups;
+  // Konum: yapılandırılmış alan varsa o, yoksa metin çözücüsü (app/loc.js ile aynı kurallar)
+  for (const x of fresh) {
+    const iso3 = x.loc_country as string | null, prov = x.loc_province as string | null;
+    const L = NPLoc.locate({ reg: x.reg, company: "", title: x.title, summary: x.summary, country: iso3, province: prov, district: x.loc_district });
+    const ISO2: Record<string, string> = { BGR: "BG", GRC: "GR", ROU: "RO", TUR: "TR", CYP: "CY" };
+    x.loc_scope = L.scope; x.loc_country = L.country || (iso3 ? ISO2[iso3] : null);
+    x.loc_provinces = L.provinces.length ? L.provinces : null;
+    x.loc_district = (x.loc_district as string | null) || L.district;
+    x.loc_source = prov || x.loc_source === "tender_field" ? "tender_field" : "regex";
+    delete x.loc_province;
+  }
   const ids = new Set<string>(), keys = new Set<string>();
   const uniq = fresh.filter((x) => !ids.has(x.id as string) && !keys.has(x.title_key as string) && ids.add(x.id as string) && keys.add(x.title_key as string));
   let inserted = 0, failed = 0;
