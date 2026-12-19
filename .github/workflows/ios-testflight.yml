@@ -1,11 +1,12 @@
 name: iOS TestFlight
 
 # Zamanlanmış görevin main'e yaptığı haber güncellemeleri bu akışı TETİKLEMEZ.
-# Yalnızca elle (Actions > iOS TestFlight > Run workflow) veya bu daldaki uygulama değişikliklerinde çalışır.
+# Elle (Actions > iOS TestFlight > Run workflow) veya main'deki uygulama değişikliklerinde çalışır.
+# TestFlight'a giden derleme, App Store Connect'te "App Store'a gönder" ile üretime (mağazaya) çıkar.
 on:
   workflow_dispatch:
   push:
-    branches: [claude/project-thread-5tij1u]
+    branches: [main, claude/project-thread-zduqen]
     paths:
       - "ios/**"
       - "app/**"
@@ -43,7 +44,7 @@ jobs:
         run: npm ci
 
       - name: Web dosyalarını hazırla ve iOS'a kopyala
-        run: npm run sync
+        run: npm run sync:ios
 
       - name: Apple anahtarları var mı?
         id: secrets
@@ -80,7 +81,7 @@ jobs:
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic \
-            CURRENT_PROJECT_VERSION="${{ github.run_number }}" | tail -n 60
+            MARKETING_VERSION="1.0.0" CURRENT_PROJECT_VERSION="${{ github.run_number }}" | tail -n 60
 
       - name: TestFlight'a yükle
         if: steps.secrets.outputs.ready == 'true'
