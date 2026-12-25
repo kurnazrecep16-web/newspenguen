@@ -9,6 +9,8 @@
   try { lang = JSON.parse(localStorage.getItem(KEY)) || "tr"; } catch (e) { }
 
   const D = {
+    "Orijinal": "Original", "Çevriliyor…": "Translating…", "Otomatik çeviri": "Automatic translation", "Çeviri": "Translation", "Orijinali göster": "Show original",
+    "Çeviri şu an alınamadı.": "Translation is not available right now.", "Haberi Google Çeviri ile aç": "Open the story in Google Translate", "Haber dili": "Story language",
     "Industry & Project Insights": "Industry & Project Insights",
     "Ana menü": "Main menu", "Atla": "Skip", "Devam Et": "Continue", "Başlayalım": "Get started",
     "Sektör haberleri, projeler ve yatırım fırsatları": "Industry news, projects and investment opportunities",

@@ -126,7 +126,99 @@
   function enrich(i) {
     i._t = NS.topicOf(i); i._s = SECTORS[i.seg] ? i.seg : (TOPIC_SECTOR[i._t] === "energy" ? "energy" : TOPIC_SECTOR[i._t] === "marine" ? "marine" : "prot"); i._c = citiesOf(i); i._p = planned(i);
     i._isProject = i.project === true || i.kind === "investment" || /proje|inşaat|yapım|tesis/i.test(i.company || "");
+    tlPrep(i);
     return i;
+  }
+
+  /* ---------- Haber çevirisi (Orijinal · Türkçe · English) ----------
+     1) Supabase'de kayıtlı çeviri (6 saatlik görev yazar) 2) cihazda anlık çeviri (Google, önbellekli)
+     3) sunucu fonksiyonu "translate" 4) olmazsa Google Çeviri bağlantısı. Uydurma metin üretilmez. */
+  const LNAME = { tr: "Türkçe", en: "English", vi: "Tiếng Việt", de: "Deutsch", fr: "Français", es: "Español", it: "Italiano", nl: "Nederlands", pt: "Português", pl: "Polski", ro: "Română", bg: "Български", el: "Ελληνικά", ru: "Русский", zh: "中文", ja: "日本語", ko: "한국어", ar: "العربية", no: "Norsk", sv: "Svenska", da: "Dansk", fi: "Suomi", id: "Bahasa Indonesia" };
+  function guessLang(t) {
+    if (/[ạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹđ]/i.test(t)) return "vi";
+    if (/[ğış]|İ/.test(t)) return "tr";
+    if (/[äöüß]/i.test(t) && /\b(und|der|die|das|mit|für)\b/i.test(t)) return "de";
+    if (/[\u4e00-\u9fff]/.test(t)) return "zh";
+    if (/[\u3040-\u30ff]/.test(t)) return "ja";
+    if (/[\uac00-\ud7af]/.test(t)) return "ko";
+    if (/[\u0400-\u04ff]/.test(t)) return "ru";
+    if (/[\u0370-\u03ff]/.test(t)) return "el";
+    if (/[\u0600-\u06ff]/.test(t)) return "ar";
+    return "";
+  }
+  function tlPrep(i) {
+    if (i._tl) return;
+    const L = String(i.lang || "").toLowerCase(), arrow = L.includes("→");
+    // "DE→TR": başlık zaten Türkçeye çevrilmiş; orijinal metin elimizde yok
+    let o = arrow ? L.split("→")[0].trim() : (i.src_lang || "").toLowerCase().slice(0, 2);
+    if (!o) { const g = guessLang((i.title || "") + " " + (i.summary || "")); o = g || L.slice(0, 2) || "tr"; }
+    i._tl = { orig: arrow ? "" : o, shown: arrow ? "tr" : o, src: o, t: { [arrow ? "tr" : o]: { title: i.title, summary: i.summary || "" } } };
+    if (i.title_tr) i._tl.t.tr = { title: i.title_tr, summary: i.summary_tr || "" };
+    if (i.title_en) i._tl.t.en = { title: i.title_en, summary: i.summary_en || "" };
+    // Türkçe/İngilizce dışı haberlerde listede de Türkçe başlık gösterilir (çeviri varsa)
+    if (o !== "tr" && o !== "en" && !arrow && i._tl.t.tr) { i.title = i._tl.t.tr.title; i.summary = i._tl.t.tr.summary || i.summary; i._tl.shown = "tr"; }
+  }
+  const TLC = store.get("tlcache", {});
+  function tlCached(i, to) { return i._tl.t[to] || TLC[i.id + "|" + to] || null; }
+  function tlRemember(i, to, v) {
+    i._tl.t[to] = v; TLC[i.id + "|" + to] = v;
+    const ks = Object.keys(TLC); if (ks.length > 300) ks.slice(0, ks.length - 300).forEach(k => delete TLC[k]);
+    store.set("tlcache", TLC);
+  }
+  async function gtxClient(text, to) {
+    const r = await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" + to + "&dt=t&q=" + encodeURIComponent(text));
+    if (!r.ok) throw new Error("http " + r.status);
+    const d = await r.json(); const t = (d && d[0] || []).map(x => (x && x[0]) || "").join("");
+    if (!t) throw new Error("boş"); return { t, src: String(d[2] || "") };
+  }
+  async function tlFetch(i, to) {
+    const hit = tlCached(i, to); if (hit) return hit;
+    const base = i._tl.t[i._tl.orig || i._tl.shown], title = base.title, sum = base.summary && base.summary !== base.title ? base.summary : "";
+    try {
+      const [a, b] = await Promise.all([gtxClient(title, to), sum ? gtxClient(sum, to) : Promise.resolve({ t: "" })]);
+      const v = { title: a.t, summary: b.t, auto: true }; tlRemember(i, to, v); return v;
+    } catch (e) { }
+    try {
+      const r = await fetch(SUPA_URL + "/functions/v1/translate", { method: "POST", headers: { "Content-Type": "application/json", apikey: SUPA_KEY }, body: JSON.stringify({ id: String(i.id), to }) });
+      if (r.ok) { const d = await r.json(); if (d.title) { const v = { title: d.title, summary: d.summary || "", auto: true }; tlRemember(i, to, v); return v; } }
+    } catch (e) { }
+    return null;
+  }
+  function tlDefault(i) {
+    const o = i._tl.orig, ui = window.NPLang ? NPLang.get() : "tr", pref = store.get("tlpref", "");
+    if (pref === "orig" && o) return o;
+    if (pref === "tr" || pref === "en") return pref;
+    if (o && o !== "tr" && o !== "en") return ui === "en" ? "en" : "tr"; // diğer diller varsayılan olarak çevrilir
+    return i._tl.shown;
+  }
+  function tlBar(i) {
+    const o = i._tl.orig, opts = [];
+    if (o) opts.push([o, "<span>Orijinal</span> · " + esc(o.toUpperCase())]);
+    ["tr", "en"].forEach(l => { if (l !== o) opts.push([l, l === "tr" ? "Türkçe" : "English"]); });
+    return '<div class="tlbar"><span class="tlic">' + ic("globe", "ic xs") + '</span><div class="seg tlseg" role="group" aria-label="Haber dili">' + opts.map(([k, l]) => '<button data-tl="' + esc(k) + '" title="' + esc(k === o ? (LNAME[o] || o.toUpperCase()) : "") + '" aria-pressed="false">' + l + '</button>').join("") + '</div></div>';
+  }
+  async function tlApply(i, to, remember) {
+    const root = document.querySelector('[data-tlroot="' + CSS.escape(String(i.id)) + '"]'); if (!root) return;
+    if (remember) store.set("tlpref", to === i._tl.orig ? "orig" : to);
+    root.querySelectorAll("[data-tl]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tl === to)));
+    const T = root.querySelector("[data-tltitle]") || (root.dataset.tlhero ? document.querySelector(".dtitle") : null), Sm = root.querySelector("[data-tlsum]"), N = root.querySelector("[data-tlnote]");
+    let v = to === i._tl.shown || to === i._tl.orig ? i._tl.t[to] : tlCached(i, to);
+    if (!v) {
+      root.classList.add("tlbusy"); N.innerHTML = '<span class="tlspin"></span><span>Çevriliyor…</span>';
+      v = await tlFetch(i, to); root.classList.remove("tlbusy");
+      const now = root.querySelector('[data-tl][aria-pressed="true"]'); if (!now || now.dataset.tl !== to) return; // kullanıcı bu arada başka dil seçti
+      if (!v) {
+        N.innerHTML = '<span>Çeviri şu an alınamadı.</span> <a href="https://translate.google.com/translate?sl=auto&tl=' + to + '&u=' + encodeURIComponent(i.url) + '" target="_blank" rel="noopener">Haberi Google Çeviri ile aç</a>';
+        return;
+      }
+    }
+    if (T) T.textContent = v.title;
+    const sum = v.summary && v.summary !== v.title ? v.summary : "";
+    Sm.innerHTML = sum ? esc(sum) : '<span class="muted">Bu haber için kaynakta özet yok. Ayrıntılar için orijinal habere bakın.</span>';
+    Sm.lang = to;
+    const isOrig = to === i._tl.orig;
+    N.innerHTML = isOrig ? (i._tl.orig !== "tr" && i._tl.orig !== "en" ? "Kaynağın kendi dilinde (" + esc(LNAME[i._tl.orig] || i._tl.orig.toUpperCase()) + ")" : "")
+      : (to === i._tl.shown && !i._tl.orig) ? "" : "<span>" + (v.auto ? "Otomatik çeviri" : "Çeviri") + "</span>" + (i._tl.orig ? ' · <button class="linkbtn" data-tl="' + esc(i._tl.orig) + '">Orijinali göster</button>' : "");
   }
   const RAW = (typeof ITEMS !== "undefined" ? ITEMS : []).filter(i => (+i.score || 0) >= MINSCORE);
   let DATA = RAW.map(enrich);
@@ -144,12 +236,12 @@
   // Supabase canlı akış (son 30 gün, 50+ puan)
   (function live() {
     const since = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
-    fetch(SUPA_URL + "/rest/v1/news_items?select=id,seg,reg,lang,kind,star,title,summary,source,date,url,deadline,project,score,company,why&hidden=eq.false&score=gte." + MINSCORE + "&date=gte." + since + "&order=date.desc&limit=400", { headers: { apikey: SUPA_KEY } })
+    fetch(SUPA_URL + "/rest/v1/news_items?select=id,seg,reg,lang,kind,star,title,summary,source,date,url,deadline,project,score,company,why,src_lang,title_tr,summary_tr,title_en,summary_en&hidden=eq.false&score=gte." + MINSCORE + "&date=gte." + since + "&order=date.desc&limit=400", { headers: { apikey: SUPA_KEY } })
       .then(r => r.ok ? r.json() : []).then(rows => {
         const urls = new Set(DATA.map(i => i.url)); let n = 0;
         for (const r of rows || []) {
           if (!r.url || urls.has(r.url)) continue; urls.add(r.url);
-          DATA.push(enrich({ id: String(r.id), seg: r.seg, reg: r.reg, lang: r.lang, kind: r.kind || null, star: !!r.star, score: +r.score, company: r.company || "", why: r.why || "", title: r.title, summary: r.summary || "", source: r.source, date: (r.date || "").slice(0, 10), url: r.url, deadline: r.deadline || null, project: !!r.project, isNew: (Date.now() - Date.parse(r.date)) < 2 * 864e5 })); n++;
+          DATA.push(enrich({ id: String(r.id), seg: r.seg, reg: r.reg, lang: r.lang, kind: r.kind || null, star: !!r.star, score: +r.score, company: r.company || "", why: r.why || "", title: r.title, summary: r.summary || "", source: r.source, date: (r.date || "").slice(0, 10), url: r.url, deadline: r.deadline || null, src_lang: r.src_lang || "", title_tr: r.title_tr || "", summary_tr: r.summary_tr || "", title_en: r.title_en || "", summary_en: r.summary_en || "", project: !!r.project, isNew: (Date.now() - Date.parse(r.date)) < 2 * 864e5 })); n++;
         }
         if (n && ["home", "opps", "projects", "sectors"].includes(cur().name)) render();
       }).catch(() => { });
@@ -166,12 +258,12 @@
   let IND = [];
   (function industryLive() {
     const since = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
-    fetch(SUPA_URL + "/rest/v1/news_items?select=id,seg,reg,lang,kind,title,summary,source,date,url&project=eq.false&feed=not.in.(ted,ekap,ilan)&and=(or(kind.is.null,kind.neq.tender),or(hide_reason.is.null,hide_reason.neq.tekrar))&date=gte." + since + "&order=date.desc&limit=200", { headers: { apikey: SUPA_KEY } })
+    fetch(SUPA_URL + "/rest/v1/news_items?select=id,seg,reg,lang,kind,title,summary,source,date,url,src_lang,title_tr,summary_tr,title_en,summary_en&project=eq.false&feed=not.in.(ted,ekap,ilan)&and=(or(kind.is.null,kind.neq.tender),or(hide_reason.is.null,hide_reason.neq.tekrar))&date=gte." + since + "&order=date.desc&limit=200", { headers: { apikey: SUPA_KEY } })
       .then(r => r.ok ? r.json() : []).then(rows => {
         const seenT = new Set(), urls = new Set(DATA.map(i => i.url));
         IND = (rows || []).filter(r => r.url && r.title && !urls.has(r.url) && !IND_JUNK.test(r.title + " " + (r.summary || "")) && !IND_JUNK_SRC.test(r.source || "") && !IND_OPINION.test(r.url) && (IND_TRADE.test(r.source || "") || IND_NEED.test(r.title)))
           .filter(r => { const k = lc(r.title).replace(/[^a-z0-9çğıöşü]+/g, " ").trim().slice(0, 60); if (seenT.has(k)) return false; seenT.add(k); return true; })
-          .map(r => enrich({ id: "ind-" + r.id, seg: r.seg, reg: r.reg, lang: r.lang, kind: r.kind || null, title: r.title, summary: r.summary || "", source: r.source || "", date: (r.date || "").slice(0, 10), url: r.url, project: false, score: 0, company: "", why: "" }));
+          .map(r => enrich({ id: "ind-" + r.id, seg: r.seg, reg: r.reg, lang: r.lang, kind: r.kind || null, title: r.title, summary: r.summary || "", source: r.source || "", date: (r.date || "").slice(0, 10), url: r.url, src_lang: r.src_lang || "", title_tr: r.title_tr || "", summary_tr: r.summary_tr || "", title_en: r.title_en || "", summary_en: r.summary_en || "", project: false, score: 0, company: "", why: "" }));
         if (["home", "sectors", "industry", "news", "saved"].includes(cur().name)) render();
       }).catch(() => { });
   })();
@@ -373,11 +465,14 @@
     let h = '<div class="dhero">' + scene(i, "h") + heroNav + '<div class="cap"><span>' + tag(i) + ' <span class="tag soft" style="--c:' + (i._p ? "#FF7A00" : "#00C29E") + '">' + (i._p ? "Planlanan" : "Devam Ediyor") + '</span></span><h1 class="dtitle">' + esc(i.company || i.title) + '</h1></div></div><main class="wrap">';
     h += '<div class="seg" role="tablist" style="margin:6px 0 16px">' + [["general", "Genel"], ["detail", "Detay"], ["docs", "Doküman"]].map(([k, l]) => '<button role="tab" data-ptab="' + k + '" aria-pressed="' + (t === k) + '">' + l + '</button>').join("") + '</div>';
     if (t === "general") {
-      h += '<div class="h-sec" style="margin-top:0"><h2 style="font-size:var(--fs-title3)">Kısa özet</h2></div><p class="body" style="margin-bottom:16px">' + (i.summary && i.summary !== i.title ? esc(i.summary) : '<span class="muted">Bu haber için kaynakta özet yok. Ayrıntılar için orijinal habere bakın.</span>') + '</p>';
+      h += '<section class="tlwrap" data-tlroot="' + esc(i.id) + '">' + tlBar(i) + '<div class="h-sec" style="margin-top:12px"><h2 style="font-size:var(--fs-title3)">Kısa özet</h2></div><p class="body" data-tlsum>' + (i.summary && i.summary !== i.title ? esc(i.summary) : '<span class="muted">Bu haber için kaynakta özet yok. Ayrıntılar için orijinal habere bakın.</span>') + '</p><p class="tlnote" data-tlnote></p></section><div style="height:12px"></div>';
+      setTimeout(() => tlApply(i, tlDefault(i), false), 0);
       h += '<div class="card facts">' + [["pin", "Konum", place(i)], ["clock", "Durum", i._p ? "Planlanan" : "Devam Ediyor"], ["calendar", i.deadline ? "Son teklif tarihi" : i.edate ? "Hedef tarih" : "Yayın tarihi", i.deadline || i.edate || fdate(i.date)], ["brief", "Tür", KIND[i.kind] || "Haber"], ["layers", "Boya segmenti", PAINT[i.seg] || "–"]].map(([ii, l, v]) => '<div class="fact"><span class="fi">' + ic(ii) + '</span><span><small>' + l + '</small><b>' + esc(v) + '</b></span></div>').join("") + '</div>';
       if (i.why) h += '<div class="why" style="margin-top:14px"><div class="h"><span>Neden fırsat</span></div><p>' + esc(i.why) + '</p></div>';
     } else if (t === "detail") {
-      h += '<h2 style="font-size:var(--fs-title3);margin:0 0 8px">' + esc(i.title) + '</h2><p class="body">' + esc(i.summary) + '</p><div class="card" style="margin-top:16px"><div class="meta">' + ic("doc", "ic xs") + '<span>' + esc(i.source) + '</span><span class="sep"></span><span>' + fdate(i.date) + '</span><span class="sep"></span><span>' + esc(i.lang || "") + '</span></div></div>';
+      h += '<section class="tlwrap" data-tlroot="' + esc(i.id) + '">' + tlBar(i) + '<h2 data-tltitle style="font-size:var(--fs-title3);margin:12px 0 8px">' + esc(i.title) + '</h2><p class="body" data-tlsum>' + esc(i.summary) + '</p><p class="tlnote" data-tlnote></p></section>';
+      setTimeout(() => tlApply(i, tlDefault(i), false), 0);
+      h += '<div class="card" style="margin-top:16px"><div class="meta">' + ic("doc", "ic xs") + '<span>' + esc(i.source) + '</span><span class="sep"></span><span>' + fdate(i.date) + '</span><span class="sep"></span><span>' + esc(i._tl.orig ? (LNAME[i._tl.orig] || i._tl.orig.toUpperCase()) : (i.lang || "")) + '</span></div></div>';
     } else {
       h += '<div class="rows"><a class="src" href="' + esc(i.url) + '" target="_blank" rel="noopener">' + ic("doc") + '<span class="rt" style="flex:1"><b>' + esc(i.source) + '</b><small class="dim">Orijinal haber · ' + fdate(i.date) + '</small></span>' + ic("ext", "ic sm") + '</a>' +
         (i.also || []).map(a => '<a class="src" href="' + esc(a.url) + '" target="_blank" rel="noopener">' + ic("doc") + '<span class="rt" style="flex:1"><b>' + esc(a.source) + '</b><small class="dim">Diğer kaynak</small></span>' + ic("ext", "ic sm") + '</a>').join("") + '</div>';
@@ -392,7 +487,8 @@
     const rel2 = DATA.filter(x => x.id !== i.id && x._s === i._s).sort(byScore).slice(0, 2);
     const heroNav = '<header class="navbar"><div class="navrow"><button class="iconbtn" data-back="1" aria-label="Geri">' + ic("left") + '</button><span class="sp"></span>' + bmBtn(i, "iconbtn") + '<button class="iconbtn" data-share="' + esc(i.id) + '" aria-label="Paylaş">' + ic("share") + '</button></div></header>';
     let h = '<div class="dhero">' + scene(i, "h") + heroNav + '<div class="cap"><span>' + tag(i) + (i.kind ? ' <span class="tag soft" style="--c:#9AD4FF">' + KIND[i.kind] + '</span>' : '') + '</span><h1 class="dtitle">' + esc(i.title) + '</h1><span class="meta">' + ic("calendar", "ic xs") + '<span>' + fdate(i.date) + '</span><span class="sep"></span>' + ic("clock", "ic xs") + '<span>' + readMin(i) + ' dk okuma</span><span class="sep"></span><span>' + esc(i.source) + '</span></span></div></div><main class="wrap">';
-    h += '<div class="h-sec" style="margin-top:14px"><h2 style="font-size:var(--fs-title3)">Kısa özet</h2></div><p class="body">' + (i.summary && i.summary !== i.title ? esc(i.summary) : '<span class="muted">Bu haber için kaynakta özet yok. Ayrıntılar için orijinal habere bakın.</span>') + '</p>' + (i.lang && i.lang !== "TR" ? '<p class="muted" style="font-size:12px;margin-top:6px">Özet kaynağın kendi dilinde (' + esc(i.lang) + ') gösteriliyor.</p>' : '');
+    h += '<section class="tlwrap" data-tlhero="1" data-tlroot="' + esc(i.id) + '">' + tlBar(i) + '<div class="h-sec" style="margin-top:14px"><h2 style="font-size:var(--fs-title3)">Kısa özet</h2></div><p class="body" data-tlsum>' + (i.summary && i.summary !== i.title ? esc(i.summary) : '<span class="muted">Bu haber için kaynakta özet yok. Ayrıntılar için orijinal habere bakın.</span>') + '</p><p class="tlnote" data-tlnote></p></section>';
+    setTimeout(() => tlApply(i, tlDefault(i), false), 0);
     if (i.why) h += '<div class="why" style="margin-top:18px"><div class="h"><span>Neden fırsat</span></div>' + (i.company ? '<p style="font-weight:700;margin-bottom:6px">' + esc(i.company) + '</p>' : '') + '<p>' + esc(i.why) + '</p></div>';
     h += '<div class="card facts" style="margin-top:14px">' + [["pin", "Konum", place(i)], ["layers", "Segment", SECTORS[i._s].n + " · " + (NS.TOPIC_LABEL[i._t] || "")], ["calendar", i.deadline ? "Son teklif tarihi" : "Yayın tarihi", i.deadline || fdate(i.date)]].map(([ii, l, v]) => '<div class="fact"><span class="fi">' + ic(ii) + '</span><span><small>' + l + '</small><b>' + esc(v) + '</b></span></div>').join("") + '</div>';
     if (rel2.length) h += '<div class="h-sec"><h2 style="font-size:var(--fs-title3)">İlgili haberler</h2></div><div class="related">' + rel2.map(x => '<button class="rel" data-open="' + esc(x.id) + '"><div class="thumb">' + scene(x) + '</div><b>' + esc(x.company || x.title) + '</b></button>').join("") + '</div>';
@@ -616,11 +712,12 @@
   document.addEventListener("click", async e => {
     if (suppressClick) { suppressClick = false; e.preventDefault(); return; }
     if (S.segOpen && !e.target.closest(".segdd")) { S.segOpen = false; render(); if (!e.target.closest("[data-tab],[data-go],[data-open],[data-act],[data-save]")) return; }
-    const t = e.target.closest("[data-tab],[data-go],[data-back],[data-open],[data-save],[data-share],[data-seg],[data-kind],[data-proj],[data-sector],[data-ptab],[data-stab],[data-act],[data-locc],[data-locr],[data-loco],[data-cmode],[data-m2t],[data-loss],[data-cdel],[data-step],[data-iseg]");
+    const t = e.target.closest("[data-tab],[data-go],[data-back],[data-open],[data-save],[data-share],[data-seg],[data-kind],[data-proj],[data-sector],[data-ptab],[data-stab],[data-act],[data-locc],[data-locr],[data-loco],[data-cmode],[data-m2t],[data-loss],[data-cdel],[data-step],[data-iseg],[data-tl]");
     if (!t) return;
     const d = t.dataset;
     if (t.tagName === "A") return;
     if (d.save) { e.preventDefault(); e.stopPropagation(); toggleSave(d.save); document.querySelectorAll('[data-save="' + CSS.escape(d.save) + '"]').forEach(b => b.setAttribute("aria-pressed", String(isSaved(d.save)))); if (cur().name === "saved") render(); return; }
+    if (d.tl) { const r = t.closest("[data-tlroot]"), i = r && get(r.dataset.tlroot); if (i) tlApply(i, d.tl, true); return; }
     cur().y = window.scrollY;
     if (d.tab) return tab(d.tab);
     if (d.back) return back();

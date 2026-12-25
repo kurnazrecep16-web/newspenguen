@@ -483,3 +483,14 @@ img.scene{display:block;width:100%;height:100%;object-fit:cover}
 .ddck{color:var(--np-blue-500)}
 @media (prefers-reduced-motion:reduce){.ddpanel{animation:none}}
 .onb .dots{pointer-events:auto}.onb .dots i{cursor:pointer}.onb{touch-action:pan-y;will-change:transform}
+
+/* Haber dili seçici (Orijinal · Türkçe · English) */
+.tlbar{display:flex;align-items:center;gap:10px;margin-top:14px}
+.tlic{flex:0 0 auto;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(0,102,255,.12);color:var(--np-blue-500)}
+.tlseg{flex:1;min-width:0}
+.tlseg button{height:32px;font-size:13px;overflow:hidden;text-overflow:ellipsis}
+.tlnote{font-size:12px;color:var(--np-grey-500);margin-top:6px;min-height:16px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tlnote a,.linkbtn{color:var(--np-blue-500);font-weight:600;text-decoration:underline;text-underline-offset:2px;font-size:12px;padding:0;background:none;border:0}
+.tlbusy [data-tlsum],.tlbusy~* [data-tltitle]{opacity:.45;transition:opacity .2s}
+.tlspin{width:12px;height:12px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;display:inline-block;animation:tlspin .8s linear infinite}
+@keyframes tlspin{to{transform:rotate(360deg)}}
