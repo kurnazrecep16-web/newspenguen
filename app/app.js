@@ -422,7 +422,7 @@
     if (!list.length) return h + empty("Bu filtrede haber yok", "Konumu ya da filtreyi değiştir.") + '</main>';
     h += '<section class="hero" aria-roledescription="carousel" aria-label="Öne çıkanlar"><div class="track" id="herotrack">' + hero.map(i => '<button class="slide" data-open="' + esc(i.id) + '">' + scene(i, "h") + '<div class="cap"><span>' + (i.star ? '<span class="tag" style="--c:#E06A00">★ Bölgem</span> ' : '') + tag(i) + '</span><h3>' + esc(i.company || i.title) + '</h3><p>' + esc(i.why || i.summary) + '</p></div><span class="go" aria-hidden="true">' + ic("chev", "ic sm") + '</span></button>').join("") + '</div><div class="dots">' + hero.map((_, k) => '<i class="' + (k ? "" : "on") + '"></i>').join("") + '</div></section>';
     h += '<button class="calcband" data-tab="calc" aria-label="Boya Hesapla">' + SPRAY + '<span class="cbt"><b>Hesapla</b><small>Protective boya sarfiyatı ve maliyeti</small></span><span class="cbgo">' + ic("chev", "ic") + '</span></button>';
-    h += '<div class="h-sec"><h2>Güncel Fırsatlar</h2><button class="more" data-go="opps">Tümü ' + ic("chev", "ic xs") + '</button></div><div class="list">' + rest.slice(0, 6).map(ncard).join("") + '</div>';
+    h += secBand("chart", "Güncel Fırsatlar", "Yatırım, ihale ve proje fırsatları", "building", "opps") + '<div class="list">' + rest.slice(0, 6).map(ncard).join("") + '</div>';
     const ind = indPool().filter(i => S.seg === "all" || S.seg === "star" || i._s === S.seg).sort(byDate);
     if (ind.length) h += industrySection(ind, 3);
     h += '<p class="foot">Son güncelleme: ' + esc(UPD) + '</p></main>';
@@ -447,9 +447,13 @@
       SEC_KEYS.map(k => { const s = SECTORS[k], n = pool.filter(i => i._s === k); const top = n.slice().sort(byScore)[0]; return '<button class="row" data-sector="' + k + '"><span class="ri" style="background:color-mix(in srgb,' + s.c + ' 18%,transparent);color:' + s.c + '">' + ic(s.i) + '</span><span class="rt"><b>' + s.n + '</b><small>' + s.d + '' + '</small></span><span class="cnt">' + n.length + '</span>' + ic("chev", "ic sm chev") + '</button>'; }).join("") +
       '</div>' + industrySection(ind) + '</main>';
   };
+  /* Bölüm başlığı bandı (27.12 tasarımı): ikon · başlık + açıklama · fotoğraf · Tümü */
+  function secBand(icn, title, sub, photo, go) {
+    const inner = photoImg(photo) + '<span class="sbshade"></span><span class="scic">' + ic(icn) + '</span><span class="sct"><b>' + title + '</b><small>' + sub + '</small></span>' + (go ? '<span class="sbmore">Tümü ' + ic("chev", "ic xs") + '</span>' : '');
+    return '<h2 class="secband-h">' + (go ? '<button class="secband" data-go="' + go + '" aria-label="' + title + ': tümünü gör">' + inner + '</button>' : '<span class="secband">' + inner + '</span>') + '</h2>';
+  }
   function industrySection(ind, n = 6) {
-    return '<div class="h-sec"><h2>Sektör Haberleri</h2>' + (ind.length > n ? '<button class="more" data-go="industry">Tümü ' + ic("chev", "ic xs") + '</button>' : '') + '</div>' +
-      '<p class="lead" style="margin:-4px 0 12px">Boya ve kaplama dünyasından şirket, ürün, pazar ve regülasyon haberleri.</p>' +
+    return secBand("doc", "Sektör Haberleri", "Boya ve kaplama dünyasından gelişmeler", "tank", ind.length > n ? "industry" : "") +
       '<div class="list">' + (ind.length ? ind.slice(0, n).map(icard).join("") : empty("Sektör haberleri yükleniyor", "Bağlantı yoksa birazdan tekrar dene.", "news")) + '</div>';
   }
 
