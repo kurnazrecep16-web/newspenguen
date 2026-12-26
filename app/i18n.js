@@ -9,6 +9,16 @@
   try { lang = JSON.parse(localStorage.getItem(KEY)) || "tr"; } catch (e) { }
 
   const D = {
+    "Uygulama kayıp oranı (fire)": "Application loss (waste)", "Terimler ne anlama geliyor?": "What do these terms mean?",
+    "Para birimi (birim fiyatlar KDV hariç)": "Currency (unit prices excl. VAT)", "Birim fiyat (isteğe bağlı, KDV hariç)": "Unit price (optional, excl. VAT)",
+    "Teorik miktar (firesiz)": "Theoretical quantity (no loss)", "Fire dahil toplam": "Total incl. loss", "Hesap varsayımları": "Calculation assumptions",
+    "Sonuç litre cinsindendir; kilogram için ürün yoğunluğu gerekir": "Results are in litres; kilograms require the product density",
+    "Katı madde ve DFT değerleri girilen teknik föy değerleridir": "Volume solids and DFT are the data sheet values you entered",
+    "Hesap için eksik veya hatalı bilgi var": "Some inputs are missing or invalid", "Düzelt": "Fix", "Eksik veya hatalı alanları düzelt": "Fix the missing or invalid fields",
+    "Önce eksik veya hatalı alanları düzelt": "Fix the missing or invalid fields first",
+    "Sadece çelik tonajı biliniyorsa kullan; alan, seçtiğin profil katsayısıyla tahmin edilir.": "Use this if you only know the steel tonnage; the area is estimated with the profile factor you pick.",
+    "Proje metrajından boyanacak alan biliniyorsa kullan; en doğru sonucu verir.": "Use this if you know the area to be painted from the project take-off; it gives the most accurate result.",
+    "Katsayılar ortalama değerdir; gerçek alan profil ölçüsüne göre değişir. Kesin alan için proje metrajını esas al.": "Factors are averages; the real area depends on profile size. Use the project take-off for an exact area.",
     "Orijinal": "Original", "Çevriliyor…": "Translating…", "Otomatik çeviri": "Automatic translation", "Çeviri": "Translation", "Orijinali göster": "Show original",
     "Çeviri şu an alınamadı.": "Translation is not available right now.", "Haberi Google Çeviri ile aç": "Open the story in Google Translate", "Haber dili": "Story language",
     "Industry & Project Insights": "Industry & Project Insights",

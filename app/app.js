@@ -329,18 +329,22 @@
   function ncard(i) {
     return '<article class="ncard"><button class="thumb" data-open="' + esc(i.id) + '" aria-label="' + esc(i.company || i.title) + '">' + scene(i) + '</button>' +
       '<button class="b" data-open="' + esc(i.id) + '" style="text-align:left">' + '<span>' + tag(i) + '</span><h3>' + esc(i.company || i.title) + '</h3>' +
-      '<span class="meta"><span>' + esc(place(i)) + '</span><span class="sep"></span><span>' + (KIND[i.kind] || rel(i.date)) + '</span></span></button>' + bmBtn(i) + '</article>';
+      '<span class="meta"><span>' + esc(place(i)) + '</span>' + (KIND[i.kind] ? '<span class="sep"></span><span>' + KIND[i.kind] + '</span>' : '') + '</span>' + srcLine(i) + '</button>' + bmBtn(i) + '</article>';
   }
+  /* Kart alt satırı: kaynak ve yayın tarihi ayrı meta bilgi (tam tarih detay ekranında) */
+  function srcLine(i) {
+    return '<span class="meta srcl">' + (i.source ? '<span class="isrc">' + esc(i.source) + '</span><span class="sep"></span>' : '') + '<time datetime="' + esc(i.date || "") + '" title="' + esc(fdate(i.date)) + '">' + rel(i.date) + '</time></span>';
+  }
+  const langTag = i => { const o = i._tl && i._tl.orig; return o && o !== "tr" ? ' <span class="tag lang" title="Haberin dili">' + esc(o.toUpperCase()) + '</span>' : ''; };
   /* Sektör haberi kartı: puan yerine kaynak ve tarih; dokununca kısa özet ekranı açılır */
   function icard(i) {
     return '<article class="ncard icard"><button class="thumb" data-open="' + esc(i.id) + '" aria-label="' + esc(i.title) + '">' + scene(i) + '</button>' +
-      '<button class="b" data-open="' + esc(i.id) + '" style="text-align:left"><span>' + tag(i) + (i.lang && i.lang !== "TR" ? ' <span class="tag lang">' + esc(i.lang) + '</span>' : '') + '</span><h3>' + esc(i.title) + '</h3>' +
-      '<span class="meta"><span class="isrc">' + esc(i.source || "") + '</span><span class="sep"></span><span>' + rel(i.date) + '</span></span></button>' + bmBtn(i) + '</article>';
+      '<button class="b" data-open="' + esc(i.id) + '" style="text-align:left"><span>' + tag(i) + langTag(i) + '</span><h3>' + esc(i.title) + '</h3>' + srcLine(i) + '</button>' + bmBtn(i) + '</article>';
   }
   const indPool = () => IND.filter(i => !S.hidden.includes(i._s));
   function pcard(i) {
     return '<article class="pcard"><button class="thumb" data-open="' + esc(i.id) + '" aria-label="' + esc(i.company || i.title) + '">' + scene(i) + '</button>' +
-      '<button data-open="' + esc(i.id) + '" style="text-align:left;min-width:0"><h3>' + esc(i.company || i.title) + '</h3><span class="meta"><span>' + SECTORS[i._s].n + '</span></span>' +
+      '<button data-open="' + esc(i.id) + '" style="text-align:left;min-width:0"><h3>' + esc(i.company || i.title) + '</h3><span class="meta"><span>' + SECTORS[i._s].n + '</span><span class="sep"></span><time datetime="' + esc(i.date || "") + '">' + rel(i.date) + '</time></span>' +
       '<span class="meta" style="margin-top:4px"><span class="status" style="--st:' + (i._p ? "var(--np-amber-400)" : "var(--np-green-400)") + '">' + (i._p ? "Planlanan" : "Devam Ediyor") + '</span><span class="sep"></span><span>' + esc(place(i)) + '</span></span></button>' + bmBtn(i) + '</article>';
   }
   const empty = (t, s, icon = "search") => '<div class="empty">' + ic(icon) + '<b>' + t + '</b>' + (s || "") + '</div>';
@@ -541,21 +545,48 @@
   const saveC = () => store.set("calc", C);
   const num = v => { const n = parseFloat(String(v ?? "").replace(",", ".")); return isFinite(n) ? n : 0; };
   const f = (n, d = 1) => (isFinite(n) ? n : 0).toLocaleString("tr-TR", { minimumFractionDigits: d, maximumFractionDigits: d });
-  const usd = (n, d = 0) => "$" + f(n, d);
+  const CUR = { USD: "$", EUR: "€", TRY: "₺" };
+  const curOf = (c = C) => CUR[c.cur] ? c.cur : "USD";
+  const usd = (n, d = 0, c = C) => { const k = curOf(c); return k === "TRY" ? f(n, d) + " ₺" : CUR[k] + f(n, d); };
   const wftOf = l => { const d = num(l.dft), v = num(l.vs); return d > 0 && v > 0 ? Math.round(d * 100 / v) : ""; };
   const areaOf = (c = C) => c.mode === "ton" ? num(c.ton) * num(c.m2t) : num(c.area);
   function calc(c = C) {
     const A = areaOf(c), L = Math.min(Math.max(num(c.loss), 0), 90) / 100;
     const rows = c.layers.map(l => {
       const dft = num(l.dft), vs = num(l.vs), coats = Math.max(1, Math.round(num(l.coats)) || 1), price = num(l.price);
-      const theo = vs > 0 && dft > 0 ? (vs * 10) / dft : 0, prac = theo * (1 - L), liters = prac > 0 ? (A * coats) / prac : 0;
-      return { n: l.n, dft, vs, coats, theo, prac, liters, price, wft: wftOf(l), cost: liters * price, cpm: price > 0 && prac > 0 ? (price * coats) / prac : 0, tot: dft * coats };
+      const theo = vs > 0 && dft > 0 ? (vs * 10) / dft : 0, prac = theo * (1 - L), liters = prac > 0 ? (A * coats) / prac : 0, lt = theo > 0 ? (A * coats) / theo : 0;
+      return { n: l.n, dft, vs, coats, theo, prac, liters, lt, price, wft: wftOf(l), cost: liters * price, cpm: price > 0 && prac > 0 ? (price * coats) / prac : 0, tot: dft * coats };
     });
     const sum = k => rows.reduce((s, r) => s + r[k], 0);
-    return { A, L, rows, liters: sum("liters"), cost: sum("cost"), cpm: sum("cpm"), dft: sum("tot") };
+    return { A, L, rows, liters: sum("liters"), lt: sum("lt"), cost: sum("cost"), cpm: sum("cpm"), dft: sum("tot") };
   }
   const stepsBar = n => '<div class="steps" role="list">' + [["calcSurface", "Yüzey Bilgisi"], ["calcSystem", "Sistem"], ["calcResult", "Sonuç"]].map(([k, l], j) => '<button role="listitem" data-step="' + k + '"' + (j === n ? ' aria-current="step"' : '') + ' class="' + (j < n ? "done" : "") + '"><i>' + (j < n ? "✓" : j + 1) + '</i>' + l + '</button>').join("") + '</div>';
-  const fin = (k, label, val, unit, attrs = "", cls = "") => '<label class="field"><span class="lbl">' + label + '</span><span class="input ' + cls + '"><input inputmode="decimal" ' + attrs + ' value="' + esc(String(val ?? "")) + '" placeholder="0"><span class="unit">' + unit + '</span></span></label>';
+  const fin = (k, label, val, unit, attrs = "", cls = "", err = "") => '<label class="field"><span class="lbl">' + label + '</span><span class="input ' + cls + (err ? ' bad' : '') + '"><input inputmode="decimal" ' + attrs + (err ? ' aria-invalid="true"' : '') + ' value="' + esc(String(val ?? "")) + '" placeholder="0"><span class="unit">' + unit + '</span></span>' + (err ? '<span class="err" role="alert">' + esc(err) + '</span>' : '') + '</label>';
+  /* Girdi doğrulama: boş, sıfır, negatif, aşırı büyük ve sayı olmayan değerler. Formüller değişmez. */
+  const isNum = v => String(v ?? "").trim() !== "" && isFinite(parseFloat(String(v).replace(",", ".")));
+  function rng(v, lo, hi, what, opt) {
+    if (!isNum(v)) return opt && String(v ?? "").trim() === "" ? "" : what + " için sayı gir";
+    const n = num(v); if (n < lo) return what + " en az " + f(lo, lo % 1 ? 1 : 0) + " olmalı"; if (n > hi) return what + " en fazla " + f(hi, 0) + " olabilir"; return "";
+  }
+  function calcErrs(step, c = C) {
+    const e = {};
+    const put = (k, m) => { if (m) e[k] = m; };
+    if (step === 0 || step === 2) {
+      if (c.mode === "ton") { put("ton", rng(c.ton, 0.1, 1e6, "Çelik miktarı")); put("m2t", rng(c.m2t, 1, 200, "Ton başına yüzey")); }
+      else put("area", rng(c.area, 1, 1e8, "Yüzey alanı"));
+      put("loss", isNum(c.loss) ? rng(c.loss, 0, 90, "Fire oranı") : "Fire oranını gir (kayıp yoksa 0 yaz)");
+    }
+    if (step === 1 || step === 2) {
+      if (!c.layers.length) e.layers = "En az bir kat ekle";
+      c.layers.forEach((l, i) => {
+        put(i + ".vs", rng(l.vs, 1, 100, "Katı madde")); put(i + ".dft", rng(l.dft, 1, 5000, "DFT"));
+        const k = rng(l.coats, 1, 10, "Kat sayısı"); put(i + ".coats", k || (num(l.coats) % 1 ? "Kat sayısı tam sayı olmalı" : ""));
+        put(i + ".price", rng(l.price, 0, 1e7, "Birim fiyat", true));
+      });
+    }
+    return e;
+  }
+  const errOf = k => (cur().p.errs || {})[k] || "";
 
   V.calc = () => tabNav("Boya Hesapla") + '<main class="wrap"><div class="intro-photo">' + photoImg("tank") + '<b>Protective Paint Calculator</b></div>' +
     '<h1 style="font-size:var(--fs-title1);margin:0;font-weight:800">Protective Boya Hesapla</h1><p class="lead">Çelik tonajı ya da yüzey alanı, fire oranı ve boya katlarının bilgileriyle sarfiyatı ve maliyeti hesapla.</p>' +
@@ -565,35 +596,45 @@
   V.calcSurface = () => {
     const ton = C.mode === "ton";
     let h = nav("Boya Hesapla") + '<main class="wrap">' + stepsBar(0) + '<div class="stack" style="margin-top:18px">';
-    h += '<div class="field"><span class="lbl">Yüzey bilgisini nasıl gireceksin?</span><div class="seg"><button data-cmode="ton" aria-pressed="' + ton + '">Çelik tonajı</button><button data-cmode="area" aria-pressed="' + !ton + '">Yüzey alanı</button></div></div>';
+    h += '<div class="field"><span class="lbl">Yüzey bilgisini nasıl gireceksin?</span><div class="seg"><button data-cmode="ton" aria-pressed="' + ton + '">Çelik tonajı</button><button data-cmode="area" aria-pressed="' + !ton + '">Yüzey alanı</button></div><span class="hint">' + (ton ? "Sadece çelik tonajı biliniyorsa kullan; alan, seçtiğin profil katsayısıyla tahmin edilir." : "Proje metrajından boyanacak alan biliniyorsa kullan; en doğru sonucu verir.") + '</span></div>';
     if (ton) {
-      h += fin("ton", "Çelik miktarı", C.ton, "ton", 'data-cf="ton"', "big");
+      h += fin("ton", "Çelik miktarı", C.ton, "ton", 'data-cf="ton"', "big", errOf("ton"));
       h += '<div class="field"><span class="lbl">Profil tipi</span><div class="opts">' + STEEL.map(([l, s, v]) => '<button class="opt" data-m2t="' + v + '" aria-pressed="' + (num(C.m2t) === v) + '"><b>' + l + '</b><small>' + s + '</small><em>' + v + ' m²/ton</em></button>').join("") + '</div></div>';
-      h += fin("m2t", "Ton başına yüzey (elle değiştirilebilir)", C.m2t, "m²/ton", 'data-cf="m2t"');
+      h += fin("m2t", "Ton başına yüzey (elle değiştirilebilir)", C.m2t, "m²/ton", 'data-cf="m2t"', "", errOf("m2t"));
+      h += '<span class="hint" style="margin-top:-6px">Katsayılar ortalama değerdir; gerçek alan profil ölçüsüne göre değişir. Kesin alan için proje metrajını esas al.</span>';
       h += '<div class="calcout"><span><small>Hesaplanan yüzey alanı</small><b id="carea">' + f(areaOf(), 0) + ' m²</b></span>' + ic("swap", "ic lg") + '</div>';
-    } else h += fin("area", "Boyanacak yüzey alanı", C.area, "m²", 'data-cf="area"', "big");
-    h += '<div class="field"><span class="lbl">Fire oranı (toplam kayıp)</span><span class="input"><input inputmode="decimal" data-cf="loss" value="' + esc(String(C.loss ?? "")) + '" placeholder="30"><span class="unit">%</span></span><div class="pills" style="margin-top:4px">' + [20, 30, 40, 50].map(v => '<button data-loss="' + v + '" aria-pressed="' + (num(C.loss) === v) + '">%' + v + '</button>').join("") + '</div><span class="hint">Toplam boya kaybı: yüzey pürüzlülüğü, profil şekli ve uygulama koşullarına göre değişir.</span></div>';
+    } else h += fin("area", "Boyanacak yüzey alanı", C.area, "m²", 'data-cf="area"', "big", errOf("area"));
+    h += '<div class="field"><span class="lbl">Uygulama kayıp oranı (fire)</span><span class="input' + (errOf("loss") ? " bad" : "") + '"><input inputmode="decimal" data-cf="loss" value="' + esc(String(C.loss ?? "")) + '" placeholder="30"><span class="unit">%</span></span>' + (errOf("loss") ? '<span class="err" role="alert">' + esc(errOf("loss")) + '</span>' : '') + '<div class="pills" style="margin-top:4px">' + [20, 30, 40, 50].map(v => '<button data-loss="' + v + '" aria-pressed="' + (num(C.loss) === v) + '">%' + v + '</button>').join("") + '</div><span class="hint">Teorik sarfiyata eklenen boya kaybı (püskürtme kaybı, yüzey pürüzlülüğü, profil şekli). Bir kez uygulanır. Başlangıç değeri %30\'dur; kendi saha değerini yazabilirsin.</span></div>';
     h += '<button class="btn" style="margin-top:8px" data-go="calcSystem">Devam Et</button></div></main>';
     return h;
   };
 
   V.calcSystem = () => {
-    let h = nav("Boya Hesapla") + '<main class="wrap">' + stepsBar(1) + '<p class="lead" style="margin:14px 0">Her boya katı için teknik föydeki değerleri gir. Kuru filmi ya da yaş filmi yaz, diğeri otomatik hesaplanır.</p><div class="stack">';
+    let h = nav("Boya Hesapla") + '<main class="wrap">' + stepsBar(1) + '<p class="lead" style="margin:14px 0 8px">Her boya katı için ürünün teknik föyündeki değerleri gir. Kuru filmi ya da yaş filmi yaz, diğeri otomatik hesaplanır.</p><details class="explain"><summary>' + ic("info", "ic xs") + 'Terimler ne anlama geliyor?</summary><p><b>Hacimce katı madde (%):</b> Teknik föyde “Volume solids”. Boya kuruduktan sonra yüzeyde kalan kısım.</p><p><b>Kuru film (DFT, µm):</b> Kuruduktan sonraki hedef film kalınlığı.</p><p><b>Yaş film (WFT, µm):</b> Uygulama anındaki ıslak kalınlık. WFT = DFT × 100 ÷ katı madde.</p><p>Hazır gelen değerler örnektir; kendi ürününün değerleriyle değiştir.</p></details>' +
+      '<div class="field" style="margin:12px 0 14px"><span class="lbl">Para birimi (birim fiyatlar KDV hariç)</span><div class="seg">' + ["USD", "EUR", "TRY"].map(k => '<button data-ccur="' + k + '" aria-pressed="' + (curOf() === k) + '">' + k + ' ' + CUR[k] + '</button>').join("") + '</div></div><div class="stack">' + (errOf("layers") ? '<span class="err" role="alert">' + errOf("layers") + '</span>' : '');
     h += C.layers.map((l, i) => '<section class="layer"><div class="lhead"><span class="lnum">' + (i + 1) + '</span><input class="lname" data-cl="' + i + '.n" value="' + esc(l.n) + '" aria-label="Kat adı"><button class="iconbtn" style="width:36px;height:36px;color:var(--np-grey-500)" data-cdel="' + i + '" aria-label="Katı sil">' + ic("trash", "ic sm") + '</button></div><div class="stack">' +
-      '<div class="grid2">' + fin("vs", "Hacimce katı madde", l.vs, "%", 'data-cl="' + i + '.vs"') + fin("coats", "Kat sayısı", l.coats, "kat", 'data-cl="' + i + '.coats"') + '</div>' +
-      '<div class="film">' + fin("dft", "Kuru film (DFT)", l.dft, "µm", 'data-cl="' + i + '.dft"') + '<span class="lnk" aria-hidden="true">' + ic("swap", "ic sm") + '</span>' + fin("wft", "Yaş film (WFT)", wftOf(l), "µm", 'data-cl="' + i + '.wft"') + '</div>' +
-      fin("price", "Birim fiyat (isteğe bağlı)", l.price, "$/L", 'data-cl="' + i + '.price"') + '</div></section>').join("");
+      '<div class="grid2">' + fin("vs", "Hacimce katı madde", l.vs, "%", 'data-cl="' + i + '.vs"', "", errOf(i + ".vs")) + fin("coats", "Kat sayısı", l.coats, "kat", 'data-cl="' + i + '.coats"', "", errOf(i + ".coats")) + '</div>' +
+      '<div class="film">' + fin("dft", "Kuru film (DFT)", l.dft, "µm", 'data-cl="' + i + '.dft"', "", errOf(i + ".dft")) + '<span class="lnk" aria-hidden="true">' + ic("swap", "ic sm") + '</span>' + fin("wft", "Yaş film (WFT)", wftOf(l), "µm", 'data-cl="' + i + '.wft"') + '</div>' +
+      fin("price", "Birim fiyat (isteğe bağlı, KDV hariç)", l.price, curOf() + "/L", 'data-cl="' + i + '.price"', "", errOf(i + ".price")) + '</div></section>').join("");
     h += '<button class="addl" data-act="addLayer">' + ic("plus", "ic sm") + 'Kat ekle</button><button class="btn" data-go="calcResult">Hesapla</button></div></main>';
     return h;
   };
 
   V.calcResult = p => {
-    const c = p.calc || C, r = calc(c);
+    const c = p.calc || C, r = calc(c), bad = calcErrs(2, c), m = (n, d) => usd(n, d, c);
+    if (Object.keys(bad).length) return nav("Boya Hesapla") + '<main class="wrap">' + (p.calc ? '' : stepsBar(2)) + '<div class="empty" style="margin-top:24px"><b>Hesap için eksik veya hatalı bilgi var</b><p class="muted">' + esc(Object.values(bad)[0]) + '</p><button class="btn" style="margin-top:14px" data-go="' + (bad.ton || bad.m2t || bad.area || bad.loss ? "calcSurface" : "calcSystem") + '">Düzelt</button></div></main>';
     let h = nav("Boya Hesapla") + '<main class="wrap">' + (p.calc ? '' : stepsBar(2)) + '<section class="result" style="margin-top:16px"><div class="ok"><span>' + ic("check", "ic sm") + '</span>Hesaplama sonucu</div>' +
-      '<div class="kpi"><small>Toplam boya miktarı</small><b>' + f(r.liters, 0) + ' L</b></div>' + (r.cost ? '<div class="kpi"><small>Yaklaşık maliyet</small><b style="font-size:30px">' + usd(r.cost) + '</b></div>' : '') +
-      '<div class="kpis"><div><small>Yüzey alanı</small><b>' + f(r.A, 0) + ' m²</b></div><div><small>Toplam DFT</small><b>' + f(r.dft, 0) + ' µm</b></div><div><small>' + (r.cpm ? "m² maliyeti" : "Fire") + '</small><b>' + (r.cpm ? usd(r.cpm, 2) : "%" + f(r.L * 100, 0)) + '</b></div></div></section>';
-    h += '<div class="h-sec"><h2 style="font-size:var(--fs-title3)">Kat bazında sarfiyat</h2></div><div class="card lres">' + r.rows.map((x, i) => '<div class="lr"><div class="t"><span>' + (i + 1) + '. ' + esc(x.n || "Kat") + '</span><b>' + f(x.liters, 1) + ' L</b></div><div class="d"><span>' + x.coats + ' × ' + f(x.dft, 0) + ' µm DFT</span><span>WFT ' + (x.wft || "–") + ' µm</span><span>KM %' + f(x.vs, 0) + '</span><span>Pratik ' + f(x.prac, 2) + ' m²/L</span>' + (x.cost ? '<span>' + usd(x.cost) + '</span>' : '') + '</div></div>').join("") + '</div>';
-    h += '<div class="card" style="margin-top:12px"><div class="meta" style="gap:6px 14px">' + (c.mode === "ton" ? '<span>Çelik: <b style="color:#fff">' + f(num(c.ton), 0) + ' t × ' + f(num(c.m2t), 0) + ' m²/t</b></span>' : '') + '<span>Fire: <b style="color:#fff">%' + f(r.L * 100, 0) + '</b></span><span>Sarfiyat: <b style="color:#fff">' + f(r.A ? r.liters / r.A : 0, 3) + ' L/m²</b></span></div></div>';
+      '<div class="kpi"><small>Toplam boya miktarı</small><b>' + f(r.liters, 0) + ' L</b></div>' + (r.cost ? '<div class="kpi"><small>Yaklaşık maliyet (' + curOf(c) + ', KDV hariç)</small><b style="font-size:30px">' + m(r.cost) + '</b></div>' : '') +
+      '<div class="kpis"><div><small>Yüzey alanı</small><b>' + f(r.A, 0) + ' m²</b></div><div><small>Toplam DFT</small><b>' + f(r.dft, 0) + ' µm</b></div><div><small>' + (r.cpm ? "m² maliyeti" : "Fire") + '</small><b>' + (r.cpm ? m(r.cpm, 2) : "%" + f(r.L * 100, 0)) + '</b></div></div></section>';
+    h += '<div class="card breakdown" style="margin-top:12px"><div><span>Teorik miktar (firesiz)</span><b>' + f(r.lt, 0) + ' L</b></div><div><span>Fire payı (%' + f(r.L * 100, 0) + ')</span><b>+' + f(r.liters - r.lt, 0) + ' L</b></div><div class="tot"><span>Fire dahil toplam</span><b>' + f(r.liters, 0) + ' L</b></div></div>';
+    h += '<div class="h-sec"><h2 style="font-size:var(--fs-title3)">Kat bazında sarfiyat</h2></div><div class="card lres">' + r.rows.map((x, i) => '<div class="lr"><div class="t"><span>' + (i + 1) + '. ' + esc(x.n || "Kat") + '</span><b>' + f(x.liters, 1) + ' L</b></div><div class="d"><span>' + x.coats + ' × ' + f(x.dft, 0) + ' µm DFT</span><span>WFT ' + (x.wft || "–") + ' µm</span><span>KM %' + f(x.vs, 0) + '</span><span>Pratik ' + f(x.prac, 2) + ' m²/L</span>' + (x.cost ? '<span>' + m(x.cost) + '</span>' : '') + '</div></div>').join("") + '</div>';
+    h += '<div class="card" style="margin-top:12px"><div class="meta" style="gap:6px 14px">' + (c.mode === "ton" ? '<span>Çelik: <b class="mv">' + f(num(c.ton), 0) + ' t × ' + f(num(c.m2t), 0) + ' m²/t</b></span>' : '') + '<span>Fire: <b class="mv">%' + f(r.L * 100, 0) + '</b></span><span>Sarfiyat: <b class="mv">' + f(r.A ? r.liters / r.A : 0, 3) + ' L/m²</b></span></div></div>';
+    h += '<div class="h-sec"><h2 style="font-size:var(--fs-title3)">Hesap varsayımları</h2></div><ul class="assume">' +
+      '<li>Yüzey alanı: ' + (c.mode === "ton" ? 'çelik tonajından tahmin (' + f(num(c.ton), 1) + ' t × ' + f(num(c.m2t), 0) + ' m²/t ortalama katsayı)' : 'girilen metraj (' + f(r.A, 0) + ' m²)') + '</li>' +
+      '<li>Fire: %' + f(r.L * 100, 0) + ', pratik yayılmaya bir kez uygulandı</li>' +
+      '<li>Katı madde ve DFT değerleri girilen teknik föy değerleridir</li>' +
+      (r.cost ? '<li>Fiyatlar ' + curOf(c) + ', KDV hariç, litre başına</li>' : '') +
+      '<li>Sonuç litre cinsindendir; kilogram için ürün yoğunluğu gerekir</li></ul>';
     h += '<div class="btnrow" style="margin-top:18px"><button class="btn secondary" data-act="shareCalc">' + ic("share", "ic sm") + 'Paylaş</button>' + (p.calc ? '<button class="btn" data-act="loadCalc">' + ic("edit", "ic sm") + 'Düzenle</button>' : '<button class="btn" data-act="saveCalc">' + ic("bm", "ic sm") + 'Kaydet</button>') + '</div>';
     h += '<p class="formula">Teorik yayılma = katı madde × 10 ÷ DFT · Pratik yayılma = teorik × (1 − fire) · WFT = DFT × 100 ÷ katı madde. Ton başına yüzey profil boyutuna göre değişir; kesin alan için proje metrajını esas al.</p></main>';
     return h;
@@ -601,15 +642,15 @@
   function calcText(c = C) {
     const r = calc(c);
     return "COATNEWS · Protective boya hesabı\n" + (c.mode === "ton" ? "Çelik: " + f(num(c.ton), 0) + " ton × " + f(num(c.m2t), 0) + " m²/t = " : "Alan: ") + f(r.A, 0) + " m² · Fire: %" + f(r.L * 100, 0) + "\n" +
-      r.rows.map((x, i) => (i + 1) + ". " + (x.n || "Kat") + ": " + x.coats + " × " + f(x.dft, 0) + " µm DFT (WFT " + (x.wft || "–") + " µm, KM %" + f(x.vs, 0) + ") → " + f(x.liters, 0) + " L" + (x.cost ? ", " + usd(x.cost) : "")).join("\n") +
-      "\nToplam: " + f(r.liters, 0) + " L · toplam DFT " + f(r.dft, 0) + " µm" + (r.cost ? "\nMaliyet: " + usd(r.cost) + " (" + usd(r.cpm, 2) + "/m²)" : "");
+      r.rows.map((x, i) => (i + 1) + ". " + (x.n || "Kat") + ": " + x.coats + " × " + f(x.dft, 0) + " µm DFT (WFT " + (x.wft || "–") + " µm, KM %" + f(x.vs, 0) + ") → " + f(x.liters, 0) + " L" + (x.cost ? ", " + usd(x.cost, 0, c) : "")).join("\n") +
+      "\nToplam: " + f(r.liters, 0) + " L (teorik " + f(r.lt, 0) + " L + fire) · toplam DFT " + f(r.dft, 0) + " µm" + (r.cost ? "\nMaliyet: " + usd(r.cost, 0, c) + " (" + usd(r.cpm, 2, c) + "/m²) · " + curOf(c) + ", KDV hariç" : "");
   }
 
   // 17 · Kayıtlılar
   V.saved = () => {
     const items = S.saved.map(get).filter(Boolean), opps = items.filter(i => !i._isProject), projs = items.filter(i => i._isProject), t = S.savedTab;
     let h = tabNav("Kayıtlılar", '', '<div class="seg" style="margin-top:12px">' + [["opps", "Fırsatlar", opps.length], ["projs", "Projeler", projs.length], ["calcs", "Hesaplamalar", S.calcs.length]].map(([k, l, n]) => '<button data-stab="' + k + '" aria-pressed="' + (t === k) + '">' + l + '<span class="n">' + n + '</span></button>').join("") + '</div>') + '<main class="wrap"><div class="list">';
-    if (t === "calcs") h += S.calcs.length ? S.calcs.map((c, k) => { const r = calc(c.c); return '<div class="ccalc"><span class="qi">' + ic("roller") + '</span><button style="flex:1;text-align:left;min-width:0" data-act="openCalc" data-k="' + k + '"><b style="display:block;font-size:15px">' + esc(c.name) + '</b><span class="meta" style="margin-top:3px"><span>' + f(r.liters, 0) + ' L</span><span class="sep"></span><span>' + f(r.A, 0) + ' m²</span>' + (r.cost ? '<span class="sep"></span><span>' + usd(r.cost) + '</span>' : '') + '<span class="sep"></span><span>' + esc(c.d) + '</span></span></button><button class="iconbtn" style="width:36px;height:36px;color:var(--np-grey-500)" data-act="delCalc" data-k="' + k + '" aria-label="Sil">' + ic("trash", "ic sm") + '</button></div>'; }).join("") : empty("Kayıtlı hesap yok", "Hesap sonucunda Kaydet'e dokun.", "calc");
+    if (t === "calcs") h += S.calcs.length ? S.calcs.map((c, k) => { const r = calc(c.c); return '<div class="ccalc"><span class="qi">' + ic("roller") + '</span><button style="flex:1;text-align:left;min-width:0" data-act="openCalc" data-k="' + k + '"><b style="display:block;font-size:15px">' + esc(c.name) + '</b><span class="meta" style="margin-top:3px"><span>' + f(r.liters, 0) + ' L</span><span class="sep"></span><span>' + f(r.A, 0) + ' m²</span>' + (r.cost ? '<span class="sep"></span><span>' + usd(r.cost, 0, c.c) + '</span>' : '') + '<span class="sep"></span><span>' + esc(c.d) + '</span></span></button><button class="iconbtn" style="width:36px;height:36px;color:var(--np-grey-500)" data-act="delCalc" data-k="' + k + '" aria-label="Sil">' + ic("trash", "ic sm") + '</button></div>'; }).join("") : empty("Kayıtlı hesap yok", "Hesap sonucunda Kaydet'e dokun.", "calc");
     else { const l = t === "projs" ? projs : opps; h += l.length ? l.map(t === "projs" ? pcard : ncard).join("") : empty("Henüz kayıt yok", "Kartlardaki yer imine dokunarak buraya ekleyebilirsin.", "bm"); }
     return h + '</div></main>';
   };
@@ -712,7 +753,7 @@
   document.addEventListener("click", async e => {
     if (suppressClick) { suppressClick = false; e.preventDefault(); return; }
     if (S.segOpen && !e.target.closest(".segdd")) { S.segOpen = false; render(); if (!e.target.closest("[data-tab],[data-go],[data-open],[data-act],[data-save]")) return; }
-    const t = e.target.closest("[data-tab],[data-go],[data-back],[data-open],[data-save],[data-share],[data-seg],[data-kind],[data-proj],[data-sector],[data-ptab],[data-stab],[data-act],[data-locc],[data-locr],[data-loco],[data-cmode],[data-m2t],[data-loss],[data-cdel],[data-step],[data-iseg],[data-tl]");
+    const t = e.target.closest("[data-tab],[data-go],[data-back],[data-open],[data-save],[data-share],[data-seg],[data-kind],[data-proj],[data-sector],[data-ptab],[data-stab],[data-act],[data-locc],[data-locr],[data-loco],[data-cmode],[data-m2t],[data-loss],[data-cdel],[data-step],[data-iseg],[data-tl],[data-ccur]");
     if (!t) return;
     const d = t.dataset;
     if (t.tagName === "A") return;
@@ -721,7 +762,15 @@
     cur().y = window.scrollY;
     if (d.tab) return tab(d.tab);
     if (d.back) return back();
-    if (d.go) { if (d.go === "calcResult" || d.go === "calcSystem") saveC(); return go(d.go); }
+    if (d.go) {
+      if (d.go === "calcResult" || d.go === "calcSystem") {
+        saveC();
+        const from = cur().name === "calcSurface" ? 0 : cur().name === "calcSystem" ? 1 : -1;
+        if (from >= 0) { const e = calcErrs(from); cur().p.errs = e; if (Object.keys(e).length) { render(); const x = document.querySelector('[aria-invalid="true"],.err'); if (x) x.scrollIntoView({ block: "center", behavior: "smooth" }); toast("Eksik veya hatalı alanları düzelt"); return; } }
+      }
+      return go(d.go);
+    }
+    if (d.ccur) { C.cur = d.ccur; saveC(); return render(); }
     if (d.open) { const i = get(d.open); return go(i && i._isProject ? "project" : "news", { id: d.open }); }
     if (d.share) { const i = get(d.share); return share(i.company || i.title, i.url); }
     if (d.seg) { S.seg = d.seg; S.segOpen = false; return render(); }
@@ -731,7 +780,8 @@
     if (d.ptab) { cur().p.t = d.ptab; return render(); }
     if (d.stab) { S.savedTab = d.stab; return render(); }
     if (d.iseg) { S.iseg = d.iseg; return render(); }
-    if (d.step) { saveC(); const order = ["calcSurface", "calcSystem", "calcResult"]; const from = order.indexOf(cur().name), to = order.indexOf(d.step); if (to === from) return; S.stack.pop(); S.stack.push({ name: d.step, p: {} }); return render(to < from ? "back" : "fwd"); }
+    if (d.step) { saveC(); const order = ["calcSurface", "calcSystem", "calcResult"]; const from = order.indexOf(cur().name), to = order.indexOf(d.step); if (to === from) return;
+      if (to > from) { const e = {}; for (let st = from; st < to && st < 2; st++) Object.assign(e, calcErrs(st)); if (Object.keys(e).length) { cur().p.errs = e; render(); toast("Önce eksik veya hatalı alanları düzelt"); return; } } S.stack.pop(); S.stack.push({ name: d.step, p: {} }); return render(to < from ? "back" : "fwd"); }
     if (d.cmode) { if (d.cmode === "area" && C.mode === "ton" && areaOf() > 0) C.area = Math.round(areaOf()); C.mode = d.cmode; saveC(); return render(); }
     if (d.m2t) { C.m2t = num(d.m2t); saveC(); return render(); }
     if (d.loss) { C.loss = num(d.loss); saveC(); return render(); }
@@ -777,6 +827,7 @@
     const t = e.target, d = t.dataset || {};
     if (d.q) { S.q = t.value; return doSearch(); }
     if (d.locq) { cur().p.draft.q = t.value; const pos = t.selectionStart; render(); const q = document.querySelector("[data-locq]"); q.focus(); q.setSelectionRange(pos, pos); return; }
+    if ((d.cf || d.cl) && t.closest(".input.bad")) { const w = t.closest(".input"); w.classList.remove("bad"); t.removeAttribute("aria-invalid"); const er = w.parentElement.querySelector(".err"); if (er) er.remove(); const pe = cur().p.errs; if (pe) delete pe[d.cf || d.cl]; }
     if (d.cf) {
       C[d.cf] = t.value; saveC(); refreshCalc();
       if (d.cf === "m2t") document.querySelectorAll("[data-m2t]").forEach(b => b.setAttribute("aria-pressed", String(num(b.dataset.m2t) === num(t.value))));
