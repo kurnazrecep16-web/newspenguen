@@ -57,6 +57,8 @@
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     doc: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
     star: '<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>',
+    percent: '<path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>', chart: '<path d="M4 20h16"/><rect x="5" y="12" width="3" height="6" rx="1"/><rect x="10.5" y="8" width="3" height="10" rx="1"/><rect x="16" y="4" width="3" height="14" rx="1"/>',
+    folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>', beam: '<path d="M4 5h16M4 19h16M12 5v14"/><path d="M8 5v2M16 5v2M8 17v2M16 17v2"/>', area: '<rect x="5" y="5" width="14" height="14" rx="1"/><path d="M3 5h2M3 19h2M19 3v2M5 3v2M19 19h2M19 21v-2M5 21v-2"/>',
     roller: '<rect x="3" y="3" width="15" height="6" rx="1.5"/><path d="M18 6h2.5v5.5H11V15"/><rect x="9.5" y="15" width="3" height="6" rx="1"/>',
     swap: '<path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',
     edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
@@ -80,6 +82,8 @@
     energy: { n: "Energy", d: "Rüzgar, güneş, santraller ve enerji altyapısı", i: "bolt", c: "var(--seg-energy)" }
   };
   const SEC_KEYS = Object.keys(SECTORS);
+  /* Segment seçicide fotoğraflı kartlar (Recep'in 26.12 tasarımı) */
+  const SEC_CARD = { marine: ["ship", "Gemi, tersane ve offshore kaplamaları"], prot: ["plant", "Korozyon koruma ve endüstriyel tesis kaplamaları"], powder: ["powder", "Toz boya teknolojileri ve endüstriyel uygulamalar"], deco: ["building", "Mimari boyalar ve iç-dış cephe çözümleri"], energy: ["wind", "Enerji santralleri ve altyapı projeleri"] };
   const TOPIC_SECTOR = { rail: "infra", bridge: "infra", tunnel: "infra", road: "infra", water: "infra", airport: "infra", wind: "energy", solar: "energy", grid: "energy", plant: "energy", offshore: "energy", port: "marine", ship: "marine", refinery: "petro", pipeline: "petro", tank: "petro", factory: "industry", steel: "industry", building: "building" };
   const KIND = { tender: "İhale", investment: "Yatırım", finance: "Finansman", deal: "Anlaşma" };
   const PAINT = { marine: "Marine", prot: "Protective", deco: "Decorative", powder: "Toz Boya", energy: "Enerji" };
@@ -315,7 +319,7 @@
   /* Gerçek fotoğraflar (COATNEWS tasarımı): yalnızca haberin konusu fotoğrafla eşleşiyorsa; yoksa konuya göre çizim */
   const PHOTO_OF = { ship: "ship", port: "ship", wind: "wind", offshore: "wind", bridge: "bridge", refinery: "refinery", pipeline: "refinery", building: "building", plant: "plant", tank: "tank" };
   const photoSrc = n => (window.NP_PHOTOS && window.NP_PHOTOS[n]) || ((window.NP_PHOTO_BASE || "photos/") + n + ".jpg");
-  const SPRAY = '<svg class="spray" viewBox="0 0 120 64" aria-hidden="true"><defs><linearGradient id="spg" x1="0" x2="1"><stop offset="0" stop-color="#4DB8FF" stop-opacity=".75"/><stop offset="1" stop-color="#4DB8FF" stop-opacity="0"/></linearGradient><linearGradient id="spm" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#9AA8BC"/><stop offset="1" stop-color="#4A5A73"/></linearGradient></defs><path d="M58 18 L118 4 L118 40 Z" fill="url(#spg)"/><rect x="14" y="13" width="40" height="11" rx="5" fill="url(#spm)"/><rect x="50" y="15" width="10" height="7" rx="2" fill="#2B3A52"/><path d="M20 23 h12 l-3 30 a4 4 0 0 1-4 4 h-2 a3 3 0 0 1-3-4 z" fill="#2B3A52"/><path d="M34 24 c6 6 6 14 2 20" stroke="#2B3A52" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="22" y="4" width="8" height="10" rx="2" fill="#7C8AA0"/><circle cx="16" cy="18" r="3" fill="#0066FF"/></svg>';
+  const SPRAY = '<svg class="spray" viewBox="0 0 120 64" aria-hidden="true"><defs><linearGradient id="spg" x1="0" x2="1"><stop offset="0" stop-color="#CFE6FF" stop-opacity=".85"/><stop offset="1" stop-color="#CFE6FF" stop-opacity="0"/></linearGradient><linearGradient id="spm" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#F1F5FA"/><stop offset="1" stop-color="#8E9CB3"/></linearGradient></defs><path d="M58 18 L118 4 L118 40 Z" fill="url(#spg)"/><rect x="14" y="13" width="40" height="11" rx="5" fill="url(#spm)"/><rect x="50" y="15" width="10" height="7" rx="2" fill="#C9D4E3"/><path d="M20 23 h12 l-3 30 a4 4 0 0 1-4 4 h-2 a3 3 0 0 1-3-4 z" fill="#C9D4E3"/><path d="M34 24 c6 6 6 14 2 20" stroke="#C9D4E3" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="22" y="4" width="8" height="10" rx="2" fill="#AEBBD0"/><circle cx="16" cy="18" r="3" fill="#0066FF"/></svg>';
   const photoImg = n => '<img class="scene" src="' + photoSrc(n) + '" alt="" loading="lazy" decoding="async">';
   const photoFor = i => PHOTO_OF[i._t] || (i._t === "factory" && i.seg === "powder" ? "powder" : "");
   /* Ana sayfa segment filtresi: tek düğme, aşağı açılan seçenek listesi */
@@ -323,7 +327,10 @@
     const opts = [["all", "Tümü", pool.length, "", ""], ["star", "Bölgem", pool.filter(i => i.star).length, "", "var(--np-amber-400)"]].concat(SEC_KEYS.map(k => [k, SECTORS[k].n, pool.filter(i => i._s === k).length, SECTORS[k].i, SECTORS[k].c]));
     const cur0 = opts.find(o => o[0] === S.seg) || opts[0];
     return '<div class="segdd' + (compact ? ' compact' : '') + (S.segOpen ? ' open' : '') + '"><button class="ddbtn" data-act="segDD" aria-expanded="' + !!S.segOpen + '" aria-haspopup="listbox" aria-label="Segment: ' + esc(cur0[1]) + '">' + ic("filter", "ic sm") + (compact ? '<span class="ddl"><b>' + esc(cur0[0] === "all" ? "Tümü" : cur0[1].replace(/ (Coatings|Paints)$/, "")) + ' <span class="n">(' + cur0[2] + ')</span></b></span>' + ic("chev", "ic xs ddchev") : '<span class="ddl"><small>Segment</small><b>' + esc(cur0[1]) + ' <span class="n">' + cur0[2] + '</span></b></span>' + ic("chev", "ic sm ddchev")) + '</button>' +
-      (S.segOpen ? '<div class="ddpanel" role="listbox" aria-label="Segment">' + opts.map(([k, l, n, icn, c]) => '<button class="ddopt' + (n ? '' : ' zero') + '" role="option" aria-selected="' + (S.seg === k) + '" data-seg="' + k + '"><span class="ddi" style="--c:' + (c || 'var(--np-blue-500)') + '">' + (icn ? ic(icn, "ic sm") : (k === "star" ? '★' : ic("layers", "ic sm"))) + '</span><span class="ddt">' + esc(l) + '</span><span class="n">' + n + '</span>' + (S.seg === k ? ic("check", "ic sm ddck") : '<span style="width:18px"></span>') + '</button>').join("") + '</div>' : '') + '</div>';
+      (S.segOpen && compact ? '<div class="ddpanel segcards" role="listbox" aria-label="Segment">' +
+        '<div class="sctop">' + opts.slice(0, 2).map(([k, l, n, , c]) => '<button class="scchip" role="option" aria-selected="' + (S.seg === k) + '" data-seg="' + k + '">' + (k === "star" ? '<span style="color:' + c + '">★</span>' : ic("layers", "ic xs")) + esc(l) + ' <span class="n">' + n + '</span></button>').join("") + '</div>' +
+        opts.slice(2).map(([k, l, n, icn]) => '<button class="sccard' + (n ? '' : ' zero') + '" role="option" aria-selected="' + (S.seg === k) + '" data-seg="' + k + '">' + photoImg(SEC_CARD[k][0]) + '<span class="scshade"></span><span class="scic">' + ic(icn) + '</span><span class="sct"><b>' + esc(l) + '</b><small>' + esc(SEC_CARD[k][1]) + '</small></span><span class="scn">' + n + ic("chev", "ic xs") + '</span></button>').join("") + '</div>' : '') +
+      (S.segOpen && !compact ? '<div class="ddpanel" role="listbox" aria-label="Segment">' + opts.map(([k, l, n, icn, c]) => '<button class="ddopt' + (n ? '' : ' zero') + '" role="option" aria-selected="' + (S.seg === k) + '" data-seg="' + k + '"><span class="ddi" style="--c:' + (c || 'var(--np-blue-500)') + '">' + (icn ? ic(icn, "ic sm") : (k === "star" ? '★' : ic("layers", "ic sm"))) + '</span><span class="ddt">' + esc(l) + '</span><span class="n">' + n + '</span>' + (S.seg === k ? ic("check", "ic sm ddck") : '<span style="width:18px"></span>') + '</button>').join("") + '</div>' : '') + '</div>';
   };
   const scene = (i, k = "") => { const n = photoFor(i); return n ? photoImg(n) : NS.sceneSVG(i._t, i.id + k); };
   const place = i => i._c[0] === GLOBAL ? "Global" : i._c.length ? i._c.slice(0, 2).join(" · ") : "Türkiye";
@@ -413,7 +420,7 @@
       '<div class="frow"><button class="fpill' + (S.loc.size ? " on" : "") + '" data-go="location" aria-label="Konum: ' + esc(locLabel()) + '">' + ic("pin", "ic sm") + '<b>' + esc(S.loc.size ? locLabel() : "Türkiye + Global") + '</b>' + ic("chev", "ic xs ddchev") + '</button>' + segDropdown(pool, true) + '</div></section><main class="wrap">';
     if (!list.length) return h + empty("Bu filtrede haber yok", "Konumu ya da filtreyi değiştir.") + '</main>';
     h += '<section class="hero" aria-roledescription="carousel" aria-label="Öne çıkanlar"><div class="track" id="herotrack">' + hero.map(i => '<button class="slide" data-open="' + esc(i.id) + '">' + scene(i, "h") + '<div class="cap"><span>' + (i.star ? '<span class="tag" style="--c:#E06A00">★ Bölgem</span> ' : '') + tag(i) + '</span><h3>' + esc(i.company || i.title) + '</h3><p>' + esc(i.why || i.summary) + '</p></div><span class="go" aria-hidden="true">' + ic("chev", "ic sm") + '</span></button>').join("") + '</div><div class="dots">' + hero.map((_, k) => '<i class="' + (k ? "" : "on") + '"></i>').join("") + '</div></section>';
-    h += '<button class="calcband" data-tab="calc" aria-label="Boya Hesapla">' + SPRAY + '<span class="cbdiv"></span><span class="cbt"><b>Hesapla</b><small>Protective boya sarfiyatı ve maliyeti</small></span>' + ic("arrow", "ic") + '</button>';
+    h += '<button class="calcband" data-tab="calc" aria-label="Boya Hesapla">' + SPRAY + '<span class="cbt"><b>Hesapla</b><small>Protective boya sarfiyatı ve maliyeti</small></span><span class="cbgo">' + ic("chev", "ic") + '</span></button>';
     h += '<div class="h-sec"><h2>Güncel Fırsatlar</h2><button class="more" data-go="opps">Tümü ' + ic("chev", "ic xs") + '</button></div><div class="list">' + rest.slice(0, 6).map(ncard).join("") + '</div>';
     const ind = indPool().filter(i => S.seg === "all" || S.seg === "star" || i._s === S.seg).sort(byDate);
     if (ind.length) h += industrySection(ind, 3);
@@ -541,6 +548,11 @@
      Teorik yayılma (m²/L) = hacimce katı madde (%) × 10 ÷ DFT (µm)
      Pratik yayılma = teorik × (1 − fire %) · Yaş film (µm) = DFT × 100 ÷ katı madde · Maliyet/m² = $/L ÷ pratik yayılma */
   const STEEL = [["Ağır profil", "HEB, HEM, kalın sac", 12], ["Orta profil", "IPE, HEA", 20], ["Hafif profil", "Köşebent, U, boru", 35], ["İnce sac", "Kafes, ince levha", 50]];
+  const PROF_IC = [
+    '<svg class="pic" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 10h24v5H23v10h9v5H8v-5h9V15H8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+    '<svg class="pic" viewBox="0 0 40 40" aria-hidden="true"><path d="M10 11h20v3h-8.5v12H30v3H10v-3h8.5V14H10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+    '<svg class="pic" viewBox="0 0 40 40" aria-hidden="true"><path d="M10 10v20h20v-4H14V10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+    '<svg class="pic" viewBox="0 0 40 40" aria-hidden="true"><path d="M6 24l12-8 16 0-12 8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M6 24v3h16l12-8v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>'];
   const L3 = (n, dft, vs, coats = 1) => ({ n, dft, vs, coats, price: "" });
   let C = store.get("calc", null);
   if (!C || !Array.isArray(C.layers)) C = { mode: "ton", ton: 100, m2t: 20, area: 1000, loss: 30, layers: [L3("Astar", 60, 58), L3("Ara kat", 120, 75), L3("Son kat", 60, 55)] };
@@ -590,24 +602,30 @@
   }
   const errOf = k => (cur().p.errs || {})[k] || "";
 
-  V.calc = () => tabNav("Boya Hesapla") + '<main class="wrap"><div class="intro-photo">' + photoImg("tank") + '<b>Protective Paint Calculator</b></div>' +
-    '<h1 style="font-size:var(--fs-title1);margin:0;font-weight:800">Protective Boya Hesapla</h1><p class="lead">Çelik tonajı ya da yüzey alanı, fire oranı ve boya katlarının bilgileriyle sarfiyatı ve maliyeti hesapla.</p>' +
-    '<div class="feat">' + ["Tonajdan yüzey alanı (m²)", "Kat bazında sarfiyat (L)", "Kuru ve yaş film kalınlığı", "Toplam boya miktarı ve maliyet ($)"].map(t => '<div><span>' + ic("check", "ic xs") + '</span>' + t + '</div>').join("") + '</div>' +
-    '<button class="btn" data-go="calcSurface">Hesaplamaya Başla</button>' + (S.calcs.length ? '<button class="btn ghost" style="margin-top:6px" data-act="savedCalcs">Kayıtlı hesaplar (' + S.calcs.length + ')</button>' : '') + '</main>';
+  const helpBtn = '<button class="iconbtn" data-act="calcHelp" aria-label="Boya hesabı yardımı">' + ic("help") + '</button>';
+  V.calc = () => tabNav("Boya Hesapla", helpBtn) + '<main class="wrap calcintro"><div class="cihero" aria-hidden="true">' + photoImg("bridge") + '</div>' +
+    '<p class="eyebrow">Protective Coatings <span></span></p><h1 class="cititle">Sarfiyat ve Maliyet Hesaplama</h1><p class="lead">Yüzey, sistem ve kaplama parametrelerine göre boya miktarını ve maliyetini hesapla.</p>' +
+    '<div class="citiles">' + [["layers", "Alan / Tonaj"], ["roller", "Sistem"], ["percent", "Fire Oranı"], ["chart", "Sonuç & Rapor"]].map(([icn, t]) => '<div><span>' + ic(icn) + '</span><b>' + t + '</b></div>').join("") + '</div>' +
+    '<button class="btn cistart" data-go="calcSurface">' + ic("calc", "ic sm") + '<span>Hesaplamaya Başla</span>' + ic("arrow", "ic sm") + '</button>' +
+    '<button class="cisaved" data-act="savedCalcs">' + ic("folder") + '<b>Kayıtlı Hesaplamalarım</b>' + (S.calcs.length ? '<span class="n">' + S.calcs.length + '</span>' : '') + ic("chev", "ic sm") + '</button>' +
+    '<div class="citanks" aria-hidden="true">' + photoImg("tank") + '</div></main>';
 
   V.calcSurface = () => {
     const ton = C.mode === "ton";
-    let h = nav("Boya Hesapla") + '<main class="wrap">' + stepsBar(0) + '<div class="stack" style="margin-top:18px">';
-    h += '<div class="field"><span class="lbl">Yüzey bilgisini nasıl gireceksin?</span><div class="seg"><button data-cmode="ton" aria-pressed="' + ton + '">Çelik tonajı</button><button data-cmode="area" aria-pressed="' + !ton + '">Yüzey alanı</button></div><span class="hint">' + (ton ? "Sadece çelik tonajı biliniyorsa kullan; alan, seçtiğin profil katsayısıyla tahmin edilir." : "Proje metrajından boyanacak alan biliniyorsa kullan; en doğru sonucu verir.") + '</span></div>';
+    let h = nav("Boya Hesapla", helpBtn) + '<main class="wrap">' + stepsBar(0) + '<div class="stack" style="margin-top:14px">';
+    h += '<div class="sechead"><span>' + ic("layers") + '</span><div><b>Yüzey Bilgisi</b><small>Boyanacak yüzeyin temel bilgilerini gir.</small></div></div>';
+    h += '<div class="field"><span class="lbl">Yüzey bilgisini nasıl gireceksin?</span><div class="seg modeseg"><button data-cmode="ton" aria-pressed="' + ton + '">' + ic("beam") + 'Çelik tonajı</button><button data-cmode="area" aria-pressed="' + !ton + '">' + ic("area") + 'Yüzey alanı</button></div><span class="hint">' + (ton ? "Sadece çelik tonajı biliniyorsa kullan; alan, seçtiğin profil katsayısıyla tahmin edilir." : "Proje metrajından boyanacak alan biliniyorsa kullan; en doğru sonucu verir.") + '</span></div>';
     if (ton) {
       h += fin("ton", "Çelik miktarı", C.ton, "ton", 'data-cf="ton"', "big", errOf("ton"));
-      h += '<div class="field"><span class="lbl">Profil tipi</span><div class="opts">' + STEEL.map(([l, s, v]) => '<button class="opt" data-m2t="' + v + '" aria-pressed="' + (num(C.m2t) === v) + '"><b>' + l + '</b><small>' + s + '</small><em>' + v + ' m²/ton</em></button>').join("") + '</div></div>';
-      h += fin("m2t", "Ton başına yüzey (elle değiştirilebilir)", C.m2t, "m²/ton", 'data-cf="m2t"', "", errOf("m2t"));
-      h += '<span class="hint" style="margin-top:-6px">Katsayılar ortalama değerdir; gerçek alan profil ölçüsüne göre değişir. Kesin alan için proje metrajını esas al.</span>';
-      h += '<div class="calcout"><span><small>Hesaplanan yüzey alanı</small><b id="carea">' + f(areaOf(), 0) + ' m²</b></span>' + ic("swap", "ic lg") + '</div>';
     } else h += fin("area", "Boyanacak yüzey alanı", C.area, "m²", 'data-cf="area"', "big", errOf("area"));
-    h += '<div class="field"><span class="lbl">Uygulama kayıp oranı (fire)</span><span class="input' + (errOf("loss") ? " bad" : "") + '"><input inputmode="decimal" data-cf="loss" value="' + esc(String(C.loss ?? "")) + '" placeholder="30"><span class="unit">%</span></span>' + (errOf("loss") ? '<span class="err" role="alert">' + esc(errOf("loss")) + '</span>' : '') + '<div class="pills" style="margin-top:4px">' + [20, 30, 40, 50].map(v => '<button data-loss="' + v + '" aria-pressed="' + (num(C.loss) === v) + '">%' + v + '</button>').join("") + '</div><span class="hint">Teorik sarfiyata eklenen boya kaybı (püskürtme kaybı, yüzey pürüzlülüğü, profil şekli). Bir kez uygulanır. Başlangıç değeri %30\'dur; kendi saha değerini yazabilirsin.</span></div>';
-    h += '<button class="btn" style="margin-top:8px" data-go="calcSystem">Devam Et</button></div></main>';
+    h += '<div class="field"><span class="lbl">Uygulama kayıp oranı (fire)</span><span class="input' + (errOf("loss") ? " bad" : "") + '"><input inputmode="decimal" data-cf="loss" value="' + esc(String(C.loss ?? "")) + '" placeholder="30"><span class="unit">%</span></span>' + (errOf("loss") ? '<span class="err" role="alert">' + esc(errOf("loss")) + '</span>' : '') + '<div class="pills" style="margin-top:4px">' + [20, 30, 40, 50].map(v => '<button data-loss="' + v + '" aria-pressed="' + (num(C.loss) === v) + '">' + '%' + v + '</button>').join("") + '</div><span class="hint">Teorik sarfiyata eklenen boya kaybı (püskürtme kaybı, yüzey pürüzlülüğü, profil şekli). Bir kez uygulanır. Başlangıç değeri %30\'dur; kendi saha değerini yazabilirsin.</span></div>';
+    if (ton) {
+      h += '<div class="field"><span class="lbl lblrow">Profil tipi<button class="iconbtn mini" data-act="calcHelp" aria-label="Profil tipi açıklaması">' + ic("info", "ic sm") + '</button></span><div class="opts">' + STEEL.map(([l, s, v], k) => '<button class="opt prof" data-m2t="' + v + '" aria-pressed="' + (num(C.m2t) === v) + '">' + PROF_IC[k] + '<span><b>' + l + '</b><small>' + s + '</small><em>' + v + ' m²/ton</em></span>' + (num(C.m2t) === v ? '<i class="ok">' + ic("check", "ic xs") + '</i>' : '') + '</button>').join("") + '</div></div>';
+      h += fin("m2t", "Ton başına yüzey (elle değiştirilebilir)", C.m2t, "m²/ton", 'data-cf="m2t"', "", errOf("m2t"));
+      h += '<div class="infobox">' + ic("info", "ic sm") + '<span>Katsayılar ortalama değerlerdir; gerçek alan profil ölçüsüne göre değişir. Kesin alan için proje metrajını esas al.</span></div>';
+      h += '<div class="calcout"><span><small>Hesaplanan yüzey alanı</small><b id="carea">' + f(areaOf(), 0) + ' m²</b></span>' + ic("swap", "ic lg") + '</div>';
+    }
+    h += '<button class="btn" style="margin-top:8px" data-go="calcSystem">Devam Et ' + ic("arrow", "ic sm") + '</button></div></main>';
     return h;
   };
 
@@ -822,6 +840,7 @@
     if (a === "openCalc") return go("calcResult", { calc: S.calcs[+d.k].c });
     if (a === "loadCalc") { C = JSON.parse(JSON.stringify(cur().p.calc)); saveC(); return go("calcSurface", {}, { replace: true }); }
     if (a === "delCalc") { S.calcs.splice(+d.k, 1); store.set("calcs", S.calcs); toast("Hesap silindi"); return render(); }
+    if (a === "calcHelp") return sheet('<h2>Boya hesabı nasıl çalışır?</h2><div class="prose" style="margin-top:10px"><p><b>Çelik tonajı:</b> Sadece tonaj biliniyorsa kullan. Alan, profil tipine göre ortalama m²/ton katsayısıyla tahmin edilir (ağır profil 12, orta 20, hafif 35, ince sac 50 m²/ton). Kesin alan için proje metrajını esas al.</p><p><b>Yüzey alanı:</b> Metrajdan boyanacak alan biliniyorsa kullan.</p><p><b>Fire (uygulama kaybı):</b> Püskürtme kaybı, pürüzlülük ve profil şekli kaynaklı kayıp. Pratik yayılmaya bir kez uygulanır.</p><p><b>Hacimce katı madde:</b> Teknik föydeki “Volume solids”.</p><p><b>DFT / WFT:</b> Kuru ve yaş film kalınlığı. WFT = DFT × 100 ÷ katı madde.</p><p><b>Formüller:</b> Teorik yayılma = katı madde × 10 ÷ DFT · Pratik yayılma = teorik × (1 − fire) · Litre = alan × kat sayısı ÷ pratik yayılma.</p></div>');
     if (a === "savedCalcs") { S.savedTab = "calcs"; return tab("saved"); }
   });
 

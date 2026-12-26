@@ -533,7 +533,6 @@ img.scene{display:block;width:100%;height:100%;object-fit:cover}
 .lpchev{transform:rotate(90deg);opacity:.6;margin-left:-1px}
 .slide .go{position:absolute;right:16px;bottom:44px;z-index:3;width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(255,255,255,.75);display:grid;place-items:center;color:#fff}
 .slide .cap{padding-right:64px}
-.calcband{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:84px;margin-top:var(--s4);padding:10px 18px 10px 10px;border-radius:var(--r-lg);background:linear-gradient(100deg,#F3F8FF 0%,#DCEBFF 100%);border:1.5px solid rgba(0,102,255,.25);box-shadow:var(--sh-card);text-align:left;color:var(--np-white)}
 .calcband .spray{width:104px;height:56px;flex:0 0 auto}
 .cbdiv{width:1px;align-self:stretch;margin:8px 0;background:rgba(0,102,255,.2)}
 .cbt{flex:1;min-width:0}
@@ -545,3 +544,73 @@ img.scene{display:block;width:100%;height:100%;object-fit:cover}
 .navrow .langpill{padding:0 9px;gap:4px}
 .gart{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .gart img{position:absolute;right:-24px;top:-6px;width:44%;height:128px;object-fit:cover;object-position:right center;opacity:.4;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 70%);mask-image:linear-gradient(90deg,transparent 0,#000 70%)}
+
+/* Hesapla bandı: koyu lacivert (26.12 tasarımı) */
+.calcband{position:relative;display:flex;align-items:center;gap:16px;width:100%;min-height:92px;margin-top:var(--s4);padding:10px 16px 10px 6px;border-radius:var(--r-lg);background:radial-gradient(120% 140% at 10% 50%,#1D4E8F 0%,#0B2A55 45%,#07152B 100%);border:0;box-shadow:0 10px 28px rgba(7,21,43,.28);text-align:left;color:#F5F7FA;overflow:hidden}
+.calcband .spray{width:128px;height:66px}
+.calcband .cbt b{color:#fff;font-size:26px}
+.calcband .cbt small{color:#C9D4E3;font-size:13px}
+.cbgo{flex:0 0 auto;width:42px;height:42px;border-radius:50%;background:#fff;color:var(--np-blue-500);display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+/* Segment seçici: fotoğraflı kartlar */
+.ddpanel.segcards{background:var(--np-night-900);border:0;box-shadow:0 24px 30px -10px rgba(11,31,59,.18);border-radius:0 0 18px 18px;margin:0 calc(-1 * var(--gutter));padding:6px var(--gutter) 14px;display:flex;flex-direction:column;gap:8px;max-height:none;overflow:visible}
+.sctop{display:flex;gap:8px}
+.scchip{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:40px;border-radius:999px;background:#fff;border:1px solid rgba(11,31,59,.1);box-shadow:var(--sh-card);font-size:14px;font-weight:700;color:var(--np-white)}
+.scchip .n{color:var(--np-grey-500);font-weight:600}
+.scchip[aria-selected="true"]{background:var(--np-blue-500);border-color:var(--np-blue-500);color:#fff}
+.scchip[aria-selected="true"] .n,.scchip[aria-selected="true"] span{color:#fff!important}
+.sccard{position:relative;display:flex;align-items:center;gap:0;width:100%;height:74px;border-radius:18px;overflow:hidden;text-align:left;color:#F5F7FA;background:#0B1F3B;box-shadow:0 6px 18px rgba(7,21,43,.22)}
+.sccard .scene{position:absolute;right:0;top:0;width:68%;height:100%;object-fit:cover}
+.scshade{position:absolute;inset:0;background:linear-gradient(90deg,#0B1F3B 0%,#0B1F3B 34%,rgba(11,31,59,.72) 58%,rgba(11,31,59,.15) 100%)}
+.scic{position:relative;flex:0 0 auto;width:62px;height:44px;display:grid;place-items:center;border-right:1px solid rgba(255,255,255,.22);color:#fff}
+.scic .ic{width:26px;height:26px}
+.sct{position:relative;flex:1;min-width:0;padding:0 10px 0 14px}
+.sct b{display:block;font-family:var(--font-display);font-size:16px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sct small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;line-height:1.3;color:#DCE6F2;margin-top:2px}
+.scn{position:relative;flex:0 0 auto;display:flex;align-items:center;gap:4px;margin-right:12px;height:34px;padding:0 8px 0 12px;border-radius:999px;background:rgba(7,21,43,.6);border:1px solid rgba(255,255,255,.35);font-weight:800;font-size:15px;color:#fff;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.sccard[aria-selected="true"]{box-shadow:0 0 0 3px var(--np-blue-500),0 6px 18px rgba(7,21,43,.22)}
+.sccard[aria-selected="true"] .scn{background:var(--np-blue-500);border-color:var(--np-blue-500)}
+.sccard.zero{opacity:.6}
+
+/* Boya Hesapla: başlangıç ve yüzey ekranı (26.12 tasarımı) */
+.calcintro{position:relative;overflow:hidden;padding-bottom:0}
+.cihero{position:relative;height:210px;margin:0 calc(-1 * var(--gutter)) -40px;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent);mask-image:linear-gradient(180deg,#000 55%,transparent)}
+.cihero img{width:100%;height:100%;object-fit:cover;object-position:center 40%}
+.eyebrow{position:relative;display:flex;align-items:center;gap:10px;margin:0;font-size:13px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--np-white)}
+.eyebrow span{display:inline-block;width:34px;height:2px;background:var(--np-blue-500);border-radius:2px}
+.cititle{margin:6px 0 6px;font-family:var(--font-display);font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.4px}
+.citiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0}
+.citiles div{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 4px;border-radius:var(--r-md);background:#fff;box-shadow:var(--sh-card);text-align:center}
+.citiles span{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(0,102,255,.08);color:var(--np-blue-500)}
+.citiles b{font-size:12.5px;font-weight:700;line-height:1.2}
+.cistart{display:flex;align-items:center;justify-content:center;gap:10px}
+.cistart span{flex:1;text-align:center}
+.cisaved{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;margin-top:10px;padding:0 16px;border-radius:var(--r-md);background:#fff;box-shadow:var(--sh-card);text-align:left;color:var(--np-white)}
+.cisaved b{flex:1;font-size:15px}
+.cisaved .n{min-width:24px;height:24px;padding:0 7px;border-radius:12px;background:var(--np-blue-500);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center}
+.cisaved .ic:last-child{color:var(--np-grey-500)}
+.citanks{height:150px;margin:16px calc(-1 * var(--gutter)) 0;overflow:hidden;-webkit-mask-image:linear-gradient(0deg,#000 40%,transparent);mask-image:linear-gradient(0deg,#000 40%,transparent);opacity:.85}
+.citanks img{width:100%;height:100%;object-fit:cover;object-position:center 70%}
+.sechead{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:var(--r-md);background:#fff;box-shadow:var(--sh-card)}
+.sechead>span{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(0,102,255,.08);color:var(--np-blue-500);flex:0 0 auto}
+.sechead b{display:block;font-size:17px;font-weight:800}
+.sechead small{display:block;font-size:13px;color:var(--np-grey-300);margin-top:2px}
+.modeseg button{height:auto;min-height:64px;flex-direction:column;display:flex;align-items:center;justify-content:center;gap:4px;padding:8px}
+.modeseg button .ic{width:24px;height:24px}
+.lblrow{display:flex;align-items:center;justify-content:space-between}
+.iconbtn.mini{width:32px;height:32px;color:var(--np-grey-500)}
+.opt.prof{position:relative;flex-direction:row;align-items:center;gap:10px;padding:10px}
+.opt.prof>span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.opt.prof .pic{width:34px;height:34px;flex:0 0 auto;color:var(--np-grey-500)}
+.opt.prof[aria-pressed="true"] .pic{color:var(--np-blue-500)}
+.opt.prof .ok{position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:50%;background:var(--np-blue-500);color:#fff;display:grid;place-items:center}
+.opt.prof .ok .ic{width:12px;height:12px}
+.infobox{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:var(--r-md);background:rgba(0,102,255,.06);border:1px solid rgba(0,102,255,.14);font-size:13px;line-height:1.45;color:var(--np-grey-300)}
+.infobox .ic{color:var(--np-blue-500);flex:0 0 auto;margin-top:1px}
+.pills button .ic{width:12px;height:12px;margin-right:3px}
+.btn .ic{flex:0 0 auto}
+.steps button[aria-current="step"]{flex:1.45}
+.cistart{padding:0 20px}
+.cistart span{flex:0 1 auto}
+.cistart .ic:last-child{margin-left:auto}
+.cistart .ic:first-child{margin-right:auto}
+.pills button[aria-pressed="true"]::before{content:"✓";margin-right:4px;font-weight:800}
