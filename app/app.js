@@ -263,13 +263,15 @@
   (function industryLive() {
     const since = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
     fetch(SUPA_URL + "/rest/v1/news_items?select=id,seg,reg,lang,kind,title,summary,source,date,url,src_lang,title_tr,summary_tr,title_en,summary_en&project=eq.false&feed=not.in.(ted,ekap,ilan)&and=(or(kind.is.null,kind.neq.tender),or(hide_reason.is.null,hide_reason.neq.tekrar))&date=gte." + since + "&order=date.desc&limit=200", { headers: { apikey: SUPA_KEY } })
-      .then(r => r.ok ? r.json() : []).then(rows => {
+      .then(r => r.ok ? r.json() : Promise.reject(r.status)).then(useInd).catch(() => { if (window.NP_IND && !IND.length) useInd(window.NP_IND); });
+    /* Canlı akış alınamazsa (ör. Claude artifact, çevrimdışı) sayfaya gömülü son kopya kullanılır */
+    function useInd(rows) {
         const seenT = new Set(), urls = new Set(DATA.map(i => i.url));
         IND = (rows || []).filter(r => r.url && r.title && !urls.has(r.url) && !IND_JUNK.test(r.title + " " + (r.summary || "")) && !IND_JUNK_SRC.test(r.source || "") && !IND_OPINION.test(r.url) && (IND_TRADE.test(r.source || "") || IND_NEED.test(r.title)))
           .filter(r => { const k = lc(r.title).replace(/[^a-z0-9çğıöşü]+/g, " ").trim().slice(0, 60); if (seenT.has(k)) return false; seenT.add(k); return true; })
           .map(r => enrich({ id: "ind-" + r.id, seg: r.seg, reg: r.reg, lang: r.lang, kind: r.kind || null, title: r.title, summary: r.summary || "", source: r.source || "", date: (r.date || "").slice(0, 10), url: r.url, src_lang: r.src_lang || "", title_tr: r.title_tr || "", summary_tr: r.summary_tr || "", title_en: r.title_en || "", summary_en: r.summary_en || "", project: false, score: 0, company: "", why: "" }));
         if (["home", "sectors", "industry", "news", "saved"].includes(cur().name)) render();
-      }).catch(() => { });
+    }
   })();
 
   /* ---------- Durum ---------- */

@@ -38,6 +38,10 @@ def photo(f):
         return b64(A("photos", f))
 photos = {os.path.splitext(f)[0]: "data:image/jpeg;base64," + photo(f) for f in sorted(os.listdir(A("photos"))) if f.endswith(".jpg")}
 photo_js = "<script>window.NP_PHOTOS = " + json.dumps(photos) + ";</script>\n"
+# Sektör haberleri canlı çekilemezse (artifact CSP) kullanılacak kopya: dist/ind.json (Supabase'den alınır)
+ind_path = os.path.join(ROOT, "dist", "ind.json")
+if os.path.exists(ind_path):
+    photo_js += "<script>window.NP_IND = " + json.dumps(json.load(open(ind_path, encoding="utf-8")), ensure_ascii=False).replace("</", "<\\/") + ";</script>\n"
 first = True
 def js_sub(m):
     global first
