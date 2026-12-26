@@ -413,17 +413,21 @@
   // 5 · Ana sayfa
   V.home = () => {
     const pool = visible(), list = S.seg === "all" ? pool : S.seg === "star" ? pool.filter(i => i.star) : pool.filter(i => i._s === S.seg);
-    const hero = list.slice().sort(byDate).slice(0, 4), rest = list.filter(i => !hero.includes(i)).sort(byDate);
+    /* Üst alan (27.12, Recep'in seçimi): önce 3 sektör haberi (Türkiye önce), sonra fırsatlar; segment filtresine uyar */
+    const ind = indPool().filter(i => S.seg === "all" || S.seg === "star" || i._s === S.seg).sort(byDate);
+    const isTRi = i => i.reg === "tr" || (i._tl ? i._tl.orig === "tr" : i.lang === "TR");
+    const heroInd = ind.slice().sort((a, b) => (isTRi(b) - isTRi(a)) || byDate(a, b)).slice(0, 3);
+    const heroOpp = list.slice().sort(byDate).slice(0, 5 - heroInd.length);
+    const hero = heroInd.concat(heroOpp), rest = list.filter(i => !heroOpp.includes(i)).sort(byDate);
     const anyNew = pool.some(i => i.isNew);
     let h = '<header class="navbar"><div class="navrow"><button class="brand" data-act="goHome" aria-label="Ana Sayfa">' + MARK() + '<span><b>COAT<span style="color:var(--np-blue-500)">NEWS</span></b><small>Global Coatings Media</small></span></button>' + langPill() +
       '<button class="iconbtn fill" data-go="notifs" aria-label="Yeni haberler">' + ic("bell") + (anyNew ? '<span class="dot"></span>' : '') + '</button><button class="avatar" data-go="profile" aria-label="Profil">' + initials() + '</button></div></header>' +
       '<section class="greet"><div class="gart" aria-hidden="true">' + photoImg("tank") + '</div><h2>Merhaba' + (S.user && S.user.name ? ', ' + esc(String(S.user.name).trim().split(/\s+/)[0]) : ',') + '</h2><p>Bugün boya ve kaplama sektöründe neler oluyor?</p>' +
       '<div class="frow"><button class="fpill' + (S.loc.size ? " on" : "") + '" data-go="location" aria-label="Konum: ' + esc(locLabel()) + '">' + ic("pin", "ic sm") + '<b>' + esc(S.loc.size ? locLabel() : "Türkiye + Global") + '</b>' + ic("chev", "ic xs ddchev") + '</button>' + segDropdown(pool, true) + '</div></section><main class="wrap">';
-    if (!list.length) return h + empty("Bu filtrede haber yok", "Konumu ya da filtreyi değiştir.") + '</main>';
-    h += '<section class="hero" aria-roledescription="carousel" aria-label="Öne çıkanlar"><div class="track" id="herotrack">' + hero.map(i => '<button class="slide" data-open="' + esc(i.id) + '">' + scene(i, "h") + '<div class="cap"><span>' + (i.star ? '<span class="tag" style="--c:#E06A00">★ Bölgem</span> ' : '') + tag(i) + '</span><h3>' + esc(i.company || i.title) + '</h3><p>' + esc(i.why || i.summary) + '</p></div><span class="go" aria-hidden="true">' + ic("chev", "ic sm") + '</span></button>').join("") + '</div><div class="dots">' + hero.map((_, k) => '<i class="' + (k ? "" : "on") + '"></i>').join("") + '</div></section>';
+    if (!list.length && !ind.length) return h + empty("Bu filtrede haber yok", "Konumu ya da filtreyi değiştir.") + '</main>';
+    h += '<section class="hero" aria-roledescription="carousel" aria-label="Öne çıkanlar"><div class="track" id="herotrack">' + hero.map(i => { const sec = heroInd.includes(i); return '<button class="slide" data-open="' + esc(i.id) + '">' + scene(i, "h") + '<div class="cap"><span>' + (sec ? '<span class="tag kindtag">Sektör Haberi</span> ' : '<span class="tag kindtag opp">Fırsat</span> ') + (i.star ? '<span class="tag" style="--c:#E06A00">★ Bölgem</span> ' : '') + tag(i) + '</span><h3>' + esc(sec ? i.title : (i.company || i.title)) + '</h3>' + (sec ? '<p class="hsrc">' + esc(i.source || "") + ' · ' + rel(i.date) + '</p>' : '<p>' + esc(i.why || i.summary) + '</p>') + '</div><span class="go" aria-hidden="true">' + ic("chev", "ic sm") + '</span></button>'; }).join("") + '</div><div class="dots">' + hero.map((_, k) => '<i class="' + (k ? "" : "on") + '"></i>').join("") + '</div></section>';
     h += '<button class="calcband" data-tab="calc" aria-label="Boya Hesapla">' + SPRAY + '<span class="cbt"><b>Hesapla</b><small>Protective boya sarfiyatı ve maliyeti</small></span><span class="cbgo">' + ic("chev", "ic") + '</span></button>';
     h += secBand("chart", "Güncel Fırsatlar", "Yatırım, ihale ve proje fırsatları", "building", "opps") + '<div class="list">' + rest.slice(0, 6).map(ncard).join("") + '</div>';
-    const ind = indPool().filter(i => S.seg === "all" || S.seg === "star" || i._s === S.seg).sort(byDate);
     if (ind.length) h += industrySection(ind, 3);
     h += '<p class="foot">Son güncelleme: ' + esc(UPD) + '</p></main>';
     return h;
