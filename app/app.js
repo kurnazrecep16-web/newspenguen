@@ -31,7 +31,7 @@
     bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
     pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
-    chev: '<path d="m9 6 6 6-6 6"/>', left: '<path d="m15 18-6-6 6-6"/>', down: '<path d="m6 9 6 6 6-6"/>',
+    chev: '<path d="m9 6 6 6-6 6"/>', arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>', left: '<path d="m15 18-6-6 6-6"/>', down: '<path d="m6 9 6 6 6-6"/>',
     share: '<path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',
     ext: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>',
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
@@ -315,13 +315,14 @@
   /* Gerçek fotoğraflar (COATNEWS tasarımı): yalnızca haberin konusu fotoğrafla eşleşiyorsa; yoksa konuya göre çizim */
   const PHOTO_OF = { ship: "ship", port: "ship", wind: "wind", offshore: "wind", bridge: "bridge", refinery: "refinery", pipeline: "refinery", building: "building", plant: "plant", tank: "tank" };
   const photoSrc = n => (window.NP_PHOTOS && window.NP_PHOTOS[n]) || ((window.NP_PHOTO_BASE || "photos/") + n + ".jpg");
+  const SPRAY = '<svg class="spray" viewBox="0 0 120 64" aria-hidden="true"><defs><linearGradient id="spg" x1="0" x2="1"><stop offset="0" stop-color="#4DB8FF" stop-opacity=".75"/><stop offset="1" stop-color="#4DB8FF" stop-opacity="0"/></linearGradient><linearGradient id="spm" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#9AA8BC"/><stop offset="1" stop-color="#4A5A73"/></linearGradient></defs><path d="M58 18 L118 4 L118 40 Z" fill="url(#spg)"/><rect x="14" y="13" width="40" height="11" rx="5" fill="url(#spm)"/><rect x="50" y="15" width="10" height="7" rx="2" fill="#2B3A52"/><path d="M20 23 h12 l-3 30 a4 4 0 0 1-4 4 h-2 a3 3 0 0 1-3-4 z" fill="#2B3A52"/><path d="M34 24 c6 6 6 14 2 20" stroke="#2B3A52" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="22" y="4" width="8" height="10" rx="2" fill="#7C8AA0"/><circle cx="16" cy="18" r="3" fill="#0066FF"/></svg>';
   const photoImg = n => '<img class="scene" src="' + photoSrc(n) + '" alt="" loading="lazy" decoding="async">';
   const photoFor = i => PHOTO_OF[i._t] || (i._t === "factory" && i.seg === "powder" ? "powder" : "");
   /* Ana sayfa segment filtresi: tek düğme, aşağı açılan seçenek listesi */
-  const segDropdown = pool => {
+  const segDropdown = (pool, compact) => {
     const opts = [["all", "Tümü", pool.length, "", ""], ["star", "Bölgem", pool.filter(i => i.star).length, "", "var(--np-amber-400)"]].concat(SEC_KEYS.map(k => [k, SECTORS[k].n, pool.filter(i => i._s === k).length, SECTORS[k].i, SECTORS[k].c]));
     const cur0 = opts.find(o => o[0] === S.seg) || opts[0];
-    return '<div class="segdd' + (S.segOpen ? ' open' : '') + '"><button class="ddbtn" data-act="segDD" aria-expanded="' + !!S.segOpen + '" aria-haspopup="listbox">' + ic("filter", "ic sm") + '<span class="ddl"><small>Segment</small><b>' + esc(cur0[1]) + ' <span class="n">' + cur0[2] + '</span></b></span>' + ic("chev", "ic sm ddchev") + '</button>' +
+    return '<div class="segdd' + (compact ? ' compact' : '') + (S.segOpen ? ' open' : '') + '"><button class="ddbtn" data-act="segDD" aria-expanded="' + !!S.segOpen + '" aria-haspopup="listbox" aria-label="Segment: ' + esc(cur0[1]) + '">' + ic("filter", "ic sm") + (compact ? '<span class="ddl"><b>' + esc(cur0[0] === "all" ? "Tümü" : cur0[1].replace(/ (Coatings|Paints)$/, "")) + ' <span class="n">(' + cur0[2] + ')</span></b></span>' + ic("chev", "ic xs ddchev") : '<span class="ddl"><small>Segment</small><b>' + esc(cur0[1]) + ' <span class="n">' + cur0[2] + '</span></b></span>' + ic("chev", "ic sm ddchev")) + '</button>' +
       (S.segOpen ? '<div class="ddpanel" role="listbox" aria-label="Segment">' + opts.map(([k, l, n, icn, c]) => '<button class="ddopt' + (n ? '' : ' zero') + '" role="option" aria-selected="' + (S.seg === k) + '" data-seg="' + k + '"><span class="ddi" style="--c:' + (c || 'var(--np-blue-500)') + '">' + (icn ? ic(icn, "ic sm") : (k === "star" ? '★' : ic("layers", "ic sm"))) + '</span><span class="ddt">' + esc(l) + '</span><span class="n">' + n + '</span>' + (S.seg === k ? ic("check", "ic sm ddck") : '<span style="width:18px"></span>') + '</button>').join("") + '</div>' : '') + '</div>';
   };
   const scene = (i, k = "") => { const n = photoFor(i); return n ? photoImg(n) : NS.sceneSVG(i._t, i.id + k); };
@@ -329,11 +330,11 @@
   function ncard(i) {
     return '<article class="ncard"><button class="thumb" data-open="' + esc(i.id) + '" aria-label="' + esc(i.company || i.title) + '">' + scene(i) + '</button>' +
       '<button class="b" data-open="' + esc(i.id) + '" style="text-align:left">' + '<span>' + tag(i) + '</span><h3>' + esc(i.company || i.title) + '</h3>' +
-      '<span class="meta"><span>' + esc(place(i)) + '</span>' + (KIND[i.kind] ? '<span class="sep"></span><span>' + KIND[i.kind] + '</span>' : '') + '</span>' + srcLine(i) + '</button>' + bmBtn(i) + '</article>';
+      '<span class="meta"><span class="mi">' + ic("pin", "ic xs") + esc(place(i)) + '</span>' + (KIND[i.kind] ? '<span class="sep"></span><span>' + KIND[i.kind] + '</span>' : '') + '</span>' + srcLine(i) + '</button>' + bmBtn(i) + '</article>';
   }
   /* Kart alt satırı: kaynak ve yayın tarihi ayrı meta bilgi (tam tarih detay ekranında) */
   function srcLine(i) {
-    return '<span class="meta srcl">' + (i.source ? '<span class="isrc">' + esc(i.source) + '</span><span class="sep"></span>' : '') + '<time datetime="' + esc(i.date || "") + '" title="' + esc(fdate(i.date)) + '">' + rel(i.date) + '</time></span>';
+    return '<span class="meta srcl">' + (i.source ? '<span class="isrc">' + esc(i.source) + '</span><span class="sep"></span>' : '') + '<time class="mi" datetime="' + esc(i.date || "") + '" title="' + esc(fdate(i.date)) + '">' + ic("calendar", "ic xs") + rel(i.date) + '</time></span>';
   }
   const langTag = i => { const o = i._tl && i._tl.orig; return o && o !== "tr" ? ' <span class="tag lang" title="Haberin dili">' + esc(o.toUpperCase()) + '</span>' : ''; };
   /* Sektör haberi kartı: puan yerine kaynak ve tarih; dokununca kısa özet ekranı açılır */
@@ -359,7 +360,7 @@
   }
   const locBar = () => '<button class="locbar' + (S.loc.size ? " on" : "") + '" data-go="location">' + ic("pin") + '<span><small>Konum</small><b>' + esc(locLabel()) + '</b></span>' + ic("chev", "ic sm") + '</button>';
 
-  const langPill = (st = "") => '<button class="langpill" data-act="lang" aria-label="Dil · Language" style="' + st + '">' + ic("globe", "ic xs") + (window.NPLang && NPLang.get() === "en" ? "EN" : "TR") + '</button>';
+  const langPill = (st = "") => '<button class="langpill" data-act="lang" aria-label="Dil · Language" style="' + st + '">' + ic("globe", "ic xs") + (window.NPLang && NPLang.get() === "en" ? "EN" : "TR") + ic("chev", "ic xs lpchev") + '</button>';
 
   /* =========================================================
      EKRANLAR
@@ -407,11 +408,12 @@
     const hero = list.slice().sort(byDate).slice(0, 4), rest = list.filter(i => !hero.includes(i)).sort(byDate);
     const anyNew = pool.some(i => i.isNew);
     let h = '<header class="navbar"><div class="navrow"><button class="brand" data-act="goHome" aria-label="Ana Sayfa">' + MARK() + '<span><b>COAT<span style="color:var(--np-blue-500)">NEWS</span></b><small>Global Coatings Media</small></span></button>' + langPill() +
-      '<button class="iconbtn fill" data-go="notifs" aria-label="Yeni haberler">' + ic("bell") + (anyNew ? '<span class="dot"></span>' : '') + '</button><button class="avatar" data-go="profile" aria-label="Profil">' + initials() + '</button></div>' + locBar() +
-      segDropdown(pool) + '</header><main class="wrap">';
+      '<button class="iconbtn fill" data-go="notifs" aria-label="Yeni haberler">' + ic("bell") + (anyNew ? '<span class="dot"></span>' : '') + '</button><button class="avatar" data-go="profile" aria-label="Profil">' + initials() + '</button></div></header>' +
+      '<section class="greet"><div class="gart" aria-hidden="true">' + photoImg("tank") + '</div><h2>Merhaba' + (S.user && S.user.name ? ', ' + esc(String(S.user.name).trim().split(/\s+/)[0]) : ',') + '</h2><p>Bugün boya ve kaplama sektöründe neler oluyor?</p>' +
+      '<div class="frow"><button class="fpill' + (S.loc.size ? " on" : "") + '" data-go="location" aria-label="Konum: ' + esc(locLabel()) + '">' + ic("pin", "ic sm") + '<b>' + esc(S.loc.size ? locLabel() : "Türkiye + Global") + '</b>' + ic("chev", "ic xs ddchev") + '</button>' + segDropdown(pool, true) + '</div></section><main class="wrap">';
     if (!list.length) return h + empty("Bu filtrede haber yok", "Konumu ya da filtreyi değiştir.") + '</main>';
-    h += '<section class="hero" aria-roledescription="carousel" aria-label="Öne çıkanlar"><div class="track" id="herotrack">' + hero.map(i => '<button class="slide" data-open="' + esc(i.id) + '">' + scene(i, "h") + '<div class="cap"><span>' + (i.star ? '<span class="tag" style="--c:#E06A00">★ Bölgem</span> ' : '') + tag(i) + '</span><h3>' + esc(i.company || i.title) + '</h3><p>' + esc(i.why || i.summary) + '</p></div></button>').join("") + '</div><div class="dots">' + hero.map((_, k) => '<i class="' + (k ? "" : "on") + '"></i>').join("") + '</div></section>';
-    h += '<div class="quick"><button class="qa" data-tab="calc"><span class="qi" style="background:rgba(255,122,0,.16);color:var(--np-amber-400)">' + ic("roller") + '</span><span><b>Boya Hesapla</b><small>Protective sarfiyat</small></span></button></div>';
+    h += '<section class="hero" aria-roledescription="carousel" aria-label="Öne çıkanlar"><div class="track" id="herotrack">' + hero.map(i => '<button class="slide" data-open="' + esc(i.id) + '">' + scene(i, "h") + '<div class="cap"><span>' + (i.star ? '<span class="tag" style="--c:#E06A00">★ Bölgem</span> ' : '') + tag(i) + '</span><h3>' + esc(i.company || i.title) + '</h3><p>' + esc(i.why || i.summary) + '</p></div><span class="go" aria-hidden="true">' + ic("chev", "ic sm") + '</span></button>').join("") + '</div><div class="dots">' + hero.map((_, k) => '<i class="' + (k ? "" : "on") + '"></i>').join("") + '</div></section>';
+    h += '<button class="calcband" data-tab="calc" aria-label="Boya Hesapla">' + SPRAY + '<span class="cbdiv"></span><span class="cbt"><b>Hesapla</b><small>Protective boya sarfiyatı ve maliyeti</small></span>' + ic("arrow", "ic") + '</button>';
     h += '<div class="h-sec"><h2>Güncel Fırsatlar</h2><button class="more" data-go="opps">Tümü ' + ic("chev", "ic xs") + '</button></div><div class="list">' + rest.slice(0, 6).map(ncard).join("") + '</div>';
     const ind = indPool().filter(i => S.seg === "all" || S.seg === "star" || i._s === S.seg).sort(byDate);
     if (ind.length) h += industrySection(ind, 3);
