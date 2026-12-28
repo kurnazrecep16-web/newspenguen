@@ -614,7 +614,7 @@
 
   const helpBtn = '<button class="iconbtn" data-act="calcHelp" aria-label="Boya hesabı yardımı">' + ic("help") + '</button>';
   V.calc = () => tabNav("Boya Hesapla", helpBtn) + '<main class="wrap calcintro"><div class="cihero" aria-hidden="true">' + photoImg("bridge") + '</div>' +
-    '<p class="eyebrow">Protective Coatings <span></span></p><h1 class="cititle">Sarfiyat ve Maliyet Hesaplama</h1><p class="lead">Yüzey, sistem ve kaplama parametrelerine göre boya miktarını ve maliyetini hesapla.</p>' +
+    '<p class="eyebrow" lang="en">PROTECTIVE COATINGS <span></span></p><h1 class="cititle">Sarfiyat ve Maliyet Hesaplama</h1><p class="lead">Yüzey, sistem ve kaplama parametrelerine göre boya miktarını ve maliyetini hesapla.</p>' +
     '<div class="citiles">' + [["layers", "Alan / Tonaj"], ["roller", "Sistem"], ["percent", "Fire Oranı"], ["chart", "Sonuç & Rapor"]].map(([icn, t]) => '<div><span>' + ic(icn) + '</span><b>' + t + '</b></div>').join("") + '</div>' +
     '<button class="btn cistart" data-go="calcSurface">' + ic("calc", "ic sm") + '<span>Hesaplamaya Başla</span>' + ic("arrow", "ic sm") + '</button>' +
     '<button class="cisaved" data-act="savedCalcs">' + ic("folder") + '<b>Kayıtlı Hesaplamalarım</b>' + (S.calcs.length ? '<span class="n">' + S.calcs.length + '</span>' : '') + ic("chev", "ic sm") + '</button>' +
