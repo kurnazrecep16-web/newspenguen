@@ -243,14 +243,16 @@
   (function live() {
     const since = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
     fetch(SUPA_URL + "/rest/v1/news_items?select=id,seg,reg,lang,kind,star,title,summary,source,date,url,deadline,project,score,company,why,src_lang,title_tr,summary_tr,title_en,summary_en&hidden=eq.false&score=gte." + MINSCORE + "&date=gte." + since + "&order=date.desc&limit=400", { headers: { apikey: SUPA_KEY } })
-      .then(r => r.ok ? r.json() : []).then(rows => {
+      .then(r => r.ok ? r.json() : Promise.reject(r.status)).then(useLive).catch(() => { if (window.NP_LIVE) useLive(window.NP_LIVE); });
+    /* Canlı akış alınamazsa (ör. Claude artifact) sayfaya gömülü son kopya kullanılır */
+    function useLive(rows) {
         const urls = new Set(DATA.map(i => i.url)); let n = 0;
         for (const r of rows || []) {
           if (!r.url || urls.has(r.url)) continue; urls.add(r.url);
           DATA.push(enrich({ id: String(r.id), seg: r.seg, reg: r.reg, lang: r.lang, kind: r.kind || null, star: !!r.star, score: +r.score, company: r.company || "", why: r.why || "", title: r.title, summary: r.summary || "", source: r.source, date: (r.date || "").slice(0, 10), url: r.url, deadline: r.deadline || null, src_lang: r.src_lang || "", title_tr: r.title_tr || "", summary_tr: r.summary_tr || "", title_en: r.title_en || "", summary_en: r.summary_en || "", project: !!r.project, isNew: (Date.now() - Date.parse(r.date)) < 2 * 864e5 })); n++;
         }
         if (n && ["home", "opps", "projects", "sectors"].includes(cur().name)) render();
-      }).catch(() => { });
+    }
   })();
 
   // Sektör haberleri: fırsat puanından bağımsız genel boya ve kaplama haberleri (ürün, şirket, pazar, regülasyon).
@@ -449,7 +451,7 @@
   V.sectors = () => {
     const pool = visible();
     const ind = indPool().sort(byDate);
-    return tabNav("Haberler", '<button class="iconbtn fill" data-go="search" aria-label="Ara">' + ic("search") + '</button>') + '<main class="wrap"><div class="h-sec" style="margin-top:4px"><h2>Fırsat Haberleri</h2></div><p class="lead" style="margin:0 0 14px">Yatırım, proje ve ihale haberleri beş ana segmentte toplanır.</p><div class="rows">' +
+    return tabNav("Haberler", '<button class="iconbtn fill" data-go="search" aria-label="Ara">' + ic("search") + '</button>') + '<main class="wrap"><div class="h-sec" style="margin-top:4px"><h2>Fırsat Haberleri</h2></div><p class="lead" style="margin:0 0 14px">Yatırım, proje ve ihale haberleri dört ana segmentte toplanır.</p><div class="rows">' +
       SEC_KEYS.map(k => { const s = SECTORS[k], n = pool.filter(i => i._s === k); const top = n.slice().sort(byScore)[0]; return '<button class="row" data-sector="' + k + '"><span class="ri" style="background:color-mix(in srgb,' + s.c + ' 18%,transparent);color:' + s.c + '">' + ic(s.i) + '</span><span class="rt"><b>' + s.n + '</b><small>' + s.d + '' + '</small></span><span class="cnt">' + n.length + '</span>' + ic("chev", "ic sm chev") + '</button>'; }).join("") +
       '</div>' + industrySection(ind) + '</main>';
   };
