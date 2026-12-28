@@ -226,7 +226,10 @@
     N.innerHTML = isOrig ? (i._tl.orig !== "tr" && i._tl.orig !== "en" ? "Kaynağın kendi dilinde (" + esc(LNAME[i._tl.orig] || i._tl.orig.toUpperCase()) + ")" : "")
       : (to === i._tl.shown && !i._tl.orig) ? "" : "<span>" + (v.auto ? "Otomatik çeviri" : "Çeviri") + "</span>" + (i._tl.orig ? ' · <button class="linkbtn" data-tl="' + esc(i._tl.orig) + '">Orijinali göster</button>' : "");
   }
-  const RAW = (typeof ITEMS !== "undefined" ? ITEMS : []).filter(i => (+i.score || 0) >= MINSCORE);
+  /* Gömülü liste artık otomatik güncellenmediği için (28.12) 30 günden eski haberler ve son teklif tarihi geçmiş ihaleler gösterilmez */
+  const TODAY = new Date().toISOString().slice(0, 10), SINCE30 = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
+  const fresh = i => (!i.date || String(i.date).slice(0, 10) >= SINCE30) && (!i.deadline || String(i.deadline).slice(0, 10) >= TODAY);
+  const RAW = (typeof ITEMS !== "undefined" ? ITEMS : []).filter(i => (+i.score || 0) >= MINSCORE && fresh(i));
   let DATA = RAW.map(enrich);
   const UPD = typeof UPDATED !== "undefined" ? UPDATED : "";
   const pD = d => /^\d{4}-\d{2}-\d{2}/.test(d || "") ? new Date(d.slice(0, 10) + "T12:00:00Z") : null;
@@ -248,7 +251,7 @@
     function useLive(rows) {
         const urls = new Set(DATA.map(i => i.url)); let n = 0;
         for (const r of rows || []) {
-          if (!r.url || urls.has(r.url)) continue; urls.add(r.url);
+          if (!r.url || urls.has(r.url) || !fresh(r)) continue; urls.add(r.url);
           DATA.push(enrich({ id: String(r.id), seg: r.seg, reg: r.reg, lang: r.lang, kind: r.kind || null, star: !!r.star, score: +r.score, company: r.company || "", why: r.why || "", title: r.title, summary: r.summary || "", source: r.source, date: (r.date || "").slice(0, 10), url: r.url, deadline: r.deadline || null, src_lang: r.src_lang || "", title_tr: r.title_tr || "", summary_tr: r.summary_tr || "", title_en: r.title_en || "", summary_en: r.summary_en || "", project: !!r.project, isNew: (Date.now() - Date.parse(r.date)) < 2 * 864e5 })); n++;
         }
         if (n && ["home", "opps", "projects", "sectors"].includes(cur().name)) render();
