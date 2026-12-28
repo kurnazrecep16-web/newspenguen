@@ -12,7 +12,7 @@ Ekranlar (`app/app.js`): açılış, onboarding, giriş, kayıt (Supabase e-post
 
 ## Senin yapman gerekenler (bir kerelik)
 
-1. **Apple Developer Program**'a katıl (yıllık 99 USD): https://developer.apple.com/programs/enroll/
+1. Apple Developer hesabı ✓ (mevcut)
 2. **Team ID**'yi not et: https://developer.apple.com/account → Membership details → Team ID (10 karakter).
 3. **Uygulama kaydı** aç: https://appstoreconnect.apple.com → Apps → "+" → New App
    - Platform: iOS, Ad: COATNEWS, Dil: Türkçe
@@ -32,6 +32,18 @@ Ekranlar (`app/app.js`): açılış, onboarding, giriş, kayıt (Supabase e-post
 - Bu daldaki uygulama dosyaları değişince akış otomatik çalışır. Anahtarlar yoksa sadece imzasız bir deneme derlemesi yapar.
 - Anahtarlar eklendikten sonra Actions → **iOS TestFlight** → "Re-run all jobs" ile yeniden çalıştır. 15 ile 25 dakika içinde derleme TestFlight'a düşer.
 - "Run workflow" düğmesi, akış dosyası `main`'e alındıktan sonra görünür.
+
+## App Store'a gönderme (TestFlight'tan sonra)
+
+App Store Connect → COATNEWS → iOS App 1.0:
+1. **Ekran görüntüleri**: `docs/store/screenshots/` içindeki 7 dosyayı "iPhone 6.9\" Display" alanına sürükle.
+2. **Metinler**: `docs/STORE.md` → "Mağaza metinleri" (alt başlık, tanıtım metni, açıklama, anahtar kelimeler, yenilikler) kopyala-yapıştır.
+3. **URL'ler**: Destek `https://kurnazrecep16-web.github.io/newspenguen/legal/support.html`, Gizlilik `…/legal/privacy.html`.
+4. **App Privacy**: `docs/STORE.md` → "Apple: App Store" bölümü madde 3 (izleme yok).
+5. **Yaş sınırı**: tüm sorulara "Yok/None" → 4+. **Kategori**: Haberler, ikincil İş.
+6. **Build**: TestFlight'taki derlemeyi seç. **Export Compliance**: şifreleme yok (Info.plist'te ayarlı).
+7. **App Review Information**: inceleme notunu `docs/STORE.md`'den yapıştır; giriş gerekmediği için demo hesap alanını boş bırak ("Sign-in required" kapalı).
+8. **Fiyat**: Ücretsiz, tüm ülkeler → **Add for Review** → **Submit**. İnceleme genelde 1–2 gün sürer.
 
 ## Test kullanıcıları
 
