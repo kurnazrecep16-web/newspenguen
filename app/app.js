@@ -733,13 +733,19 @@
     if (NO_TAB.includes(name)) tb.hidden = true;
     else {
       tb.hidden = false; const t = TAB_OF[name] || "home";
-      tb.innerHTML = '<div class="in">' + [["home", "Ana Sayfa", "home"], ["sectors", "Haberler", "news"], ["projects", "Projeler", "brief"], ["calc", "Hesapla", "calc"], ["more", "Daha Fazla", "more"]].map(([k, l, i]) => '<button class="tab" data-tab="' + k + '"' + (t === k ? ' aria-current="page"' : '') + '>' + ic(i) + l + '</button>').join("") + '</div>';
+      tb.innerHTML = '<button class="sbrand" data-act="goHome" aria-label="Ana Sayfa">' + MARK() + '<span><b>COAT<span style="color:var(--np-blue-500)">NEWS</span></b><small>Global Coatings Media</small></span></button><div class="in">' + [["home", "Ana Sayfa", "home"], ["sectors", "Haberler", "news"], ["projects", "Projeler", "brief"], ["calc", "Hesapla", "calc"], ["more", "Daha Fazla", "more"]].map(([k, l, i]) => '<button class="tab" data-tab="' + k + '"' + (t === k ? ' aria-current="page"' : '') + '>' + ic(i) + l + '</button>').join("") + '</div>';
     }
     if (name === "search") { doSearch(); const q = $("q"); if (q && !q.value) setTimeout(() => q.focus(), 50); }
     if (name === "home") heroDots();
   }
   function heroDots() {
     const tr = $("herotrack"); if (!tr) return;
+    /* Masaüstünde fareyle gezinme: noktalar ve ok tuşları kaydırır */
+    document.querySelectorAll(".hero .dots i").forEach((d, j) => { d.setAttribute("role", "button"); d.tabIndex = 0; d.setAttribute("aria-label", (j + 1) + ". habere git"); d.onclick = () => tr.scrollTo({ left: j * tr.clientWidth, behavior: "smooth" }); d.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); d.onclick(); } }; });
+    const hero = tr.closest(".hero"); if (hero && !hero.querySelector(".harrow")) {
+      const mk = (dir, lbl) => { const b = document.createElement("button"); b.className = "harrow " + dir; b.setAttribute("aria-label", lbl); b.innerHTML = ic(dir === "prev" ? "left" : "chev", "ic sm"); b.onclick = e => { e.stopPropagation(); tr.scrollBy({ left: (dir === "prev" ? -1 : 1) * tr.clientWidth, behavior: "smooth" }); }; hero.appendChild(b); };
+      mk("prev", "Önceki haber"); mk("next", "Sonraki haber");
+    }
     tr.addEventListener("scroll", () => { const k = Math.round(tr.scrollLeft / tr.clientWidth); document.querySelectorAll(".hero .dots i").forEach((d, j) => d.classList.toggle("on", j === k)); }, { passive: true });
   }
   function refreshCalc() {
