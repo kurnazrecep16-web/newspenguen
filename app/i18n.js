@@ -259,6 +259,10 @@
     "Kuru ve yaş film kalınlığı. WFT = DFT × 100 ÷ katı madde.": "Dry and wet film thickness. WFT = DFT × 100 ÷ volume solids.", "Formüller:": "Formulas:",
     "Teorik yayılma = katı madde × 10 ÷ DFT · Pratik yayılma = teorik × (1 − fire) · Litre = alan × kat sayısı ÷ pratik yayılma.": "Theoretical spreading rate = volume solids × 10 ÷ DFT · Practical = theoretical × (1 − loss) · Litres = area × number of coats ÷ practical spreading rate."
   });
+
+  Object.assign(D, { "Sıralama": "Sort", "En yeni": "Newest", "Son teklif tarihi yakın": "Bid deadline soonest", "Ada göre (A–Z)": "By name (A–Z)", "Teklif tarihi geçmemiş ihaleler önce": "Open tenders with upcoming deadlines first",
+    "Segmente göre filtrele": "Filter by segment", "Tüm segmentler": "All segments", "İhale": "Tender", "Yatırım": "Investment", "Finansman": "Financing", "Anlaşma": "Deal" });
+  PAT.push([/^Son teklif (\d{1,2}) (\S+) (\d{4})$/, (m, d, mo, y) => "Bid deadline " + d + " " + (MON[mo] || mo) + " " + y], [/^(\d+) fırsat$/, (m, n) => n + (n === "1" ? " opportunity" : " opportunities")], [/^(.+) filtresini kaldır$/, (m, a) => "Remove " + (D[a] || a) + " filter"]);
   PAT.push([/^(.+?) · (.+)$/, (m) => { const ps = m.split(" · "), out = ps.map(x => D[x] !== undefined ? D[x] : (REGN[x] || x)); return out.join(" · "); }]);
   function tr(s) {
     const t = s.trim(); if (!t) return null;

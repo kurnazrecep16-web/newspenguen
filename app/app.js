@@ -409,7 +409,7 @@
     saved: store.get("saved", []), calcs: store.get("calcs", []), hidden: store.get("hidden", []), loc: new Set(store.get("loc", [])),
     user: store.get("user", null), session: store.get("session", null), onboarded: store.get("onboarded", false),
     notif: Object.assign({ daily: true, tender: true, weekly: false }, store.get("notif", {})),
-    stack: [], seg: "all", kind: "all", proj: "all", savedTab: "opps", q: "", iseg: "all", kq: "", kst: "all", ksec: "all", kil: "all", kper: "30", klim: 40, ksort: "new", ksOpen: false
+    stack: [], seg: "all", kind: "all", proj: "all", savedTab: "opps", q: "", iseg: "all", kq: "", kst: "all", ksec: "all", kil: "all", kper: "30", klim: 40, ksort: "new", ksOpen: false, oseg: "all", osort: "new"
   };
   const visible = () => DATA.filter(i => !i._ges && !S.hidden.includes(i._s) && (!S.loc.size || i._c.some(c => S.loc.has(c))));
   const isSaved = id => S.saved.includes(id);
@@ -480,7 +480,7 @@
   function ncard(i) {
     return '<article class="ncard"><button class="thumb" data-open="' + esc(i.id) + '" aria-label="' + esc(i.company || tT(i)) + '">' + scene(i) + '</button>' +
       '<button class="b" data-open="' + esc(i.id) + '" style="text-align:left">' + '<span>' + tag(i) + kBadge(i) + '</span><h3>' + esc(i.company || tT(i)) + '</h3>' +
-      '<span class="meta"><span class="mi">' + ic("pin", "ic xs") + esc(place(i)) + '</span>' + (KIND[i.kind] ? '<span class="sep"></span><span>' + KIND[i.kind] + '</span>' : '') + '</span>' + srcLine(i) + '</button>' + bmBtn(i) + '</article>';
+      '<span class="meta"><span class="mi">' + ic("pin", "ic xs") + esc(place(i)) + '</span>' + (KIND[i.kind] ? '<span class="sep"></span><span>' + KIND[i.kind] + '</span>' : '') + (i.deadline && String(i.deadline).slice(0, 10) >= TODAY ? '<span class="dlc">Son teklif ' + fdate(String(i.deadline).slice(0, 10)) + '</span>' : '') + '</span>' + srcLine(i) + '</button>' + bmBtn(i) + '</article>';
   }
   /* Kart alt satırı: kaynak ve yayın tarihi ayrı meta bilgi (tam tarih detay ekranında) */
   function srcLine(i) {
@@ -578,13 +578,29 @@
   };
 
   // 6 · Güncel fırsatlar
+  /* Güncel Fırsatlar: segment, konum, tür ve sıralama filtreleri */
+  const dlOf = i => i.deadline ? String(i.deadline).slice(0, 10) : "";
+  const oSortF = (a, b) => {
+    if (S.osort === "dl") { const x = dlOf(a), y = dlOf(b), t = new Date().toISOString().slice(0, 10), fx = x && x >= t, fy = y && y >= t; return (fy - fx) || (fx && fy ? x.localeCompare(y) : 0) || byDate(a, b); }
+    if (S.osort === "az") return (a.company || a.title).localeCompare(b.company || b.title, "tr");
+    return byDate(a, b);
+  };
+  const O_SORT = { new: "En yeni", dl: "Son teklif tarihi yakın", az: "Ada göre (A–Z)" };
   V.opps = p => {
-    const pool = visible().filter(i => !p.sector || i._s === p.sector);
-    const list = (S.kind === "all" ? pool : pool.filter(i => i.kind === S.kind)).sort(byDate);
+    const seg = p.sector || S.oseg, base = visible(), pool = seg === "all" ? base : base.filter(i => i._s === seg);
+    const list = (S.kind === "all" ? pool : pool.filter(i => i.kind === S.kind)).sort(oSortF);
     const title = p.sector ? SECTORS[p.sector].n : "Güncel Fırsatlar";
     const kinds = ["all", "tender", "investment", "finance", "deal"].filter(k => k === "all" || pool.some(i => i.kind === k));
-    return nav(title, '<button class="iconbtn" data-go="search" aria-label="Ara">' + ic("search") + '</button>', { extra: '<div class="chips" style="margin-top:8px">' + kinds.map(k => '<button class="chip" data-kind="' + k + '" aria-pressed="' + (S.kind === k) + '">' + (k === "all" ? "Tümü" : KIND[k]) + ' <span class="n">' + (k === "all" ? pool.length : pool.filter(i => i.kind === k).length) + '</span></button>').join("") + '</div>' }) +
-      '<main class="wrap"><div class="list">' + (list.length ? list.map(ncard).join("") : empty("Bu filtrede fırsat yok")) + '</div></main>';
+    const fon = (S.oseg !== "all" && !p.sector ? 1 : 0) + (S.kind !== "all" ? 1 : 0) + (S.loc.size ? 1 : 0) + (S.osort !== "new" ? 1 : 0);
+    const fb = (a, icn, l, v, on, clr) => '<button class="kfb' + (on ? ' on' : '') + '" data-act="' + a + '">' + ic(icn) + '<span><small>' + l + '</small><b>' + esc(v) + '</b></span>' + (on && clr ? '<i class="kx" data-act="' + clr + '" aria-label="' + l + ' filtresini kaldır">✕</i>' : ic("down", "ic sm kdd")) + '</button>';
+    const bar = '<div class="ofilters' + (p.sector ? ' one' : '') + '">' +
+      (p.sector ? '' : fb("oSegSheet", "layers", "Segment", seg === "all" ? "Tümü" : SECTORS[seg].n.replace(/ (Coatings|Paints)$/, ""), seg !== "all", "oSegClr")) +
+      fb("oLoc", "pin", "Konum", S.loc.size ? locLabel() : "Türkiye + Global", !!S.loc.size, "locNoneO") +
+'</div>' +
+      '<div class="chips ochips">' + kinds.map(k => '<button class="chip" data-kind="' + k + '" aria-pressed="' + (S.kind === k) + '">' + (k === "all" ? "Tümü" : KIND[k]) + ' <span class="n">' + (k === "all" ? pool.length : pool.filter(i => i.kind === k).length) + '</span></button>').join("") + '</div>' +
+      '<div class="ocount"><b>' + list.length + ' fırsat</b>' + (fon ? '<button class="linkbtn" data-act="oClear">Temizle</button>' : '') + '<span class="sp" style="flex:1"></span><button class="osort' + (S.osort !== "new" ? ' on' : '') + '" data-act="oSortSheet">' + ic("sliders", "ic xs") + '<span>' + O_SORT[S.osort] + '</span>' + ic("down", "ic xs") + '</button></div>';
+    return nav(title, '<button class="iconbtn" data-go="search" aria-label="Ara">' + ic("search") + '</button>') +
+      '<main class="wrap">' + bar + '<div class="list">' + (list.length ? list.map(ncard).join("") : empty("Bu filtrede fırsat yok", fon ? '<button class="btn secondary" style="margin-top:12px;width:auto;padding:0 18px" data-act="oClear">Filtreleri temizle</button>' : "")) + '</div></main>';
   };
 
   // 7 · Haberler (31.12 tasarımı): Fırsat Haberleri (segment kartları) | Sektör Haberleri (liste)
@@ -1137,6 +1153,15 @@
       return sheet('<h2>Yeni konkordato ilanları</h2>' + (nw.length ? '<p class="hint" style="margin:4px 0 10px">Son ziyaretinden bu yana ' + all.length + ' yeni ilan eklendi.</p><div class="ktls">' + nw.map(r => { const s2 = kStage(r.kind); return '<a class="ktl" href="' + esc(r.url) + '" target="_blank" rel="noopener"><i style="background:' + s2[1] + '"></i><span><b>' + esc(r.company) + '</b><small>' + esc(s2[0]) + ' · ' + kDate(r.date) + (r.il ? ' · ' + esc(r.il) : '') + '</small></span>' + ic("chev", "ic sm") + '</a>'; }).join("") + '</div>' : '<p class="hint" style="margin:6px 0 4px">Son ziyaretinden bu yana yeni ilan eklenmedi. Liste her sabah güncellenir.</p>')); }
     if (a === "kHelp") return sheet('<h2>Aşamalar ne anlama geliyor?</h2><div class="khelp">' + [["yeni", "Geçici mühlet"], ["kesin", "Kesin mühlet / uzatma"], ["tasdik", "Tasdik"], ["ret", "Ret / iflas"], ["diger", "Diğer ilanlar"]].map(([k, l]) => '<div style="--kc:' + kStage({ yeni: "Geçici Mühlet", kesin: "Kesin Mühlet", tasdik: "Tasdik", ret: "Reddi", diger: "" }[k])[1] + '"><b>' + l + '</b><p>' + esc(K_MEAN[k]) + '</p></div>').join("") + '</div><p class="hint" style="margin-top:12px">Ekranda son 30 gün veya son 12 ay seçilebilir. PDF her zaman son 12 ayı, seçtiğin filtrelerle indirir.</p>');
     if (a === "kIlSheet") { const m = new Map(); for (const g of kGroups(KONK)) { const k = g.il || "Belirtilmemiş"; m.set(k, (m.get(k) || 0) + 1); } const ils = [...m].sort((x, y) => y[1] - x[1]); return sheet('<h2>İle göre filtrele</h2><p class="hint" style="margin:4px 0 10px">Son 12 ayda ilanı olan şirket sayıları</p><div class="rows ksecrows">' + [["all", "Tüm Türkiye", kGroups(KONK).length]].concat(ils.map(([k, n]) => [k, k, n])).map(([k, l, n]) => '<button class="row" data-act="kil" data-v="' + esc(k) + '"><span class="rt"><b>' + esc(l) + '</b></span><span class="cnt">' + n + '</span><span class="cbox' + (S.kil === k ? " on" : "") + '"></span></button>').join("") + '</div>'); }
+    if (a === "oSegSheet") { const base = visible(); return sheet('<h2>Segmente göre filtrele</h2><div class="rows ksecrows" style="margin-top:10px">' + [["all", "Tüm segmentler", base.length]].concat(SEC_KEYS.map(k => [k, SECTORS[k].n, base.filter(i => i._s === k).length])).map(([k, l, n]) => '<button class="row" data-act="oSeg" data-v="' + k + '"><span class="rt"><b>' + esc(l) + '</b></span><span class="cnt">' + n + '</span><span class="cbox' + (S.oseg === k ? " on" : "") + '"></span></button>').join("") + '</div>'); }
+    if (a === "oSeg") { S.oseg = d.v; S.kind = "all"; closeSheet(); return render(); }
+    if (a === "oSegClr") { e.stopPropagation(); S.oseg = "all"; S.kind = "all"; return render(); }
+    if (a === "oSortSheet") return sheet('<h2>Sıralama</h2><div class="rows ksecrows" style="margin-top:10px">' + Object.entries(O_SORT).map(([k, l]) => '<button class="row" data-act="oSort" data-v="' + k + '"><span class="rt"><b>' + l + '</b>' + (k === "dl" ? '<small>Teklif tarihi geçmemiş ihaleler önce</small>' : '') + '</span><span class="cbox' + (S.osort === k ? " on" : "") + '"></span></button>').join("") + '</div>');
+    if (a === "oSort") { S.osort = d.v; closeSheet(); return render(); }
+    if (a === "oSortClr") { e.stopPropagation(); S.osort = "new"; return render(); }
+    if (a === "oLoc") return go("location");
+    if (a === "locNoneO") { e.stopPropagation(); S.loc = new Set(); store.set("loc", []); return render(); }
+    if (a === "oClear") { S.oseg = "all"; S.kind = "all"; S.osort = "new"; S.loc = new Set(); store.set("loc", []); return render(); }
     if (a === "kSecSheet") { const all = kGroups(KONK).length; return sheet('<h2>Sektöre göre filtrele</h2><p class="hint" style="margin:4px 0 10px">Son 12 ayda konkordato veya iflas ilanı olan şirket sayıları</p><div class="rows ksecrows">' + [["all", "Tüm sektörler", all]].concat(kSectors().map(([k, n]) => [k, k, n])).map(([k, l, n]) => '<button class="row" data-act="ksec" data-v="' + esc(k) + '"><span class="rt"><b>' + esc(l) + '</b></span><span class="cnt">' + n + '</span><span class="cbox' + (S.ksec === k ? " on" : "") + '"></span></button>').join("") + '</div>'); }
     if (a === "savedCalcs") { S.savedTab = "calcs"; return tab("saved"); }
   });

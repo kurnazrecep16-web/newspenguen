@@ -1131,3 +1131,21 @@ img.scene{display:block;width:100%;height:100%;object-fit:cover}
 .chart .gunimg{object-position:72% 34%}
 .chart::after{background:linear-gradient(180deg,#0A1C4E 0%,rgba(10,28,78,0) 22%,rgba(10,28,78,0) 58%,#F5F7FA 100%),linear-gradient(90deg,rgba(10,28,78,.55) 0%,rgba(10,28,78,0) 45%)}
 .dhero .repimg{top:calc(env(safe-area-inset-top) + 66px);bottom:auto;left:16px;right:auto}
+/* Güncel Fırsatlar filtreleri */
+.ofilters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 10px}
+.ofilters.two{grid-template-columns:1fr 1fr}
+.ofilters .kfb{height:56px;padding:0 10px 0 12px;gap:8px;border-radius:16px}
+.ofilters .kfb>.ic:first-child{width:19px;height:19px;color:#1E5BE6}
+.ofilters .kfb b{font-size:14px}.ofilters .kfb small{font-size:11.5px}
+.ofilters .kfb.on{border-color:#1E5BE6;box-shadow:0 0 0 1.5px #1E5BE6 inset}
+.ochips{margin:0 calc(-1 * var(--gutter)) 6px;padding:0 var(--gutter) 4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.ochips::-webkit-scrollbar{display:none}
+.ocount{display:flex;align-items:center;justify-content:space-between;margin:6px 2px 12px;font-size:14px;color:#0B1F3B}
+.ocount .linkbtn{font-size:13.5px;font-weight:700;color:#1E5BE6;background:none;border:0}
+
+.ofilters{grid-template-columns:1fr 1fr}.ofilters.one{grid-template-columns:1fr}
+.ocount{gap:12px}
+.osort{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:999px;background:#fff;border:1px solid rgba(11,31,59,.1);font-size:13px;font-weight:700;color:#0B1F3B}
+.osort.on{border-color:#1E5BE6;color:#1E5BE6;background:#EAF1FF}
+.ncard .dlc{color:#D9480F;font-weight:700}
+.ncard .meta .dlc{flex-basis:100%;display:block}
