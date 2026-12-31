@@ -305,6 +305,9 @@
   const kKey = s => { const w = kNorm(s).split(" ").filter(x => x.length >= 3 && !K_GENERIC.test(x)); return w.length >= 2 ? w[0] + " " + w[1] : ""; };
   const kDate = d => { const x = String(d || "").slice(0, 10).split("-"); return x.length === 3 ? x[2] + "." + x[1] + "." + x[0] : (d || ""); };
   const kSecOf = r => KSEC[r.sector] ? r.sector : "other";
+  /* Son 12 ay listesinde (PDF'in içeriği) arama: şirket, il, sektör, ilan türü/durum, mahkeme, dosya no */
+  const kText = r => r._t || (r._t = lc([r.company, r.il, r.sector, KSEC[r.sector], r.kind, kStage(r.kind)[0], r.court, r.esas, r.source].filter(Boolean).join(" ")));
+  const kSearch = q => { const ws = lc(q).trim().split(/\s+/).filter(Boolean); return ws.length ? KONK.filter(r => { const t = kText(r); return ws.every(w => t.includes(w)); }) : []; };
   /* Şirket bazında grupla: son ilan, ilk ilan, ilan sayısı */
   function kGroups(rows) {
     const g = new Map();
@@ -573,7 +576,7 @@
   // 8b · Risk: konkordato ilanları (son 30 gün ekranda, son 12 ay PDF)
   function kRows() {
     const d30 = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10), q = lc(S.kq).trim();
-    let rows = q ? KONK.filter(r => lc(r.company + " " + (r.il || "") + " " + (r.court || "")).includes(q)) : KONK.filter(r => r.date >= d30);
+    let rows = q ? kSearch(q) : KONK.filter(r => r.date >= d30);
     if (S.ksec !== "all") rows = rows.filter(r => kSecOf(r) === S.ksec);
     let gs = kGroups(rows);
     if (S.kst !== "all") gs = gs.filter(g => g.st[2] === S.kst);
@@ -589,7 +592,7 @@
   function kList() {
     const gs = kRows();
     if (!KONK.length) return empty("Konkordato listesi yükleniyor", "Bağlantı yoksa birazdan tekrar dene.", "shield");
-    return gs.length ? gs.slice(0, 300).map(kCard).join("") + (S.kq ? '<p class="foot">Son 12 ayda arandı · ' + gs.length + ' şirket</p>' : '') : empty(S.kq ? "Bu adla son 12 ayda kayıt yok" : "Bu filtrede son 30 günde kayıt yok", "", "shield");
+    return gs.length ? gs.slice(0, 300).map(kCard).join("") + (S.kq ? '<p class="foot">Son 12 ay listesinin (PDF) tamamında arandı · ' + gs.length + ' şirket</p>' : '') : empty(S.kq ? "Bu adla son 12 ayda kayıt yok" : "Bu filtrede son 30 günde kayıt yok", "", "shield");
   }
   V.risk = () => {
     const d30 = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10), g30 = kGroups(KONK.filter(r => r.date >= d30));
@@ -599,7 +602,7 @@
       '<p class="lead" style="margin:2px 0 12px">Boya, kimya, metal, inşaat ve tersane firmalarının konkordato ve iflas ilanları · Tüm Türkiye</p>' +
       '<div class="kstats"><div><b>' + g30.length + '</b><small>Şirket · son 30 gün</small></div><div><b>' + n("yeni") + '</b><small>Geçici mühlet</small></div><div><b>' + n("kesin") + '</b><small>Kesin / uzatma</small></div><div><b>' + n("ret") + '</b><small>Ret / iflas</small></div></div>' +
       '<button class="kpdf" data-act="konkPdf">' + ic("doc") + '<span><b>Son 1 yıl listesi (PDF)</b><small>' + all12 + ' şirket · aşama, il, mahkeme ve ilan tarihleriyle</small></span>' + ic("arrow", "ic sm") + '</button>' +
-      '<label class="search" style="margin:14px 0 10px">' + ic("search") + '<input type="search" placeholder="Firma ara (son 12 ay)" value="' + esc(S.kq) + '" data-kq="1" aria-label="Firma ara"></label>' +
+      '<label class="search" style="margin:14px 0 10px">' + ic("search") + '<input type="search" placeholder="Ara: firma, il, mahkeme, dosya no (son 12 ay)" value="' + esc(S.kq) + '" data-kq="1" aria-label="Firma ara"></label>' +
       '<div class="chips kchips">' + chip("kst", "all", "Tümü") + chip("kst", "yeni", "Geçici mühlet") + chip("kst", "kesin", "Kesin / uzatma") + chip("kst", "tasdik", "Tasdik") + chip("kst", "ret", "Ret / iflas") + '</div>' +
       '<div class="chips kchips">' + chip("ksec", "all", "Tüm sektörler") + chip("ksec", "İnşaat ve Yapı", "İnşaat") + chip("ksec", "Metal ve Makine", "Metal · Makine") + chip("ksec", "Kimya ve Plastik", "Kimya · Plastik") + chip("ksec", "other", "Boya · Denizcilik · Diğer") + '</div>' +
       '<div id="klist" class="klist">' + kList() + '</div>' +
@@ -677,12 +680,14 @@
   };
 
   // Arama
-  V.search = () => nav("Arama") + '<main class="wrap"><label class="search">' + ic("search") + '<input id="q" type="search" placeholder="Şirket, şehir veya konu ara" value="' + esc(S.q) + '" data-q="1" aria-label="Ara"></label><div class="list" id="res" style="margin-top:14px"></div></main>';
+  V.search = () => nav("Arama") + '<main class="wrap"><label class="search">' + ic("search") + '<input id="q" type="search" placeholder="Şirket, şehir, konu veya konkordato ara" value="' + esc(S.q) + '" data-q="1" aria-label="Ara"></label><div class="list" id="res" style="margin-top:14px"></div></main>';
   function doSearch() {
     const q = lc(S.q), el = $("res"); if (!el) return;
     if (!q) { el.innerHTML = '<p class="lead">Örnek: demiryolu, Tekirdağ, rüzgar, ihale</p>'; return; }
     const r = DATA.filter(i => lc(i.title + " " + i.company + " " + i.summary + " " + i.source + " " + i._c.join(" ") + " " + SECTORS[i._s].n + " " + (NS.TOPIC_LABEL[i._t] || "")).includes(q)).sort(byDate);
-    el.innerHTML = r.length ? r.map(ncard).join("") : empty("Sonuç yok", "Başka bir kelime dene.");
+    const kg = kGroups(kSearch(q));
+    const kh = kg.length ? '<div class="h-sec" style="margin:18px 0 8px"><h2>Konkordato listesi · son 12 ay</h2><button class="sbmore2" data-act="kSearchAll">Risk\'te aç ›</button></div><p class="lead" style="margin:0 0 10px">' + kg.length + ' şirket eşleşti (PDF listesinin tamamında arandı)</p>' + kg.slice(0, 10).map(kCard).join("") : "";
+    el.innerHTML = (r.length ? r.map(ncard).join("") : kg.length ? "" : empty("Sonuç yok", "Başka bir kelime dene.")) + kh;
   }
 
   // Yeni haberler (zil)
@@ -1013,6 +1018,7 @@
     if (a === "calcHelp") return sheet('<h2>Boya hesabı nasıl çalışır?</h2><div class="prose" style="margin-top:10px"><p><b>Çelik tonajı:</b> Sadece tonaj biliniyorsa kullan. Alan, profil tipine göre ortalama m²/ton katsayısıyla tahmin edilir (ağır profil 12, orta 20, hafif 35, ince sac 50 m²/ton). Kesin alan için proje metrajını esas al.</p><p><b>Yüzey alanı:</b> Metrajdan boyanacak alan biliniyorsa kullan.</p><p><b>Fire (uygulama kaybı):</b> Püskürtme kaybı, pürüzlülük ve profil şekli kaynaklı kayıp. Pratik yayılmaya bir kez uygulanır.</p><p><b>Hacimce katı madde:</b> Teknik föydeki “Volume solids”.</p><p><b>DFT / WFT:</b> Kuru ve yaş film kalınlığı. WFT = DFT × 100 ÷ katı madde.</p><p><b>Formüller:</b> Teorik yayılma = katı madde × 10 ÷ DFT · Pratik yayılma = teorik × (1 − fire) · Litre = alan × kat sayısı ÷ pratik yayılma.</p></div>');
     if (a === "goProjects") return go("projects");
     if (a === "konkPdf") return konkPdf();
+    if (a === "kSearchAll") { S.kq = S.q; S.kst = "all"; S.ksec = "all"; return tab("risk"); }
     if (a === "kst") { S.kst = d.v; return render(); }
     if (a === "ksec") { S.ksec = d.v; return render(); }
     if (a === "savedCalcs") { S.savedTab = "calcs"; return tab("saved"); }
