@@ -332,8 +332,11 @@
   /* Listedeki sektörler ve şirket sayıları (filtre çipleri) */
   const kSectors = () => { const m = new Map(); for (const g of kGroups(KONK)) { const k = g.sector || "Diğer"; m.set(k, (m.get(k) || 0) + 1); } return [...m].sort((a, b) => b[1] - a[1]); };
   /* Son 12 ay listesinde (PDF'in içeriği) arama: şirket, il, sektör, ilan türü/durum, mahkeme, dosya no */
-  const kText = r => r._t || (r._t = lc([r.company, r.il, r.sector, KSEC[r.sector], r.kind, kStage(r.kind)[0], r.court, r.esas, r.source].filter(Boolean).join(" ")));
-  const kSearch = q => { const ws = lc(q).trim().split(/\s+/).filter(Boolean); return ws.length ? KONK.filter(r => { const t = kText(r); return ws.every(w => t.includes(w)); }) : []; };
+  /* Arama yardımcıları: Türkçe karakter (ı/i, ş/s, ç/c, ğ/g, ö/o, ü/u) ve büyük/küçük harf farkı gözetilmez; her kelime ayrı aranır, hepsi geçmeli */
+  const nrm = s => lc(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i").replace(/[^a-z0-9]+/g, " ").trim();
+  const qWords = q => nrm(q).split(" ").filter(w => w.length >= 2 || /\d/.test(w));
+  const kText = r => r._kx || (r._kx = " " + nrm([r.company, r.il, r.sector, KSEC[r.sector], r.kind, kStage(r.kind)[0], r.court, r.esas, r.source].filter(Boolean).join(" ")) + " ");
+  const kSearch = q => { const ws = qWords(q); return ws.length ? KONK.filter(r => { const t = kText(r); return ws.every(w => t.includes(w)); }) : []; };
   /* Şirket bazında grupla: son ilan, ilk ilan, ilan sayısı */
   function kGroups(rows) {
     const g = new Map();
@@ -761,13 +764,24 @@
 
   // Arama
   V.search = () => nav("Arama") + '<main class="wrap"><label class="search">' + ic("search") + '<input id="q" type="search" placeholder="Şirket, şehir, konu veya konkordato ara" value="' + esc(S.q) + '" data-q="1" aria-label="Ara"></label><div class="list" id="res" style="margin-top:14px"></div></main>';
+  /* Genel arama: başlık, şirket, özet, "neden fırsat", kaynak, iller, segment, konu ve çevirilerin tamamında arar.
+     Seçili segment, gizlenen segmentler ve konum filtresi aramayı kısıtlamaz. */
+  const iText = i => i._sx || (i._sx = " " + nrm([i.title, i.company, i.summary, i.why, i.source, i.title_tr, i.summary_tr, i.title_en, i.summary_en, (i._c || []).join(" "), SECTORS[i._s] && SECTORS[i._s].n, PAINT[i._s], NS.TOPIC_LABEL[i._t], KIND[i.kind], i.deadline ? "ihale son teklif" : ""].filter(Boolean).join(" ")) + " ");
+  const sHead = i => nrm((i.company || "") + " " + (i.title || "") + " " + (i.title_tr || "") + " " + (i.title_en || ""));
+  const sRank = ws => (a, b) => (ws.filter(w => sHead(b).includes(w)).length - ws.filter(w => sHead(a).includes(w)).length) || byDate(a, b);
   function doSearch() {
-    const q = lc(S.q), el = $("res"); if (!el) return;
-    if (!q) { el.innerHTML = '<p class="lead">Örnek: demiryolu, Tekirdağ, rüzgar, ihale</p>'; return; }
-    const r = DATA.filter(i => lc(i.title + " " + i.company + " " + i.summary + " " + i.source + " " + i._c.join(" ") + " " + SECTORS[i._s].n + " " + (NS.TOPIC_LABEL[i._t] || "")).includes(q)).sort(byDate);
-    const kg = kGroups(kSearch(q));
-    const kh = kg.length ? '<div class="h-sec" style="margin:18px 0 8px"><h2>Konkordato listesi · son 12 ay</h2><button class="sbmore2" data-act="kSearchAll">Risk\'te aç ›</button></div><p class="lead" style="margin:0 0 10px">' + kg.length + ' şirket eşleşti (PDF listesinin tamamında arandı)</p>' + (KLAST = kg, kg.slice(0, 10).map((g, k) => kCard(g, k)).join("")) : "";
-    el.innerHTML = (r.length ? r.map(ncard).join("") : kg.length ? "" : empty("Sonuç yok", "Başka bir kelime dene.")) + kh;
+    const el = $("res"); if (!el) return;
+    const ws = qWords(S.q);
+    if (!ws.length) { el.innerHTML = '<p class="lead">Haberin başlığından, özetinden ya da içindeki herhangi bir kelimeden ara. Örnek: demiryolu, Tekirdağ, epoksi, tersane, ihale</p>'; return; }
+    const m = i => !i._ges && ws.every(w => iText(i).includes(w));
+    const opp = DATA.filter(m).sort(sRank(ws)), ind = IND.filter(m).sort(sRank(ws)), kg = kGroups(kSearch(S.q));
+    const head = (t, n, extra) => '<div class="h-sec srh"><h2>' + t + ' <span>' + n + '</span></h2>' + (extra || "") + '</div>';
+    let h = '<p class="snote">' + ic("filter", "ic xs") + ' Tüm segmentlerde, konum ve filtrelerden bağımsız arandı</p>';
+    if (opp.length) h += head("Fırsatlar", opp.length) + '<div class="list">' + opp.slice(0, 60).map(ncard).join("") + '</div>' + (opp.length > 60 ? '<p class="foot">İlk 60 sonuç gösteriliyor · aramayı daralt</p>' : '');
+    if (ind.length) h += head("Sektör Haberleri", ind.length) + '<div class="list nlist">' + ind.slice(0, 40).map(icard).join("") + '</div>';
+    if (kg.length) h += head("Konkordato listesi", kg.length, '<button class="sbmore2" data-act="kSearchAll">Risk\'te aç ›</button>') + (KLAST = kg, kg.slice(0, 10).map((g, k) => kCard(g, k)).join(""));
+    if (!opp.length && !ind.length && !kg.length) h = empty("Sonuç yok", "Farklı bir kelime dene ya da kelime sayısını azalt.");
+    el.innerHTML = h;
   }
 
   // Yeni haberler (zil)
