@@ -848,10 +848,9 @@
   const helpBtn = '<button class="iconbtn" data-act="calcHelp" aria-label="Boya hesabı yardımı">' + ic("help") + '</button>';
   V.calc = () => '<header class="chero"><span class="chart" aria-hidden="true"><i class="cstreak"></i>' + SPRAY + '</span><div class="nhin"><div class="nhrow"><button class="hbrand" data-act="goHome" aria-label="Ana Sayfa">' + MARK() + '<span><b>COAT<span>NEWS</span></b><small>Global Coatings Media</small></span></button><span class="sp" style="flex:1"></span><button class="khbtn" data-act="calcHelp" aria-label="Boya hesabı yardımı">' + ic("help") + '</button></div></div></header>' +
     '<main class="wrap cmain"><p class="eyebrow ceye" lang="en">PROTECTIVE COATINGS <span></span></p><h1 class="cititle">Sarfiyat ve Maliyet Hesaplama</h1><p class="lead">Yüzey, sistem ve kaplama parametrelerine göre boya miktarını ve maliyetini hesapla.</p>' +
-    '<div class="ctiles">' + [["layers", "Alan /<br>Tonaj"], ["roller", "Sistem"], ["percent", "Fire<br>Oranı"], ["chart", "Sonuç &amp;<br>Rapor"]].map(([icn, t], k) => '<div class="' + (k ? "" : "on") + '">' + ic(icn) + '<b>' + t + '</b></div>').join("") + '</div>' +
-    '<button class="btn cistart cstart" data-go="calcSurface">' + ic("calc", "ic sm") + '<span>Hesaplamaya Başla</span>' + ic("arrow", "ic sm") + '</button>' +
-    '<button class="cisaved csaved" data-act="savedCalcs">' + ic("folder") + '<b>Kayıtlı Hesaplamalarım</b>' + (S.calcs.length ? '<span class="n">' + S.calcs.length + '</span>' : '') + ic("chev", "ic sm") + '</button>' +
-    '<div class="ctanks" aria-hidden="true">' + photoImg("tank") + '</div></main>';
+    '<section class="cpanel"><h2 class="cph">3 adımda hesap</h2><ol class="csteps">' + [["layers", "Yüzey ve fire", "Alanı m² ya da çelik tonajı olarak gir, uygulama kaybını ekle"], ["roller", "Boya sistemi", "Katları, film kalınlığını, katı maddeyi ve fiyatı yaz"], ["chart", "Sonuç ve rapor", "Litre, ambalaj ve maliyeti gör; kaydet veya paylaş"]].map(([icn, t, d], k) => '<li><span class="cn">' + (k + 1) + '</span><div><b>' + t + '</b><small>' + d + '</small></div>' + ic(icn, "ic sm") + '</li>').join("") + '</ol>' +
+    '<button class="btn cstart" data-go="calcSurface">' + ic("calc", "ic sm") + '<span>Hesaplamaya Başla</span>' + ic("arrow", "ic sm") + '</button>' +
+    '<button class="csaved" data-act="savedCalcs">' + ic("folder") + '<b>Kayıtlı Hesaplamalarım</b>' + (S.calcs.length ? '<span class="n">' + S.calcs.length + '</span>' : '<small>Henüz yok</small>') + ic("chev", "ic sm") + '</button></section></main>';
 
   V.calcSurface = () => {
     const ton = C.mode === "ton";

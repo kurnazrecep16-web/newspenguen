@@ -1096,3 +1096,19 @@ img.scene{display:block;width:100%;height:100%;object-fit:cover}
 .snote{display:flex;align-items:center;gap:6px;margin:12px 0 4px;font-size:12.5px;color:#5B6880}
 .srh{margin:18px 0 10px}.srh h2 span{color:#6B7891;font-weight:700}
 #res .kc{background:#fff;border:1px solid rgba(11,31,59,.06);border-left:5px solid var(--kc);border-radius:20px;padding:14px 16px 12px 18px;margin-bottom:12px;box-shadow:0 6px 18px rgba(11,31,59,.06)}
+/* Hesapla girişi — tek bütün panel */
+.cmain{padding-bottom:24px}
+.cpanel{margin-top:18px;background:#fff;border-radius:24px;padding:18px 16px 8px;border:1px solid rgba(11,31,59,.06);box-shadow:0 10px 28px rgba(11,31,59,.08)}
+.cph{margin:0 0 6px 4px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#6B7891}
+.csteps{list-style:none;margin:0 0 16px;padding:0;position:relative}
+.csteps li{position:relative;display:flex;align-items:center;gap:14px;padding:11px 4px}
+.csteps li:not(:last-child)::after{content:"";position:absolute;left:17px;top:44px;bottom:-11px;width:2px;background:#DCE5F7}
+.csteps .cn{flex:none;width:28px;height:28px;margin-left:4px;border-radius:50%;display:grid;place-items:center;background:#EAF1FF;color:#1E5BE6;font-size:13px;font-weight:800;position:relative;z-index:1}
+.csteps div{flex:1;min-width:0}.csteps b{display:block;font-size:15px;color:#0B1F3B}.csteps small{display:block;margin-top:2px;font-size:13px;line-height:1.35;color:#5B6880}
+.csteps .ic{flex:none;color:#9AA8C2}
+.cpanel .cstart{width:100%;margin:0}
+.cpanel .csaved{width:100%;display:flex;align-items:center;gap:12px;margin:8px 0 0;padding:14px 4px;background:none;border:0;border-top:1px solid #EEF1F6;border-radius:0;box-shadow:none;font:inherit;color:#0B1F3B;cursor:pointer;text-align:left}
+.cpanel .csaved b{flex:1;font-size:15px}.cpanel .csaved small{color:#8A96AD;font-size:13px}
+.cpanel .csaved .n{min-width:24px;height:24px;padding:0 7px;border-radius:12px;background:#1E5BE6;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+.cpanel .csaved>.ic:first-child{color:#1E5BE6}
+@media (min-width:1024px){.cpanel{max-width:640px}}
