@@ -1,4 +1,4 @@
--- Risk sekmesi: konkordato ve iflas ilanları (kaynak: konkordato.web.tr, ilan.gov.tr resmî ilanlarından derlenir)
+-- Risk sekmesi: TÜM sektörlerden konkordato ve iflas ilanları (kaynak: konkordato.web.tr, ilan.gov.tr resmî ilanlarından derlenir)
 create table if not exists public.konkordato (
   id integer primary key, company text not null, kind text, category text, esas text, il text, sector text, court text,
   date date not null, url text not null, company_url text, created_at timestamptz default now(),

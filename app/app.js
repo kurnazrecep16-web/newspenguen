@@ -304,7 +304,8 @@
   const K_GENERIC = /^(türkiye|turkiye|istanbul|ankara|izmir|bursa|kocaeli|konya|adana|antalya|yapı|yapi|inşaat|insaat|metal|makina|makine|mühendislik|muhendislik|proje|enerji|elektrik|endüstri|endustri|otomotiv|plastik|kimya|beton|çelik|celik|demir|taahhüt|taahhut|mimarlık|yatırım|yatirim|gayrimenkul|teknoloji|uluslararası|global|grubu|imalat|üretim|uretim|nakliyat|lojistik|madencilik|tekstil|gıda|gida|turizm|petrol|akaryakıt)$/;
   const kKey = s => { const w = kNorm(s).split(" ").filter(x => x.length >= 3 && !K_GENERIC.test(x)); return w.length >= 2 ? w[0] + " " + w[1] : ""; };
   const kDate = d => { const x = String(d || "").slice(0, 10).split("-"); return x.length === 3 ? x[2] + "." + x[1] + "." + x[0] : (d || ""); };
-  const kSecOf = r => KSEC[r.sector] ? r.sector : "other";
+  /* Listedeki sektörler ve şirket sayıları (filtre çipleri) */
+  const kSectors = () => { const m = new Map(); for (const g of kGroups(KONK)) { const k = g.sector || "Diğer"; m.set(k, (m.get(k) || 0) + 1); } return [...m].sort((a, b) => b[1] - a[1]); };
   /* Son 12 ay listesinde (PDF'in içeriği) arama: şirket, il, sektör, ilan türü/durum, mahkeme, dosya no */
   const kText = r => r._t || (r._t = lc([r.company, r.il, r.sector, KSEC[r.sector], r.kind, kStage(r.kind)[0], r.court, r.esas, r.source].filter(Boolean).join(" ")));
   const kSearch = q => { const ws = lc(q).trim().split(/\s+/).filter(Boolean); return ws.length ? KONK.filter(r => { const t = kText(r); return ws.every(w => t.includes(w)); }) : []; };
@@ -347,14 +348,15 @@
     const { jsPDF } = window.jspdf, doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
     doc.addFileToVFS("DV.ttf", NP_PDF_FONT.r); doc.addFont("DV.ttf", "DV", "normal");
     doc.addFileToVFS("DVB.ttf", NP_PDF_FONT.b); doc.addFont("DVB.ttf", "DV", "bold");
-    const gs = kGroups(KONK), dates = KONK.map(r => r.date).sort(), today = new Date().toISOString().slice(0, 10);
+    const src = S.ksec !== "all" ? KONK.filter(r => (r.sector || "Diğer") === S.ksec) : KONK;
+    const gs = kGroups(src), dates = src.map(r => r.date).sort(), today = new Date().toISOString().slice(0, 10);
     const cnt = k => gs.filter(g => g.st[2] === k).length;
-    doc.setFont("DV", "bold"); doc.setFontSize(15); doc.setTextColor(11, 37, 69); doc.text("COATNEWS · Konkordato listesi (son 12 ay)", 12, 14);
+    doc.setFont("DV", "bold"); doc.setFontSize(15); doc.setTextColor(11, 37, 69); doc.text("COATNEWS · Konkordato listesi (son 12 ay)" + (S.ksec !== "all" ? " · " + S.ksec : ""), 12, 14);
     doc.setFont("DV", "normal"); doc.setFontSize(8.5); doc.setTextColor(90, 90, 90);
-    doc.text(kDate(dates[0]) + " – " + kDate(dates[dates.length - 1]) + "  ·  " + gs.length + " şirket, " + KONK.length + " ilan  ·  Geçici mühlet: " + cnt("yeni") + "  ·  Kesin/uzatma: " + cnt("kesin") + "  ·  Tasdik: " + cnt("tasdik") + "  ·  Ret/iflas: " + cnt("ret"), 12, 20);
-    doc.text("Kapsam: İnşaat ve Yapı, Metal ve Makine, Kimya ve Plastik; adında boya, kimya, tersane, gemi, denizcilik geçen firmalar. Tüm Türkiye. Oluşturma: " + kDate(today), 12, 24.5);
+    doc.text(kDate(dates[0]) + " – " + kDate(dates[dates.length - 1]) + "  ·  " + gs.length + " şirket, " + src.length + " ilan  ·  Geçici mühlet: " + cnt("yeni") + "  ·  Kesin/uzatma: " + cnt("kesin") + "  ·  Tasdik: " + cnt("tasdik") + "  ·  Ret/iflas: " + cnt("ret"), 12, 20);
+    doc.text("Kapsam: " + (S.ksec !== "all" ? S.ksec + " sektörü" : "tüm sektörler") + ", tüm Türkiye. Oluşturma: " + kDate(today), 12, 24.5);
     doc.text("Kaynak: konkordato.web.tr (ilan.gov.tr resmî ilanlarından derlenir). Haziran 2026 öncesi kayıtlar haber kaynaklıdır ve eksik olabilir. Güncel durumu resmî ilandan doğrulayın.", 12, 29);
-    const body = gs.map((g, k) => [k + 1, g.name, g.il || "—", KSEC[g.sector] || g.sector || "—", g.st[0], kDate(g.last.date), kDate(g.first.date), g.court || "—", g.items.length]);
+    const body = gs.map((g, k) => [k + 1, g.name, g.il || "—", g.sector || "—", g.st[0], kDate(g.last.date), kDate(g.first.date), g.court || "—", g.items.length]);
     doc.autoTable({
       startY: 33, head: [["#", "Şirket", "İl", "Sektör", "Son durum", "Son ilan", "İlk ilan", "Mahkeme", "İlan"]], body,
       styles: { font: "DV", fontSize: 7.4, cellPadding: 1.5, textColor: [30, 30, 30], lineColor: [225, 228, 235], lineWidth: 0.1 },
@@ -364,7 +366,7 @@
       didDrawCell: c => { if (c.section === "body" && c.column.index === 1) { const g = gs[c.row.index]; if (g && g.last.url) doc.link(c.cell.x, c.cell.y, c.cell.width, c.cell.height, { url: g.last.url }); } },
       didDrawPage: () => { doc.setFont("DV", "normal"); doc.setFontSize(7.5); doc.setTextColor(140, 140, 140); doc.text("COATNEWS · Global Coatings Media · Şirket adına dokununca son ilan açılır · Sayfa " + doc.internal.getNumberOfPages(), 12, 203); }
     });
-    const name = "COATNEWS-konkordato-" + today + ".pdf";
+    const name = "COATNEWS-konkordato-" + (S.ksec !== "all" ? lc(S.ksec).replace(/[^a-z0-9çğıöşü]+/g, "-") + "-" : "") + today + ".pdf";
     if (window.NPNative && NPNative.savePdf) return NPNative.savePdf(name, doc.output("datauristring").split(",")[1]);
     doc.save(name); toast("PDF indirildi");
   }
@@ -577,14 +579,14 @@
   function kRows() {
     const d30 = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10), q = lc(S.kq).trim();
     let rows = q ? kSearch(q) : KONK.filter(r => r.date >= d30);
-    if (S.ksec !== "all") rows = rows.filter(r => kSecOf(r) === S.ksec);
+    if (S.ksec !== "all") rows = rows.filter(r => (r.sector || "Diğer") === S.ksec);
     let gs = kGroups(rows);
     if (S.kst !== "all") gs = gs.filter(g => g.st[2] === S.kst);
     return gs;
   }
   function kCard(g) {
     const [st, c] = g.st, r = g.last, n = g.items.length;
-    return '<a class="kc" style="--kc:' + c + '" href="' + esc(r.url) + '" target="_blank" rel="noopener"><span class="top"><span class="st">' + esc(st) + '</span><span class="sg">' + esc(KSEC[g.sector] || g.sector || "") + '</span></span>' +
+    return '<a class="kc" style="--kc:' + c + '" href="' + esc(r.url) + '" target="_blank" rel="noopener"><span class="top"><span class="st">' + esc(st) + '</span><span class="sg">' + esc(g.sector || "Sektör belirtilmemiş") + '</span></span>' +
       '<h3>' + esc(g.name) + '</h3><span class="m">' + (g.il ? '<span>' + ic("pin", "ic xs") + esc(g.il) + '</span>' : '') + (g.court ? '<span>' + esc(g.court) + '</span>' : '') + (r.esas ? '<span>' + esc(r.esas) + '</span>' : '') + '</span>' +
       '<span class="d"><span>Son ilan: <b>' + kDate(r.date) + '</b>' + (r.kind && kStage(r.kind)[0] !== st ? ' · ' + esc(r.kind) : '') + '</span>' + (n > 1 ? '<span>' + n + ' ilan</span>' : '') + '</span>' +
       '<span class="src">' + esc(r.src_type === "haber" ? (r.source || "Haber") + " (haber kaynağı)" : "Resmî ilan · konkordato.web.tr") + ' · İlanı aç ›</span></a>';
@@ -592,19 +594,19 @@
   function kList() {
     const gs = kRows();
     if (!KONK.length) return empty("Konkordato listesi yükleniyor", "Bağlantı yoksa birazdan tekrar dene.", "shield");
-    return gs.length ? gs.slice(0, 300).map(kCard).join("") + (S.kq ? '<p class="foot">Son 12 ay listesinin (PDF) tamamında arandı · ' + gs.length + ' şirket</p>' : '') : empty(S.kq ? "Bu adla son 12 ayda kayıt yok" : "Bu filtrede son 30 günde kayıt yok", "", "shield");
+    return gs.length ? gs.slice(0, 800).map(kCard).join("") + (S.kq ? '<p class="foot">Son 12 ay listesinin (PDF) tamamında arandı · ' + gs.length + ' şirket</p>' : '') : empty(S.kq ? "Bu adla son 12 ayda kayıt yok" : "Bu filtrede son 30 günde kayıt yok", "", "shield");
   }
   V.risk = () => {
     const d30 = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10), g30 = kGroups(KONK.filter(r => r.date >= d30));
     const n = k => g30.filter(g => g.st[2] === k).length, all12 = kGroups(KONK).length;
     const chip = (a, k, l) => '<button class="chip" data-act="' + a + '" data-v="' + k + '" aria-pressed="' + (S[a] === k) + '">' + l + '</button>';
     return tabNav("Risk Takibi") + '<main class="wrap">' +
-      '<p class="lead" style="margin:2px 0 12px">Boya, kimya, metal, inşaat ve tersane firmalarının konkordato ve iflas ilanları · Tüm Türkiye</p>' +
+      '<p class="lead" style="margin:2px 0 12px">Tüm sektörlerden firmaların konkordato ve iflas ilanları · Tüm Türkiye</p>' +
       '<div class="kstats"><div><b>' + g30.length + '</b><small>Şirket · son 30 gün</small></div><div><b>' + n("yeni") + '</b><small>Geçici mühlet</small></div><div><b>' + n("kesin") + '</b><small>Kesin / uzatma</small></div><div><b>' + n("ret") + '</b><small>Ret / iflas</small></div></div>' +
-      '<button class="kpdf" data-act="konkPdf">' + ic("doc") + '<span><b>Son 1 yıl listesi (PDF)</b><small>' + all12 + ' şirket · aşama, il, mahkeme ve ilan tarihleriyle</small></span>' + ic("arrow", "ic sm") + '</button>' +
+      '<button class="kpdf" data-act="konkPdf">' + ic("doc") + '<span><b>Son 1 yıl listesi (PDF)</b><small>' + (S.ksec !== "all" ? esc(S.ksec) + ' · ' + kGroups(KONK.filter(r => (r.sector || "Diğer") === S.ksec)).length : all12) + ' şirket · aşama, il, mahkeme ve ilan tarihleriyle</small></span>' + ic("arrow", "ic sm") + '</button>' +
       '<label class="search" style="margin:14px 0 10px">' + ic("search") + '<input type="search" placeholder="Ara: firma, il, mahkeme, dosya no (son 12 ay)" value="' + esc(S.kq) + '" data-kq="1" aria-label="Firma ara"></label>' +
       '<div class="chips kchips">' + chip("kst", "all", "Tümü") + chip("kst", "yeni", "Geçici mühlet") + chip("kst", "kesin", "Kesin / uzatma") + chip("kst", "tasdik", "Tasdik") + chip("kst", "ret", "Ret / iflas") + '</div>' +
-      '<div class="chips kchips">' + chip("ksec", "all", "Tüm sektörler") + chip("ksec", "İnşaat ve Yapı", "İnşaat") + chip("ksec", "Metal ve Makine", "Metal · Makine") + chip("ksec", "Kimya ve Plastik", "Kimya · Plastik") + chip("ksec", "other", "Boya · Denizcilik · Diğer") + '</div>' +
+      '<button class="ksecbtn' + (S.ksec !== "all" ? ' on' : '') + '" data-act="kSecSheet">' + ic("filter", "ic sm") + '<span><small>Sektör</small><b>' + esc(S.ksec === "all" ? "Tüm sektörler" : S.ksec) + '</b></span>' + (S.ksec !== "all" ? '<i class="kx" data-act="ksec" data-v="all" aria-label="Sektör filtresini kaldır">✕</i>' : ic("down", "ic sm")) + '</button>' +
       '<div id="klist" class="klist">' + kList() + '</div>' +
       '<p class="foot">Kaynak: konkordato.web.tr, ilan.gov.tr resmî ilanlarından derlenir ve her gün güncellenir. Haziran 2026 öncesi kayıtlar haber kaynaklıdır ve eksik olabilir. Karar vermeden önce resmî ilanı kontrol et.</p></main>';
   };
@@ -1020,7 +1022,8 @@
     if (a === "konkPdf") return konkPdf();
     if (a === "kSearchAll") { S.kq = S.q; S.kst = "all"; S.ksec = "all"; return tab("risk"); }
     if (a === "kst") { S.kst = d.v; return render(); }
-    if (a === "ksec") { S.ksec = d.v; return render(); }
+    if (a === "ksec") { S.ksec = d.v; closeSheet(); return render(); }
+    if (a === "kSecSheet") { const all = kGroups(KONK).length; return sheet('<h2>Sektöre göre filtrele</h2><p class="hint" style="margin:4px 0 10px">Son 12 ayda konkordato veya iflas ilanı olan şirket sayıları</p><div class="rows ksecrows">' + [["all", "Tüm sektörler", all]].concat(kSectors().map(([k, n]) => [k, k, n])).map(([k, l, n]) => '<button class="row" data-act="ksec" data-v="' + esc(k) + '"><span class="rt"><b>' + esc(l) + '</b></span><span class="cnt">' + n + '</span><span class="cbox' + (S.ksec === k ? " on" : "") + '"></span></button>').join("") + '</div>'); }
     if (a === "savedCalcs") { S.savedTab = "calcs"; return tab("saved"); }
   });
 

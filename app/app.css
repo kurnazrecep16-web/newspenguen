@@ -741,3 +741,9 @@ img.scene{display:block;width:100%;height:100%;object-fit:cover}
 @media (min-width:1440px){.klist{grid-template-columns:repeat(3,1fr)}}
 .sbmore2{font-size:13px;font-weight:700;color:var(--np-blue-500);white-space:nowrap}
 #res .kc{margin-bottom:10px}
+.ksecbtn{display:flex;align-items:center;gap:10px;width:100%;height:52px;padding:0 14px;margin:2px 0 10px;border-radius:14px;background:var(--np-night-700);border:1px solid var(--np-line);text-align:left}
+.ksecbtn span{flex:1;min-width:0;display:flex;flex-direction:column}.ksecbtn small{font-size:11px;color:var(--np-grey-500)}.ksecbtn b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ksecbtn.on{border-color:var(--np-blue-500);box-shadow:0 0 0 1px var(--np-blue-500) inset}
+.ksecbtn .kx{font-style:normal;font-size:14px;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:var(--np-line);color:var(--np-grey-300)}
+.ksecrows{max-height:60vh;overflow:auto}
+.ksecrows .cnt{margin-left:auto;margin-right:10px}
