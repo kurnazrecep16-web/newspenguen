@@ -578,18 +578,18 @@
   };
 
   // 7 · Haberler (31.12 tasarımı): Fırsat Haberleri (segment kartları) | Sektör Haberleri (liste)
-  const NEWS_SUB = { marine: "Gemiler, tersaneler, offshore", prot: "Çelik yapılar, tanklar, köprüler", powder: "Toz boya teknolojileri", deco: "Mimari boyalar, iç ve dış cephe" };
+  const NEWS_SUB = { marine: "Gemiler, tersaneler, offshore, limanlar", prot: "Korozyon koruma, çelik yapılar, tanklar, köprüler", powder: "Toz boya teknolojileri, uygulama hatları", deco: "Mimari boyalar, iç ve dış cephe, renk" };
   const NEWS_PH = { marine: "ship", prot: "bridge", powder: "powder", deco: "building" };
   V.sectors = () => {
     const pool = visible(), ind = indPool().sort(byDate), t = S.ntab || "opp", anyNew = pool.some(i => i.isNew);
-    let h = '<header class="nhero"><div class="nhin"><div class="nhrow">' + (S.stack.length > 1 ? '<button class="nhbtn" data-back="1" aria-label="Geri">' + ic("left") + '</button>' : '') +
+    let h = '<header class="nhero"><span class="nhph" aria-hidden="true">' + photoImg("tank") + '</span><div class="nhin"><div class="nhrow">' + (S.stack.length > 1 ? '<button class="nhbtn" data-back="1" aria-label="Geri">' + ic("left") + '</button>' : '') +
       '<button class="nbrand" data-act="goHome" aria-label="Ana Sayfa">' + MARK() + '<b>COAT<span>NEWS</span></b></button><span class="sp"></span>' +
       '<button class="nhbtn" data-go="search" aria-label="Ara">' + ic("search") + '</button><button class="nhbtn" data-go="notifs" aria-label="Yeni haberler">' + ic("bell") + (anyNew ? '<span class="dot"></span>' : '') + '</button></div>' +
       '<h1 class="nht">Haberler</h1><p class="nhs">Sektör gelişmeleri, yatırımlar ve ihale fırsatları</p>' +
       '<div class="ntabs" role="tablist">' + [["opp", "s_mega", "Fırsat Haberleri"], ["ind", "news", "Sektör Haberleri"]].map(([k, icn, l]) => '<button role="tab" data-act="ntab" data-v="' + k + '" aria-selected="' + (t === k) + '">' + ic(icn) + l + '</button>').join("") + '</div></div></header><main class="wrap nmain">';
     if (t === "opp") {
       h += '<div class="nsegs">' + SEC_KEYS.map(k => { const s2 = SECTORS[k], c = pool.filter(i => i._s === k).length;
-        return '<button class="nseg" style="--c:' + s2.c + '" data-sector="' + k + '" aria-label="' + s2.n + ': ' + c + ' fırsat"><span class="nsi">' + ic(s2.i) + '</span><span class="nst"><b>' + s2.n + '</b><small>' + NEWS_SUB[k] + '</small></span><span class="nsp">' + photoImg(NEWS_PH[k]) + '</span><span class="nsn">' + c + ic("chev", "ic sm") + '</span></button>'; }).join("") + '</div>';
+        return '<button class="nseg nseg-' + k + '" style="--c:' + s2.c + '" data-sector="' + k + '" aria-label="' + s2.n + ': ' + c + ' fırsat"><span class="nsi">' + ic(s2.i) + '</span><span class="nst"><b>' + s2.n.replace(" ", "<br>") + '</b><small>' + NEWS_SUB[k] + '</small></span><span class="nsp">' + photoImg(NEWS_PH[k]) + '</span><span class="nsn">' + c + ic("chev", "ic sm") + '</span></button>'; }).join("") + '</div>';
       h += '<button class="nband" data-act="ntab" data-v="ind" aria-label="Sektör haberlerinin tümünü gör"><span class="nbp">' + photoImg("tank") + '</span><span class="nbi">' + ic("news") + '</span><span class="nbt"><b>Sektör Haberleri</b><small>Boya ve kaplama dünyasından güncel gelişmeler</small></span><span class="nbm">Tümü' + ic("chev", "ic sm") + '</span></button>';
     } else {
       const keys = ["all"].concat(SEC_KEYS.filter(k => ind.some(i => i._s === k)));
@@ -972,7 +972,7 @@
     }
     if (name === "search") { doSearch(); const q = $("q"); if (q && !q.value) setTimeout(() => q.focus(), 50); }
     if (name === "home") heroDots();
-    if (window.NPNative && NPNative.setBar) NPNative.setBar(name === "risk");
+    if (window.NPNative && NPNative.setBar) NPNative.setBar(name === "risk" || name === "sectors");
   }
   function heroDots() {
     const tr = $("herotrack"); if (!tr) return;

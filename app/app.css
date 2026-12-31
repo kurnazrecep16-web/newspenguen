@@ -898,3 +898,51 @@ img.scene{display:block;width:100%;height:100%;object-fit:cover}
 @media (min-width:1440px){.nhin{max-width:1280px}}
 @media (min-width:1024px){.nbrand{visibility:visible;opacity:0;pointer-events:none}}
 .nseg[data-sector="powder"] .nsp img{filter:hue-rotate(235deg) saturate(1.15)}
+
+/* Haberler ekranı v2 — koyu tema (31.12.2026 tasarımı) */
+.nhero{position:relative;overflow:hidden;padding:calc(env(safe-area-inset-top) + 10px) 0 18px;background:linear-gradient(180deg,#0A1C4E 0%,#123084 70%,#2C4FA8 88%,#F5F7FA 100%);color:#fff}
+.nhph{position:absolute;right:-6%;top:0;width:58%;height:78%;z-index:0}
+.nhph img{width:100%;height:100%;object-fit:cover;object-position:center 30%}
+.nhph::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#0B1F55 0%,rgba(11,31,85,.55) 35%,rgba(11,31,85,0) 70%),linear-gradient(0deg,#123084 0%,rgba(18,48,132,0) 40%)}
+.nhin{position:relative;z-index:2}
+.nbrand b{color:#fff}.nbrand b span{color:#4C9BFF}
+.nhbtn{background:rgba(255,255,255,.12);color:#fff;box-shadow:none}
+.nhbtn .dot{box-shadow:0 0 0 2px #0F2A74}
+.nht{color:#fff;margin-top:14px;font-size:36px}
+.nhs{color:rgba(255,255,255,.85);max-width:270px;line-height:1.35}
+.ntabs{margin-top:22px;background:rgba(14,32,92,.75);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.ntabs button{color:#fff}
+.ntabs button[aria-selected="true"]{background:#fff;color:#0B1F3B;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.ntabs button[aria-selected="true"] .ic{color:#1E6BFF}
+.nmain{padding-top:4px}
+.nsegs{gap:14px}
+.nseg{height:138px;padding:0 14px 0 14px;border:0;border-radius:22px;background:linear-gradient(100deg,var(--g1) 0%,var(--g2) 100%);color:#fff;box-shadow:0 10px 22px rgba(11,31,59,.16),0 3px 0 var(--glow)}
+.nseg-marine{--g1:#0E2F7A;--g2:#1A4DB8;--glow:#3E7BFF}
+.nseg-prot{--g1:#0C3A48;--g2:#145A66;--glow:#2FC2B0}
+.nseg-powder{--g1:#2B1A78;--g2:#4B2CB8;--glow:#9A6BFF}
+.nseg-deco{--g1:#221A14;--g2:#3E2D1E;--glow:#F2A33A}
+.nsi{flex:0 0 66px;height:66px;margin-right:2px;border-radius:18px;border:1.5px solid rgba(255,255,255,.28);background:rgba(255,255,255,.06);color:#fff}
+.nsi .ic{width:32px;height:32px}
+.nst{padding-left:16px;margin-left:12px;border-left:1px solid rgba(255,255,255,.22)}
+.nst b{color:#fff;font-size:21px;line-height:1.12;white-space:normal}
+.nst small{color:rgba(255,255,255,.88);font-size:13.5px;line-height:1.35;white-space:normal;max-width:190px;margin-top:6px}
+.nsp{width:58%}
+.nsp::before{background:linear-gradient(90deg,var(--g2) 0%,color-mix(in srgb,var(--g2) 55%,transparent) 30%,transparent 70%),linear-gradient(0deg,color-mix(in srgb,var(--g1) 45%,transparent),transparent 55%)}
+.nseg-powder .nsp img{filter:hue-rotate(235deg) saturate(1.2) brightness(.9)}
+.nseg-deco .nsp img{filter:sepia(.35) saturate(1.2) brightness(.85)}
+.nsn{align-self:flex-end;margin-bottom:16px;background:rgba(255,255,255,.16);color:#fff;box-shadow:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+@media (min-width:1024px){.nhph{right:0;width:44%;height:100%}.nseg{height:150px}.nst small{max-width:260px}}
+/* yumuşak geçiş: fotoğraf kenarı maske ile kaybolur */
+.nsp img{-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.55) 30%,#000 62%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.55) 30%,#000 62%);filter:brightness(.82) saturate(1.05)}
+.nsp::before{background:linear-gradient(0deg,color-mix(in srgb,var(--g1) 55%,transparent),transparent 60%),linear-gradient(90deg,transparent 40%,color-mix(in srgb,var(--g2) 25%,transparent))}
+.nseg-powder .nsp img{filter:hue-rotate(235deg) saturate(1.2) brightness(.78)}
+.nseg-deco .nsp img{filter:sepia(.45) saturate(1.3) brightness(.72)}
+.nhph img{-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.6) 30%,#000 65%),linear-gradient(0deg,transparent 0%,#000 35%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.6) 30%,#000 65%);filter:brightness(.85)}
+.nhph::before{background:linear-gradient(0deg,#123084 0%,rgba(18,48,132,0) 45%)}
+.nsp::before,.nhph::before{display:none}
+.nhph img{-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.6) 32%,#000 65%),linear-gradient(0deg,transparent 0%,#000 40%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.6) 32%,#000 65%),linear-gradient(0deg,transparent 0%,#000 40%);mask-composite:intersect}
+.nseg-deco .nsp img{filter:sepia(.55) saturate(1.4) brightness(.55) contrast(1.1)}
+.nseg-powder .nsp img{filter:hue-rotate(235deg) saturate(1.3) brightness(.62)}
+.nseg-prot .nsp img{filter:brightness(.7) saturate(.9) hue-rotate(-10deg)}
+.nseg-marine .nsp img{filter:brightness(.72)}
+.nst b,.nst small{text-shadow:0 1px 8px rgba(0,0,0,.35)}
