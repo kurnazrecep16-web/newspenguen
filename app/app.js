@@ -554,15 +554,17 @@
     const heroOpp = list.slice().sort(byDate).slice(0, 5 - heroInd.length);
     const hero = heroInd.concat(heroOpp), rest = list.filter(i => !heroOpp.includes(i)).sort(byDate);
     const anyNew = pool.some(i => i.isNew);
-    let h = '<header class="navbar"><div class="navrow"><button class="brand" data-act="goHome" aria-label="Ana Sayfa">' + MARK() + '<span><b>COAT<span style="color:var(--np-blue-500)">NEWS</span></b><small>Global Coatings Media</small></span></button>' + langPill() +
-      '<button class="iconbtn fill" data-go="notifs" aria-label="Yeni haberler">' + ic("bell") + (anyNew ? '<span class="dot"></span>' : '') + '</button><button class="avatar" data-go="profile" aria-label="Profil">' + initials() + '</button></div></header>' +
-      '<section class="greet"><div class="gart" aria-hidden="true">' + photoImg("tank") + '</div><h2>Merhaba' + (S.user && S.user.name ? ', ' + esc(String(S.user.name).trim().split(/\s+/)[0]) : ',') + '</h2><p>Bugün boya ve kaplama sektöründe neler oluyor?</p>' +
-      '<div class="frow"><button class="fpill' + (S.loc.size ? " on" : "") + '" data-go="location" aria-label="Konum: ' + esc(locLabel()) + '">' + ic("pin", "ic sm") + '<b>' + esc(S.loc.size ? locLabel() : "Türkiye + Global") + '</b>' + ic("chev", "ic xs ddchev") + '</button>' + segDropdown(pool, true) + '</div></section><main class="wrap">';
+    const first = S.user && S.user.name ? esc(String(S.user.name).trim().split(/\s+/)[0]) : "";
+    let h = '<header class="hhero"><span class="nhph" aria-hidden="true">' + photoImg("tank") + '</span><div class="nhin"><div class="nhrow">' +
+      '<button class="hbrand" data-act="goHome" aria-label="Ana Sayfa">' + MARK() + '<span><b>COAT<span>NEWS</span></b><small>Global Coatings Media</small></span></button><span class="sp"></span>' + langPill() +
+      '<button class="nhbtn hob" data-go="notifs" aria-label="Yeni haberler">' + ic("bell") + (anyNew ? '<span class="dot"></span>' : '') + '</button><button class="nhbtn hob hav" data-go="profile" aria-label="Profil">' + (S.user ? initials() : ic("user")) + '</button></div>' +
+      '<i class="hacc" aria-hidden="true"></i><h2 class="hgreet">Merhaba' + (first ? ', ' + first : ',') + '</h2><p class="hsub">Bugün boya ve kaplama<br>sektöründe neler oluyor?</p>' +
+      '<div class="frow hfrow"><button class="fpill' + (S.loc.size ? " on" : "") + '" data-go="location" aria-label="Konum: ' + esc(locLabel()) + '">' + ic("pin", "ic sm") + '<b>' + esc(S.loc.size ? locLabel() : "Türkiye + Global") + '</b>' + ic("down", "ic sm hchev") + '</button>' + segDropdown(pool, true) + '</div></div></header><main class="wrap hmain">';
     if (!list.length && !ind.length) return h + empty("Bu filtrede haber yok", "Konumu ya da filtreyi değiştir.") + '</main>';
     h += '<section class="hero" aria-roledescription="carousel" aria-label="Öne çıkanlar"><div class="track" id="herotrack">' + hero.map(i => { const sec = heroInd.includes(i); return '<button class="slide" data-open="' + esc(i.id) + '">' + scene(i, "h") + '<div class="cap"><span>' + (sec ? '<span class="tag kindtag">Sektör Haberi</span> ' : '<span class="tag kindtag opp">Fırsat</span> ') +  tag(i) + '</span><h3>' + esc(sec ? i.title : (i.company || i.title)) + '</h3>' + (sec ? '<p class="hsrc">' + esc(i.source || "") + ' · ' + rel(i.date) + '</p>' : '<p>' + esc(i.why || i.summary) + '</p>') + '</div><span class="go" aria-hidden="true">' + ic("chev", "ic sm") + '</span></button>'; }).join("") + '</div><div class="dots">' + hero.map((_, k) => '<i class="' + (k ? "" : "on") + '"></i>').join("") + '</div></section>';
-    h += '<button class="calcband" data-tab="calc" aria-label="Boya Hesapla">' + SPRAY + '<span class="cbt"><b>Hesapla</b><small>Protective boya sarfiyatı ve maliyeti</small></span><span class="cbgo">' + ic("chev", "ic") + '</span></button>';
-    h += secBand("chart", "Güncel Fırsatlar", "Yatırım, ihale ve proje fırsatları", "building", "opps") + '<div class="list">' + rest.slice(0, 6).map(ncard).join("") + '</div>';
-    if (ind.length) h += industrySection(ind, 3);
+    h += '<button class="hcalc" data-tab="calc" aria-label="Boya Hesapla"><span class="hcart">' + SPRAY + '</span><span class="hct"><i class="hacc"></i><b>Hesapla</b><small>Protective boya sarfiyatı ve maliyeti</small></span><span class="hcgo">' + ic("chev", "ic") + '</span></button>';
+    h += '<button class="nband hopp" data-go="opps" aria-label="Güncel fırsatların tümünü gör"><span class="nbp">' + photoImg("bridge") + '</span><span class="nbi">' + ic("chart") + '</span><span class="nbt"><b>Güncel Fırsatlar</b><small>Yatırım, ihale ve proje fırsatları</small></span><span class="hcirc">' + ic("chev", "ic sm") + '</span></button>';
+    if (ind.length) h += '<div class="hsec"><h2><i class="hacc"></i>Sektör Haberleri</h2><button data-go="industry">Tümü ' + ic("chev", "ic xs") + '</button></div><div class="hscroll">' + ind.slice(0, 10).map(i => '<button class="hic" data-open="' + esc(i.id) + '"><span class="ph">' + scene(i, "s") + '</span><span class="b"><span>' + tag(i) + '</span><b>' + esc(i.title) + '</b><small>' + esc(i.source || "") + ' · ' + rel(i.date) + '</small></span></button>').join("") + '</div>';
     h += '<p class="foot">Son güncelleme: ' + esc(UPD) + '</p></main>';
     return h;
   };
@@ -971,7 +973,7 @@
     }
     if (name === "search") { doSearch(); const q = $("q"); if (q && !q.value) setTimeout(() => q.focus(), 50); }
     if (name === "home") heroDots();
-    if (window.NPNative && NPNative.setBar) NPNative.setBar(name === "risk" || name === "sectors");
+    if (window.NPNative && NPNative.setBar) NPNative.setBar(name === "risk" || name === "sectors" || name === "home");
   }
   function heroDots() {
     const tr = $("herotrack"); if (!tr) return;
