@@ -77,6 +77,8 @@
     }
   };
   /* PDF'i önbelleğe yazıp iOS/Android paylaş menüsüyle kaydettir (Dosyalar'a kaydet, Mail, WhatsApp...) */
+  /* Koyu başlıklı ekranlarda (Risk) durum çubuğu yazısı açık renk olur */
+  window.NPNative.setBar = function (dark) { try { if (P.StatusBar) P.StatusBar.setStyle({ style: dark ? "DARK" : "LIGHT" }); } catch (_) {} };
   window.NPNative.savePdf = async function (name, b64) {
     try {
       if (!P.Filesystem || !P.Share) throw 0;
