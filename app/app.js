@@ -585,8 +585,8 @@
   V.sectors = () => {
     const pool = visible(), ind = indPool().sort(byDate), t = S.ntab || "opp", anyNew = pool.some(i => i.isNew);
     let h = '<header class="nhero"><span class="nhph" aria-hidden="true">' + photoImg("tank") + '</span><div class="nhin"><div class="nhrow">' + (S.stack.length > 1 ? '<button class="nhbtn" data-back="1" aria-label="Geri">' + ic("left") + '</button>' : '') +
-      '<button class="nbrand" data-act="goHome" aria-label="Ana Sayfa">' + MARK() + '<b>COAT<span>NEWS</span></b></button><span class="sp"></span>' +
-      '<button class="nhbtn" data-go="search" aria-label="Ara">' + ic("search") + '</button><button class="nhbtn" data-go="notifs" aria-label="Yeni haberler">' + ic("bell") + (anyNew ? '<span class="dot"></span>' : '') + '</button></div>' +
+      '<button class="hbrand" data-act="goHome" aria-label="Ana Sayfa">' + MARK() + '<span><b>COAT<span>NEWS</span></b><small>Global Coatings Media</small></span></button><span class="sp"></span>' +
+      '<button class="nhbtn hob" data-go="search" aria-label="Ara">' + ic("search") + '</button><button class="nhbtn hob" data-go="notifs" aria-label="Yeni haberler">' + ic("bell") + (anyNew ? '<span class="dot"></span>' : '') + '</button><button class="nhbtn hob hav" data-go="profile" aria-label="Profil">' + (S.user ? initials() : ic("user")) + '</button></div>' +
       '<h1 class="nht">Haberler</h1><p class="nhs">Sektör gelişmeleri, yatırımlar ve ihale fırsatları</p>' +
       '<div class="ntabs" role="tablist">' + [["opp", "s_mega", "Fırsat Haberleri"], ["ind", "news", "Sektör Haberleri"]].map(([k, icn, l]) => '<button role="tab" data-act="ntab" data-v="' + k + '" aria-selected="' + (t === k) + '">' + ic(icn) + l + '</button>').join("") + '</div></div></header><main class="wrap nmain">';
     if (t === "opp") {
@@ -595,8 +595,8 @@
     } else {
       const keys = ["all"].concat(SEC_KEYS.filter(k => ind.some(i => i._s === k)));
       const list = S.iseg === "all" ? ind : ind.filter(i => i._s === S.iseg);
-      h += '<div class="chips" style="margin:2px 0 12px">' + keys.map(k => '<button class="chip" data-iseg="' + k + '" aria-pressed="' + (S.iseg === k) + '">' + (k === "all" ? "Tümü" : PAINT[k]) + ' <span class="n">' + (k === "all" ? ind.length : ind.filter(i => i._s === k).length) + '</span></button>').join("") + '</div>' +
-        '<div class="list">' + (list.length ? list.map(icard).join("") : empty("Bu filtrede sektör haberi yok", "", "news")) + '</div><p class="foot">Son 30 gün · kaynağa gitmek için habere dokun</p>';
+      h += '<div class="chips nchips">' + keys.map(k => '<button class="chip" data-iseg="' + k + '" aria-pressed="' + (S.iseg === k) + '">' + (k === "all" ? "Tümü" : PAINT[k]) + ' <span class="n">' + (k === "all" ? ind.length : ind.filter(i => i._s === k).length) + '</span></button>').join("") + '</div>' +
+        '<div class="list nlist">' + (list.length ? list.map(icard).join("") : empty("Bu filtrede sektör haberi yok", "", "news")) + '</div><p class="foot">Son 30 gün · kaynağa gitmek için habere dokun</p>';
     }
     return h + '</main>';
   };
@@ -738,24 +738,27 @@
   };
 
   // 11 · Konum seçimi
+  const REG_PH = { "Marmara": "bridge", "Ege": "wind", "Akdeniz": "ship", "İç Anadolu": "building", "Karadeniz": "plant", "Doğu Anadolu": "refinery", "Güneydoğu Anadolu": "tank" };
+  const GLOBE = '<svg class="lglobe" viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="lgg" cx="38%" cy="35%" r="70%"><stop offset="0" stop-color="#1D3E8F"/><stop offset=".7" stop-color="#0A1B47"/><stop offset="1" stop-color="#050E2A"/></radialGradient><radialGradient id="lgr" cx="50%" cy="50%" r="50%"><stop offset=".86" stop-color="#4C9BFF" stop-opacity="0"/><stop offset=".97" stop-color="#7DB6FF" stop-opacity=".9"/><stop offset="1" stop-color="#4C9BFF" stop-opacity="0"/></radialGradient><pattern id="lgd" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r=".9" fill="#FFC86B" opacity=".55"/></pattern><clipPath id="lgc"><circle cx="100" cy="100" r="92"/></clipPath></defs><circle cx="100" cy="100" r="100" fill="url(#lgr)"/><circle cx="100" cy="100" r="92" fill="url(#lgg)"/><g clip-path="url(#lgc)" fill="url(#lgd)"><path d="M58 52c14-8 34-6 44 4 6 6 2 14-6 16-10 2-12 10-6 16 8 8 4 20-8 22-12 2-20-8-28-16-10-10-10-34 4-42z"/><path d="M118 40c18 2 34 14 40 30 4 12-6 18-16 14-8-3-14 2-14 10 0 10-10 14-18 8-8-6-4-18-10-24-6-6-2-20 8-26 3-2 6-12 10-12z"/><path d="M120 120c10-4 24 0 28 10 4 12-4 26-16 30-10 3-18-4-18-14 0-8-4-12 0-18 2-4 3-7 6-8z"/></g><circle cx="100" cy="100" r="92" fill="none" stroke="#9CC8FF" stroke-opacity=".35"/></svg>';
   V.location = p => {
     const d = p.draft || (p.draft = { sel: new Set(S.loc), open: REGIONS.find(([, cs]) => cs.some(c => S.loc.has(c)))?.[0] || null, q: "" });
     const all = DATA.filter(i => !S.hidden.includes(i._s)), cnt = {};
     all.forEach(i => i._c.forEach(c => (cnt[c] = (cnt[c] || 0) + 1)));
     const q = lc(d.q), n = all.filter(i => !d.sel.size || i._c.some(c => d.sel.has(c))).length;
-    let h = nav("Konum", '<button class="iconbtn" data-act="locNone" aria-label="Temizle" style="width:auto;padding:0 6px;font-size:15px;color:var(--np-blue-300)">Temizle</button>', { large: true }) + '<main class="wrap" style="padding-bottom:90px">';
-    h += '<label class="search">' + ic("search") + '<input type="search" placeholder="Konum ara…" value="' + esc(d.q) + '" data-locq="1" aria-label="Konum ara"></label>';
-    h += '<div class="rows" style="margin-top:14px"><button class="row" data-act="locAll"><span class="ri">' + ic("pin") + '</span><span class="rt"><b>Tüm Türkiye ve Global</b><small>Konum filtresi yok</small></span><span class="cbox' + (d.sel.size ? "" : " on") + '"></span></button>' +
-      '<button class="row" data-locc="' + GLOBAL + '"><span class="ri">' + ic("globe") + '</span><span class="rt"><b>Global</b><small>Yurt dışı projeler</small></span><span class="cnt">' + (cnt[GLOBAL] || 0) + '</span><span class="cbox' + (d.sel.has(GLOBAL) ? " on" : "") + '"></span></button></div>';
-    h += '<div class="h-sec" style="margin-top:20px"><h2 style="font-size:var(--fs-headline)">Bölgeler</h2></div><div class="rows">';
+    let h = '<header class="lhero">' + GLOBE + '<div class="nhin"><div class="nhrow"><button class="khbtn lback" data-back="1" aria-label="Geri">' + ic("left") + '</button><span class="sp" style="flex:1"></span><button class="lclr" data-act="locNone">Temizle</button></div>' +
+      '<h1 class="lht">Konum</h1><p class="lhs">Haberleri bölge, ülke veya küresel bazda filtrele.</p>' +
+      '<label class="search lsearch">' + ic("search") + '<input type="search" placeholder="Konum ara…" value="' + esc(d.q) + '" data-locq="1" aria-label="Konum ara"></label></div></header><main class="wrap lmain" style="padding-bottom:110px">';
+    h += '<div class="lgrp"><button class="lrow" data-act="locAll"><span class="lri">' + ic("pin") + '</span><span class="rt"><b>Tüm Türkiye ve Global</b><small>Konum filtresi yok</small></span><span class="cbox' + (d.sel.size ? "" : " on") + '"></span></button>' +
+      '<button class="lrow" data-locc="' + GLOBAL + '"><span class="lri">' + ic("globe") + '</span><span class="rt"><b>Global</b><small>Yurt dışı projeler</small></span><span class="cnt">' + (cnt[GLOBAL] || 0) + '</span><span class="cbox' + (d.sel.has(GLOBAL) ? " on" : "") + '"></span></button></div>';
+    h += '<h2 class="lsec">Bölgeler <i></i></h2><div class="lgrp">';
     for (const [r, cs] of REGIONS) {
       const list = q ? cs.filter(c => lc(c).includes(q)) : cs; if (!list.length) continue;
-      const rc = cs.reduce((s, c) => s + (cnt[c] || 0), 0), selN = cs.filter(c => d.sel.has(c)).length, open = q || d.open === r;
-      h += '<div><div class="row" style="padding-right:8px"><button class="cbox' + (selN === cs.length ? " on" : selN ? " part" : "") + '" data-locr="' + r + '" aria-label="' + r + ' bölgesinin tümü" style="margin:0 7px"></button><button class="rt" data-loco="' + r + '" style="text-align:left;display:flex;align-items:center;gap:8px;min-height:44px"><span style="flex:1"><b>' + r + '</b><small>' + rc + ' haber' + (selN ? ' · ' + selN + ' il seçili' : '') + '</small></span>' + ic(open ? "down" : "chev", "ic sm chev") + '</button></div>';
+      const rc = cs.reduce((s2, c) => s2 + (cnt[c] || 0), 0), selN = cs.filter(c => d.sel.has(c)).length, open = q || d.open === r;
+      h += '<div class="lreg"><div class="lrow"><button class="lrt" data-loco="' + r + '" aria-expanded="' + !!open + '"><span class="lth">' + photoImg(REG_PH[r] || "building") + '</span><span class="rt"><b>' + r + '</b><small>' + rc + ' haber' + (selN ? ' · ' + selN + ' il seçili' : '') + '</small></span></button><button class="cbox' + (selN === cs.length ? " on" : selN ? " part" : "") + '" data-locr="' + r + '" aria-label="' + r + ' bölgesinin tümü"></button><button class="lchev" data-loco="' + r + '" aria-label="İlleri göster">' + ic(open ? "down" : "chev", "ic sm") + '</button></div>';
       if (open) h += '<div class="cities">' + list.slice().sort((a, b) => (cnt[b] || 0) - (cnt[a] || 0) || a.localeCompare(b, "tr")).map(c => '<button class="city' + (d.sel.has(c) ? " on" : "") + (cnt[c] ? "" : " zero") + '" data-locc="' + c + '">' + c + (cnt[c] ? '<span>' + cnt[c] + '</span>' : '') + '</button>').join("") + '</div>';
       h += '</div>';
     }
-    h += '</div></main><div class="stickybar"><div class="in"><button class="btn" data-act="locApply">Uygula · ' + n + ' haber</button></div></div>';
+    h += '</div></main><div class="stickybar lbar"><div class="in"><button class="btn lapply" data-act="locApply">' + ic("filter", "ic sm") + '<span>Uygula · ' + n + ' haber</span>' + ic("arrow", "ic sm") + '</button></div></div>';
     return h;
   };
 
@@ -832,12 +835,12 @@
   const errOf = k => (cur().p.errs || {})[k] || "";
 
   const helpBtn = '<button class="iconbtn" data-act="calcHelp" aria-label="Boya hesabı yardımı">' + ic("help") + '</button>';
-  V.calc = () => tabNav("Boya Hesapla", helpBtn) + '<main class="wrap calcintro"><div class="cihero" aria-hidden="true">' + photoImg("bridge") + '</div>' +
-    '<p class="eyebrow" lang="en">PROTECTIVE COATINGS <span></span></p><h1 class="cititle">Sarfiyat ve Maliyet Hesaplama</h1><p class="lead">Yüzey, sistem ve kaplama parametrelerine göre boya miktarını ve maliyetini hesapla.</p>' +
-    '<div class="citiles">' + [["layers", "Alan / Tonaj"], ["roller", "Sistem"], ["percent", "Fire Oranı"], ["chart", "Sonuç & Rapor"]].map(([icn, t]) => '<div><span>' + ic(icn) + '</span><b>' + t + '</b></div>').join("") + '</div>' +
-    '<button class="btn cistart" data-go="calcSurface">' + ic("calc", "ic sm") + '<span>Hesaplamaya Başla</span>' + ic("arrow", "ic sm") + '</button>' +
-    '<button class="cisaved" data-act="savedCalcs">' + ic("folder") + '<b>Kayıtlı Hesaplamalarım</b>' + (S.calcs.length ? '<span class="n">' + S.calcs.length + '</span>' : '') + ic("chev", "ic sm") + '</button>' +
-    '<div class="citanks" aria-hidden="true">' + photoImg("tank") + '</div></main>';
+  V.calc = () => '<header class="chero"><span class="chart" aria-hidden="true"><i class="cstreak"></i>' + SPRAY + '</span><div class="nhin"><div class="nhrow"><button class="hbrand" data-act="goHome" aria-label="Ana Sayfa">' + MARK() + '<span><b>COAT<span>NEWS</span></b><small>Global Coatings Media</small></span></button><span class="sp" style="flex:1"></span><button class="khbtn" data-act="calcHelp" aria-label="Boya hesabı yardımı">' + ic("help") + '</button></div></div></header>' +
+    '<main class="wrap cmain"><p class="eyebrow ceye" lang="en">PROTECTIVE COATINGS <span></span></p><h1 class="cititle">Sarfiyat ve Maliyet Hesaplama</h1><p class="lead">Yüzey, sistem ve kaplama parametrelerine göre boya miktarını ve maliyetini hesapla.</p>' +
+    '<div class="ctiles">' + [["layers", "Alan /<br>Tonaj"], ["roller", "Sistem"], ["percent", "Fire<br>Oranı"], ["chart", "Sonuç &amp;<br>Rapor"]].map(([icn, t], k) => '<div class="' + (k ? "" : "on") + '">' + ic(icn) + '<b>' + t + '</b></div>').join("") + '</div>' +
+    '<button class="btn cistart cstart" data-go="calcSurface">' + ic("calc", "ic sm") + '<span>Hesaplamaya Başla</span>' + ic("arrow", "ic sm") + '</button>' +
+    '<button class="cisaved csaved" data-act="savedCalcs">' + ic("folder") + '<b>Kayıtlı Hesaplamalarım</b>' + (S.calcs.length ? '<span class="n">' + S.calcs.length + '</span>' : '') + ic("chev", "ic sm") + '</button>' +
+    '<div class="ctanks" aria-hidden="true">' + photoImg("tank") + '</div></main>';
 
   V.calcSurface = () => {
     const ton = C.mode === "ton";
@@ -973,7 +976,7 @@
     }
     if (name === "search") { doSearch(); const q = $("q"); if (q && !q.value) setTimeout(() => q.focus(), 50); }
     if (name === "home") heroDots();
-    if (window.NPNative && NPNative.setBar) NPNative.setBar(name === "risk" || name === "sectors" || name === "home");
+    if (window.NPNative && NPNative.setBar) NPNative.setBar(["risk", "sectors", "home", "location", "calc"].includes(name));
   }
   function heroDots() {
     const tr = $("herotrack"); if (!tr) return;
