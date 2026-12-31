@@ -11,3 +11,6 @@ create policy konkordato_read on public.konkordato for select to anon, authentic
 grant select on public.konkordato to anon, authenticated;
 -- Günlük toplama (03:20 UTC): son 2 ay
 -- select cron.schedule('collect-konkordato-daily', '20 3 * * *', $$select net.http_get('https://qpwkiauhazpyaywjderc.supabase.co/functions/v1/collect-konkordato?months=2', timeout_milliseconds:=150000)$$);
+-- Mahkeme bilgisi tamamlama (her 10 dakika, eksik kalmayınca dış istek yapmaz):
+-- select cron.schedule('enrich-konkordato', '*/10 * * * *', $$select net.http_get('https://qpwkiauhazpyaywjderc.supabase.co/functions/v1/enrich-konkordato?n=100', timeout_milliseconds:=140000)$$);
+-- Haziran 2026 öncesi (kaynak arşivi yok) kayıtlar haber kaynaklı, negatif id ile elle eklendi (src_type = 'haber').
