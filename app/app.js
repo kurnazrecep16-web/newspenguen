@@ -590,7 +590,6 @@
     if (t === "opp") {
       h += '<div class="nsegs">' + SEC_KEYS.map(k => { const s2 = SECTORS[k], c = pool.filter(i => i._s === k).length;
         return '<button class="nseg nseg-' + k + '" style="--c:' + s2.c + '" data-sector="' + k + '" aria-label="' + s2.n + ': ' + c + ' fırsat"><span class="nsi">' + ic(s2.i) + '</span><span class="nst"><b>' + s2.n.replace(" ", "<br>") + '</b><small>' + NEWS_SUB[k] + '</small></span><span class="nsp">' + photoImg(NEWS_PH[k]) + '</span><span class="nsn">' + c + ic("chev", "ic sm") + '</span></button>'; }).join("") + '</div>';
-      h += '<button class="nband" data-act="ntab" data-v="ind" aria-label="Sektör haberlerinin tümünü gör"><span class="nbp">' + photoImg("tank") + '</span><span class="nbi">' + ic("news") + '</span><span class="nbt"><b>Sektör Haberleri</b><small>Boya ve kaplama dünyasından güncel gelişmeler</small></span><span class="nbm">Tümü' + ic("chev", "ic sm") + '</span></button>';
     } else {
       const keys = ["all"].concat(SEC_KEYS.filter(k => ind.some(i => i._s === k)));
       const list = S.iseg === "all" ? ind : ind.filter(i => i._s === S.iseg);
