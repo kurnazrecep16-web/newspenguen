@@ -95,7 +95,7 @@
     "Hakkında": "About", "Çıkış yap": "Sign out", "Dil": "Language",
     "İlgi alanların": "Your interests", "Kapattığın sektörler akışta görünmez.": "Segments you turn off are hidden from the feed.",
     "Haberler nereden geliyor?": "Where do the stories come from?",
-    "COATNEWS, sektör yayınlarını ve kamu ihale duyurularını her 6 saatte bir tarar; boya ve kaplama ihtiyacı doğurabilecek projeleri satış potansiyeline göre önem sırasıyla listeler; zayıf fırsatlar gösterilmez.": "COATNEWS scans industry publications and public tender notices every 6 hours and lists projects that may need paints and coatings in order of sales potential; weak opportunities are not shown.",
+    "COATNEWS, sektör yayınlarını ve kamu ihale duyurularını her gün tarar; boya ve kaplama ihtiyacı doğurabilecek projeleri satış potansiyeline göre önem sırasıyla listeler; zayıf fırsatlar gösterilmez.": "COATNEWS scans industry publications and public tender notices every day and lists projects that may need paints and coatings in order of sales potential; weak opportunities are not shown.",
     "Konum filtresi nasıl çalışır?": "How does the location filter work?",
     "Haber metnindeki il, ilçe ve kurum adlarından konum bulunur (ör. Çorlu → Tekirdağ). Bölge ya da il seçerek akışı daraltabilirsin.": "Location is detected from province, district and agency names in the story (e.g. Çorlu → Tekirdağ). Pick a region or province to narrow the feed.",
     "Boya hesabı ne kadar kesin?": "How accurate is the paint calculation?",
@@ -156,6 +156,110 @@
     [/^Kayıtlı hesaplar \((\d+)\)$/, (m, n) => "Saved calculations (" + n + ")"],
     [/^Hesap · (.+)$/, (m, v) => "Calculation · " + v]
   ];
+
+  /* 31.12 yeniden tasarım ekranları */
+  Object.assign(D, {
+    "Merhaba": "Hello", "Bugün boya ve kaplama": "What's happening in the", "sektöründe neler oluyor?": "paint and coatings industry today?",
+    "Türkiye + Global": "Türkiye + Global", "Sektör Haberi": "Industry news", "Fırsat": "Opportunity", "Sektör Haberleri": "Industry News",
+    "Protective boya sarfiyatı ve maliyeti": "Protective paint consumption and cost", "Güncel Fırsatlar": "Latest Opportunities",
+    "Yatırım, ihale ve proje fırsatları": "Investment, tender and project opportunities", "Temsili görsel": "Representative image",
+    "Önceki haber": "Previous story", "Sonraki haber": "Next story", "Güncel fırsatların tümünü gör": "See all latest opportunities", "Öne çıkanlar": "Highlights",
+    "Yeni haberler": "New stories", "Profil": "Profile",
+    "Fırsat Haberleri": "Opportunity News", "Sektör gelişmeleri, yatırımlar ve ihale fırsatları": "Industry developments, investments and tender opportunities",
+    "Gemiler, tersaneler, offshore, limanlar": "Ships, shipyards, offshore, ports", "Korozyon koruma, çelik yapılar, tanklar, köprüler": "Corrosion protection, steel structures, tanks, bridges",
+    "Toz boya teknolojileri, uygulama hatları": "Powder coating technologies, application lines", "Mimari boyalar, iç ve dış cephe, renk": "Architectural paints, interior and exterior, colour",
+    "Gemi, tersane ve offshore kaplamaları": "Ship, shipyard and offshore coatings", "Korozyon koruma ve endüstriyel tesis kaplamaları": "Corrosion protection and industrial plant coatings",
+    "Toz boya teknolojileri ve endüstriyel uygulamalar": "Powder coating technologies and industrial applications", "Mimari boyalar ve iç-dış cephe çözümleri": "Architectural paints and interior/exterior solutions",
+    "Son 30 gün · kaynağa gitmek için habere dokun": "Last 30 days · tap a story to go to the source", "Sektör haberi yok": "No industry news",
+    "Bu filtrede sektör haberi yok": "No industry news for this filter", "Ara": "Search",
+    "Devam eden ve planlanan projeler": "Ongoing and planned projects",
+    "Haberleri bölge, ülke veya küresel bazda filtrele.": "Filter stories by region, country or globally.", "İlleri göster": "Show provinces", "Temizle": "Clear", "Bölgeler": "Regions",
+    "Haberin başlığından, özetinden ya da içindeki herhangi bir kelimeden ara. Örnek: demiryolu, Tekirdağ, epoksi, tersane, ihale": "Search by headline, summary or any word in the story. Examples: railway, Tekirdağ, epoxy, shipyard, tender",
+    "Şirket, şehir, konu veya konkordato ara": "Search companies, cities, topics or concordats",
+    "Tüm segmentlerde, konum ve filtrelerden bağımsız arandı": "Searched across all segments, regardless of location and filters",
+    "İlk 60 sonuç gösteriliyor · aramayı daralt": "Showing the first 60 results · narrow your search", "Risk'te aç ›": "Open in Risk ›",
+    "Konkordato listesi": "Concordat list", "Sonuç yok": "No results", "Farklı bir kelime dene ya da kelime sayısını azalt.": "Try a different word or fewer words.",
+    "Sarfiyat ve Maliyet Hesaplama": "Consumption and Cost Calculation", "Yüzey, sistem ve kaplama parametrelerine göre boya miktarını ve maliyetini hesapla.": "Calculate paint quantity and cost from surface, system and coating parameters.",
+    "3 adımda hesap": "3-step calculation", "Yüzey ve fire": "Surface and loss", "Alanı m² ya da çelik tonajı olarak gir, uygulama kaybını ekle": "Enter the area in m² or as steel tonnage, add the application loss",
+    "Boya sistemi": "Paint system", "Katları, film kalınlığını, katı maddeyi ve fiyatı yaz": "Enter coats, film thickness, volume solids and price",
+    "Sonuç ve rapor": "Result and report", "Litre, ambalaj ve maliyeti gör; kaydet veya paylaş": "See litres, packaging and cost; save or share",
+    "Kayıtlı Hesaplamalarım": "My Saved Calculations", "Henüz yok": "None yet", "Boya hesabı yardımı": "Paint calculation help",
+    "Boyanacak yüzeyin temel bilgilerini gir.": "Enter the basic details of the surface to paint.", "Profil tipi açıklaması": "Profile type explanation",
+    "Katsayılar ortalama değerlerdir; gerçek alan profil ölçüsüne göre değişir. Kesin alan için proje metrajını esas al.": "Factors are averages; the real area depends on profile size. Use the project take-off for an exact area.",
+    "Her boya katı için ürünün teknik föyündeki değerleri gir. Kuru filmi ya da yaş filmi yaz, diğeri otomatik hesaplanır.": "Enter the data sheet values for each coat. Enter dry film or wet film; the other is calculated automatically.",
+    "Hacimce katı madde (%):": "Volume solids (%):", "Teknik föyde “Volume solids”. Boya kuruduktan sonra yüzeyde kalan kısım.": "“Volume solids” on the data sheet. The part that stays on the surface once the paint dries.",
+    "Kuruduktan sonraki hedef film kalınlığı.": "Target film thickness after drying.", "Yaş film (WFT, µm):": "Wet film (WFT, µm):",
+    "Uygulama anındaki ıslak kalınlık. WFT = DFT × 100 ÷ katı madde.": "Wet thickness at application. WFT = DFT × 100 ÷ volume solids.",
+    "Hazır gelen değerler örnektir; kendi ürününün değerleriyle değiştir.": "Default values are examples; replace them with your product's values.",
+    "Kısa özet": "Summary", "Türkçe": "Turkish", "İngilizce": "English",
+    "Risk Takibi": "Risk Tracker", "Firma ara": "Search companies", "Yeni ilanlar": "New notices", "Dönem": "Period", "Son 30 Gün": "Last 30 Days", "Son 12 Ay": "Last 12 Months",
+    "Firma": "Companies", "Geçici Mühlet": "Temporary moratorium", "Kesin / Uzatma": "Definitive / Extension", "Tasdik": "Approved", "Ret / İflas": "Rejected / Bankruptcy",
+    "Sektör": "Sector", "İl": "Province", "Tüm Türkiye": "All of Türkiye", "Tüm sektörler": "All sectors", "Bugün": "Today", "Dün": "Yesterday", "Bu hafta": "This week", "Son 30 gün": "Last 30 days",
+    "Ayrıntı ›": "Details ›", "Geçici mühlet": "Temporary moratorium", "Kesin mühlet": "Definitive moratorium", "Mühlet uzatıldı": "Moratorium extended", "Mühlet kaldırıldı": "Moratorium lifted",
+    "Tasdik edildi": "Approved by court", "İflas": "Bankruptcy", "Talep reddedildi": "Request rejected", "İlan": "Notice",
+    "Duruşma": "Hearing", "Alacaklıları Davet": "Call to creditors", "Komiser Atanması": "Commissioner appointed", "Mühletin Uzatılması": "Extension of moratorium", "Mühlet Kararı": "Moratorium decision",
+    "Mühletin Kaldırılması": "Lifting of moratorium", "İflas Kararı": "Bankruptcy decision", "Konkordatonun Tasdiki": "Approval of concordat", "Konkordato Başvurusu": "Concordat application",
+    "Konkordato Talebinin Reddi": "Rejection of concordat request", "Alacaklılar Kurulu": "Creditors' committee", "İflasın Kaldırılması": "Lifting of bankruptcy", "Tasfiye": "Liquidation", "Sıra Cetveli": "Ranking schedule", "Konkordatonun Feshi": "Annulment of concordat", "Diğer": "Other",
+    "Firma Listesi": "Company List", "Filtreleri temizle": "Clear filters", "Aşama ve sıralama": "Stage and sorting", "Aşama": "Stage", "Kesin mühlet / uzatma": "Definitive moratorium / extension",
+    "Diğer ilanlar (duruşma, davet…)": "Other notices (hearing, invitation…)", "Diğer ilanlar": "Other notices", "Sıralama": "Sorting", "En yeni ilan": "Newest notice", "Firma adı (A–Z)": "Company name (A–Z)", "En çok ilan": "Most notices",
+    "Aşamalar ne anlama geliyor?": "What do the stages mean?", "Ret / iflas": "Rejected / bankruptcy", "Tümü (aşama)": "All (stage)",
+    "Sektöre göre filtrele": "Filter by sector", "İle göre filtrele": "Filter by province", "Son 12 ayda konkordato veya iflas ilanı olan şirket sayıları": "Number of companies with a concordat or bankruptcy notice in the last 12 months",
+    "Son 12 ayda ilanı olan şirket sayıları": "Number of companies with a notice in the last 12 months", "Belirtilmemiş": "Not specified", "Sektör belirtilmemiş": "Sector not specified",
+    "Yeni konkordato ilanları": "New concordat notices", "Son ziyaretinden bu yana yeni ilan eklenmedi. Liste her sabah güncellenir.": "No new notices since your last visit. The list is updated every morning.",
+    "Ekranda son 30 gün veya son 12 ay seçilebilir. PDF her zaman son 12 ayı, seçtiğin filtrelerle indirir.": "You can view the last 30 days or 12 months. The PDF always covers the last 12 months with your filters.",
+    "Son 12 ay listesini indir (PDF)": "Download the 12-month list (PDF)", "Mahkeme": "Court", "İlk ilan": "First notice", "Son ilan": "Latest notice", "İlanda belirtilir": "Stated in the notice",
+    "Resmî ilanı aç": "Open official notice", "Haberi aç": "Open story", "Paylaş": "Share", "Karar vermeden önce güncel durumu resmî ilandan kontrol et.": "Check the current status in the official notice before making decisions.",
+    "Konkordato listesi yükleniyor": "Loading concordat list", "Bu filtrelerle kayıt yok": "No records with these filters", "Bu aramayla son 12 ayda kayıt yok": "No records in the last 12 months for this search",
+    "Kaynak: ilan.gov.tr resmî ilanları (konkordato.web.tr derlemesi), her gün güncellenir. Haziran 2026 öncesi için resmî arşiv yok; o dönemin kayıtları haberlerden derlenir ve eksik olabilir.": "Source: official ilan.gov.tr notices (compiled by konkordato.web.tr), updated daily. There is no official archive before June 2026; records from that period come from news reports and may be incomplete.",
+    "Geçici mühlet: 3 ay sürer, en fazla 2 ay uzatılabilir. Bu sürede şirkete icra takibi yapılamaz, başlamış takipler durur. Alacaklılar ilandan sonra 7 gün içinde itiraz edebilir.": "Temporary moratorium: lasts 3 months and can be extended by up to 2 months. No enforcement proceedings can be started against the company and ongoing ones are suspended. Creditors can object within 7 days of the notice.",
+    "Kesin mühlet: 1 yıl sürer, 6 aya kadar uzatılabilir. Komiser denetiminde borç yapılandırma planı hazırlanır; icra takipleri durmaya devam eder.": "Definitive moratorium: lasts 1 year and can be extended by up to 6 months. A debt restructuring plan is prepared under a commissioner's supervision; enforcement remains suspended.",
+    "Tasdik: Mahkeme konkordato projesini onayladı. Borçlar projedeki ödeme planına göre ödenir.": "Approval: the court approved the concordat plan. Debts are paid according to the plan's payment schedule.",
+    "Ret / iflas: Konkordato talebi reddedildi, mühlet kaldırıldı veya iflas kararı verildi. Koruma sona ermiştir.": "Rejection / bankruptcy: the concordat request was rejected, the moratorium lifted or bankruptcy declared. Protection has ended.",
+    "Süreçle ilgili bir ilan (duruşma, alacaklılara davet, komiser ataması vb.). Aşama için ilan geçmişine bak.": "A procedural notice (hearing, call to creditors, commissioner appointment, etc.). See the notice history for the stage.",
+    "Tekstil ve Hazır Giyim": "Textiles and Apparel", "Turizm ve Konaklama": "Tourism and Hospitality", "Gıda ve İçecek": "Food and Beverage", "Metal ve Makine": "Metal and Machinery",
+    "Otomotiv": "Automotive", "Kimya ve Plastik": "Chemicals and Plastics", "Tarım ve Hayvancılık": "Agriculture and Livestock", "Lojistik ve Taşımacılık": "Logistics and Transport",
+    "Sağlık": "Healthcare", "Perakende ve Ticaret": "Retail and Trade", "Mobilya ve Orman Ürünleri": "Furniture and Forest Products", "Bilişim ve Teknoloji": "IT and Technology",
+    "Madencilik": "Mining", "Medya ve Reklam": "Media and Advertising", "Finans ve Sigorta": "Finance and Insurance", "Eğitim": "Education", "Hizmet": "Services", "İnşaat ve Yapı": "Construction",
+    "Kayıtlı": "Saved", "Daha fazla": "More"
+  });
+  PAT.push(
+    [/^(.+) · bugün$/, (m, a) => a + " · today"], [/^(.+) · dün$/, (m, a) => a + " · yesterday"], [/^(.+) · (\d+) gün önce$/, (m, a, n) => a + " · " + n + " days ago"],
+    [/^(\d+) gün önce$/, (m, n) => n + " days ago"],
+    [/^(\d+) haber · son 30 gün$/, (m, n) => n + " stories · last 30 days"],
+    [/^(.+): (\d+) fırsat$/, (m, a, n) => a + ": " + n + " opportunities"],
+    [/^Konum: (.+)$/, (m, a) => "Location: " + (D[a] || a)], [/^Segment: Tümü$/, () => "Segment: All"],
+    [/^(\d+) ilan · Ayrıntı ›$/, (m, n) => n + " notices · Details ›"],
+    [/^Daha fazla göster · (\d+) firma daha$/, (m, n) => "Show more · " + n + " more companies"],
+    [/^(\d+) firma · aşama, il, mahkeme ve tarihler$/, (m, n) => n + " companies · stage, province, court and dates"],
+    [/^Firma Listesi \((\d+)\)$/, (m, n) => "Company List (" + n + ")"],
+    [/^İlan geçmişi · (\d+)$/, (m, n) => "Notice history · " + n],
+    [/^Son ziyaretinden bu yana (\d+) yeni ilan eklendi\.$/, (m, n) => n + " new notices since your last visit."],
+    [/^(.+) · haber kaynağı$/, (m, a) => a + " · news source"],
+    [/^Fire payı \(%(\d+)\)$/, (m, n) => "Loss allowance (" + n + "%)"],
+    [/^Fire: %(\d+), pratik yayılmaya bir kez uygulandı$/, (m, n) => "Loss: " + n + "%, applied once to practical spreading rate"],
+    [/^Yüzey alanı: çelik tonajından tahmin \((.+) t × (\d+) m²\/t ortalama katsayı\)$/, (m, t, k) => "Surface area: estimated from steel tonnage (" + t + " t × " + k + " m²/t average factor)"],
+    [/^(Ocak|Şubat|Mart|Nisan|Mayıs|Haziran|Temmuz|Ağustos|Eylül|Ekim|Kasım|Aralık) (\d{4})$/, (m, mo, y) => ({ Ocak: "January", Şubat: "February", Mart: "March", Nisan: "April", Mayıs: "May", Haziran: "June", Temmuz: "July", Ağustos: "August", Eylül: "September", Ekim: "October", Kasım: "November", Aralık: "December" })[mo] + " " + y]
+  );
+
+  Object.assign(D, {
+    "Demiryolu": "Railway", "Havalimanı": "Airport", "Offshore rüzgar": "Offshore wind", "Rüzgar": "Wind", "Güneş": "Solar", "Rafineri": "Refinery", "Boru hattı": "Pipeline",
+    "Enerji iletimi": "Power transmission", "Santral": "Power plant", "Liman": "Port", "Tersane": "Shipyard", "Köprü": "Bridge", "Tünel": "Tunnel", "Su altyapısı": "Water infrastructure",
+    "Karayolu": "Highway", "Yapı": "Building", "Çelik": "Steel", "Sanayi tesisi": "Industrial plant", "Depolama": "Storage",
+    "Teorik sarfiyata eklenen boya kaybı (püskürtme kaybı, yüzey pürüzlülüğü, profil şekli). Bir kez uygulanır. Başlangıç değeri %30'dur; kendi saha değerini yazabilirsin.": "Paint loss added to the theoretical consumption (overspray, surface roughness, profile shape). Applied once. The default is 30%; you can enter your own site value.",
+    "COATNEWS reklam veya takip amaçlı veri toplamaz. Kayıtlı haberlerin, hesapların, konum ve ilgi alanı tercihlerin yalnızca cihazında saklanır. Hesap açarsan adın ve e-posta adresin, kimlik doğrulama için güvenli bir sunucuda (Supabase) tutulur ve üçüncü taraflarla paylaşılmaz. Hesabını istediğin an Profil › Hesabımı sil ile kalıcı olarak silebilirsin. Tam metin:": "COATNEWS does not collect data for advertising or tracking. Your saved stories, calculations, location and interest preferences are stored only on your device. If you create an account, your name and email are kept on a secure server (Supabase) for authentication and are not shared with third parties. You can permanently delete your account at any time via Profile › Delete my account. Full text:",
+    "gizlilik politikası": "privacy policy", "Kullanım koşulları ve gizlilik politikasını": "I have read and accept the terms of use and privacy policy", "okudum, kabul ediyorum.": ""
+  });
+
+  Object.assign(D, {
+    "Boya hesabı nasıl çalışır?": "How does the paint calculation work?", "Çelik tonajı:": "Steel tonnage:",
+    "Sadece tonaj biliniyorsa kullan. Alan, profil tipine göre ortalama m²/ton katsayısıyla tahmin edilir (ağır profil 12, orta 20, hafif 35, ince sac 50 m²/ton). Kesin alan için proje metrajını esas al.": "Use this if you only know the tonnage. The area is estimated with an average m²/tonne factor by profile type (heavy 12, medium 20, light 35, thin sheet 50 m²/tonne). Use the project take-off for an exact area.",
+    "Yüzey alanı:": "Surface area:", "Metrajdan boyanacak alan biliniyorsa kullan.": "Use this if you know the area to paint from the take-off.",
+    "Fire (uygulama kaybı):": "Loss (application waste):", "Püskürtme kaybı, pürüzlülük ve profil şekli kaynaklı kayıp. Pratik yayılmaya bir kez uygulanır.": "Loss from overspray, roughness and profile shape. Applied once to the practical spreading rate.",
+    "Hacimce katı madde:": "Volume solids:", "Teknik föydeki “Volume solids”.": "“Volume solids” on the data sheet.", "DFT / WFT:": "DFT / WFT:",
+    "Kuru ve yaş film kalınlığı. WFT = DFT × 100 ÷ katı madde.": "Dry and wet film thickness. WFT = DFT × 100 ÷ volume solids.", "Formüller:": "Formulas:",
+    "Teorik yayılma = katı madde × 10 ÷ DFT · Pratik yayılma = teorik × (1 − fire) · Litre = alan × kat sayısı ÷ pratik yayılma.": "Theoretical spreading rate = volume solids × 10 ÷ DFT · Practical = theoretical × (1 − loss) · Litres = area × number of coats ÷ practical spreading rate."
+  });
+  PAT.push([/^(.+?) · (.+)$/, (m) => { const ps = m.split(" · "), out = ps.map(x => D[x] !== undefined ? D[x] : (REGN[x] || x)); return out.join(" · "); }]);
   function tr(s) {
     const t = s.trim(); if (!t) return null;
     if (Object.prototype.hasOwnProperty.call(D, t)) return s.replace(t, D[t]);

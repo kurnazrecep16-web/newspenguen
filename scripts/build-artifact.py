@@ -31,7 +31,7 @@ def photo(f):
     try:
         from PIL import Image, ImageOps
         import io
-        im = ImageOps.exif_transpose(Image.open(A("photos", f))).convert("RGB"); im.thumbnail((800, 800))
+        im = ImageOps.exif_transpose(Image.open(A("photos", f))).convert("RGB"); im.thumbnail((1400, 1400) if f.startswith("spraygun") else (800, 800))
         buf = io.BytesIO(); im.save(buf, "JPEG", quality=72, progressive=True)
         return base64.b64encode(buf.getvalue()).decode()
     except ImportError:
