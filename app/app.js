@@ -577,13 +577,27 @@
       '<main class="wrap"><div class="list">' + (list.length ? list.map(ncard).join("") : empty("Bu filtrede fırsat yok")) + '</div></main>';
   };
 
-  // 7 · Sektörler
+  // 7 · Haberler (31.12 tasarımı): Fırsat Haberleri (segment kartları) | Sektör Haberleri (liste)
+  const NEWS_SUB = { marine: "Gemiler, tersaneler, offshore", prot: "Çelik yapılar, tanklar, köprüler", powder: "Toz boya teknolojileri", deco: "Mimari boyalar, iç ve dış cephe" };
+  const NEWS_PH = { marine: "ship", prot: "bridge", powder: "powder", deco: "building" };
   V.sectors = () => {
-    const pool = visible();
-    const ind = indPool().sort(byDate);
-    return tabNav("Haberler", '<button class="iconbtn fill" data-go="search" aria-label="Ara">' + ic("search") + '</button>') + '<main class="wrap"><div class="h-sec" style="margin-top:4px"><h2>Fırsat Haberleri</h2></div><p class="lead" style="margin:0 0 14px">Yatırım, proje ve ihale haberleri dört ana segmentte toplanır.</p><div class="rows">' +
-      SEC_KEYS.map(k => { const s = SECTORS[k], n = pool.filter(i => i._s === k); const top = n.slice().sort(byScore)[0]; return '<button class="row" data-sector="' + k + '"><span class="ri" style="background:color-mix(in srgb,' + s.c + ' 18%,transparent);color:' + s.c + '">' + ic(s.i) + '</span><span class="rt"><b>' + s.n + '</b><small>' + s.d + '' + '</small></span><span class="cnt">' + n.length + '</span>' + ic("chev", "ic sm chev") + '</button>'; }).join("") +
-      '</div>' + industrySection(ind) + '</main>';
+    const pool = visible(), ind = indPool().sort(byDate), t = S.ntab || "opp", anyNew = pool.some(i => i.isNew);
+    let h = '<header class="nhero"><div class="nhin"><div class="nhrow">' + (S.stack.length > 1 ? '<button class="nhbtn" data-back="1" aria-label="Geri">' + ic("left") + '</button>' : '') +
+      '<button class="nbrand" data-act="goHome" aria-label="Ana Sayfa">' + MARK() + '<b>COAT<span>NEWS</span></b></button><span class="sp"></span>' +
+      '<button class="nhbtn" data-go="search" aria-label="Ara">' + ic("search") + '</button><button class="nhbtn" data-go="notifs" aria-label="Yeni haberler">' + ic("bell") + (anyNew ? '<span class="dot"></span>' : '') + '</button></div>' +
+      '<h1 class="nht">Haberler</h1><p class="nhs">Sektör gelişmeleri, yatırımlar ve ihale fırsatları</p>' +
+      '<div class="ntabs" role="tablist">' + [["opp", "s_mega", "Fırsat Haberleri"], ["ind", "news", "Sektör Haberleri"]].map(([k, icn, l]) => '<button role="tab" data-act="ntab" data-v="' + k + '" aria-selected="' + (t === k) + '">' + ic(icn) + l + '</button>').join("") + '</div></div></header><main class="wrap nmain">';
+    if (t === "opp") {
+      h += '<div class="nsegs">' + SEC_KEYS.map(k => { const s2 = SECTORS[k], c = pool.filter(i => i._s === k).length;
+        return '<button class="nseg" style="--c:' + s2.c + '" data-sector="' + k + '" aria-label="' + s2.n + ': ' + c + ' fırsat"><span class="nsi">' + ic(s2.i) + '</span><span class="nst"><b>' + s2.n + '</b><small>' + NEWS_SUB[k] + '</small></span><span class="nsp">' + photoImg(NEWS_PH[k]) + '</span><span class="nsn">' + c + ic("chev", "ic sm") + '</span></button>'; }).join("") + '</div>';
+      h += '<button class="nband" data-act="ntab" data-v="ind" aria-label="Sektör haberlerinin tümünü gör"><span class="nbp">' + photoImg("tank") + '</span><span class="nbi">' + ic("news") + '</span><span class="nbt"><b>Sektör Haberleri</b><small>Boya ve kaplama dünyasından güncel gelişmeler</small></span><span class="nbm">Tümü' + ic("chev", "ic sm") + '</span></button>';
+    } else {
+      const keys = ["all"].concat(SEC_KEYS.filter(k => ind.some(i => i._s === k)));
+      const list = S.iseg === "all" ? ind : ind.filter(i => i._s === S.iseg);
+      h += '<div class="chips" style="margin:2px 0 12px">' + keys.map(k => '<button class="chip" data-iseg="' + k + '" aria-pressed="' + (S.iseg === k) + '">' + (k === "all" ? "Tümü" : PAINT[k]) + ' <span class="n">' + (k === "all" ? ind.length : ind.filter(i => i._s === k).length) + '</span></button>').join("") + '</div>' +
+        '<div class="list">' + (list.length ? list.map(icard).join("") : empty("Bu filtrede sektör haberi yok", "", "news")) + '</div><p class="foot">Son 30 gün · kaynağa gitmek için habere dokun</p>';
+    }
+    return h + '</main>';
   };
   /* Bölüm başlığı bandı (27.12 tasarımı): ikon · başlık + açıklama · fotoğraf · Tümü */
   function secBand(icn, title, sub, photo, go) {
@@ -1093,6 +1107,7 @@
     if (a === "kMore") { const y = window.scrollY; S.klim += 60; render(); window.scrollTo(0, y); return; }
     if (a === "kOpen") { const g = KLAST[+d.k]; if (g) { S.kcur = g; sheet(kDetail(g)); } return; }
     if (a === "kShare") { const g = S.kcur; if (g) share(g.name + " · " + g.st[0], g.last.url, g.name + " – " + g.st[0] + " (" + kDate(g.last.date) + ")"); return; }
+    if (a === "ntab") { S.ntab = d.v; window.scrollTo(0, 0); return render(); }
     if (a === "kSearchToggle") { S.ksOpen = !(S.ksOpen || S.kq); if (!S.ksOpen) S.kq = ""; render(); const q = document.querySelector("[data-kq]"); if (q) q.focus(); return; }
     if (a === "kSort") { S.ksort = d.v; S.klim = 40; closeSheet(); return render(); }
     if (a === "kStSheet") { S.kst = d.v; S.klim = 40; closeSheet(); return render(); }
