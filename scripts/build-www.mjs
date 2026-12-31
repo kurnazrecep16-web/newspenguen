@@ -16,4 +16,6 @@ for (const f of readdirSync("app/brand")) copyFileSync("app/brand/" + f, "www/br
 mkdirSync("www/photos", { recursive: true });
 for (const f of readdirSync("app/photos")) copyFileSync("app/photos/" + f, "www/photos/" + f);
 for (const f of readdirSync("app/fonts")) copyFileSync("app/fonts/" + f, "www/fonts/" + f);
+mkdirSync("www/vendor", { recursive: true });
+for (const f of readdirSync("app/vendor")) copyFileSync("app/vendor/" + f, "www/vendor/" + f);
 console.log("www/ hazır");

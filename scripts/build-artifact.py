@@ -42,6 +42,12 @@ photo_js = "<script>window.NP_PHOTOS = " + json.dumps(photos) + ";</script>\n"
 live_path = os.path.join(ROOT, "dist", "live.json")
 if os.path.exists(live_path):
     photo_js += "<script>window.NP_LIVE = " + json.dumps(json.load(open(live_path, encoding="utf-8")), ensure_ascii=False).replace("</", "<\\/") + ";</script>\n"
+konk_path = os.path.join(ROOT, "dist", "konk.json")
+if os.path.exists(konk_path):
+    photo_js += "<script>window.NP_KONK = " + json.dumps(json.load(open(konk_path, encoding="utf-8")), ensure_ascii=False).replace("</", "<\\/") + ";</script>\n"
+# PDF araçları artifact'ta dinamik yüklenemez: sayfaya gömülür
+for vf in ("jspdf.umd.min.js", "jspdf.plugin.autotable.min.js", "pdf-font.js"):
+    photo_js += "<script>\n" + read(os.path.join(ROOT, "app", "vendor", vf)).replace("</script", "<\\/script") + "\n</script>\n"
 ind_path = os.path.join(ROOT, "dist", "ind.json")
 if os.path.exists(ind_path):
     photo_js += "<script>window.NP_IND = " + json.dumps(json.load(open(ind_path, encoding="utf-8")), ensure_ascii=False).replace("</", "<\\/") + ";</script>\n"

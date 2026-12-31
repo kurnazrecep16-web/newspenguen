@@ -76,6 +76,16 @@
       } catch (_) {}
     }
   };
+  /* PDF'i önbelleğe yazıp iOS/Android paylaş menüsüyle kaydettir (Dosyalar'a kaydet, Mail, WhatsApp...) */
+  window.NPNative.savePdf = async function (name, b64) {
+    try {
+      if (!P.Filesystem || !P.Share) throw 0;
+      var w = await P.Filesystem.writeFile({ path: name, data: b64, directory: "CACHE" });
+      await P.Share.share({ title: name, files: [w.uri], dialogTitle: "PDF'i kaydet veya paylaş" });
+    } catch (_) {
+      var a = document.createElement("a"); a.href = "data:application/pdf;base64," + b64; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    }
+  };
   if (LN && LN.addListener) {
     LN.addListener("localNotificationActionPerformed", function (ev) {
       var id = ev && ev.notification && ev.notification.extra && ev.notification.extra.id;

@@ -283,12 +283,95 @@
     }
   })();
 
+  /* ---------- Konkordato takibi (Risk) ----------
+     Kaynak: konkordato.web.tr (ilan.gov.tr resmî ilanlarından derlenir), günlük toplayıcı: collect-konkordato.
+     Haziran 2026 öncesi birkaç kayıt haber kaynaklıdır (src_type = "haber"). */
+  let KONK = [], KMAP = new Map();
+  const KSEC = { "İnşaat ve Yapı": "İnşaat", "Metal ve Makine": "Metal · Makine", "Kimya ve Plastik": "Kimya · Plastik" };
+  function kStage(k) {
+    k = k || "";
+    if (/Geçici Mühlet|Mühlet Kararı|Başvuru/.test(k)) return ["Geçici mühlet", "#F5A524", "yeni"];
+    if (/Uzatılması/.test(k)) return ["Mühlet uzatıldı", "#F76B15", "kesin"];
+    if (/Kesin Mühlet/.test(k)) return ["Kesin mühlet", "#F76B15", "kesin"];
+    if (/Tasdik/.test(k)) return ["Tasdik edildi", "#30A46C", "tasdik"];
+    if (/İflas|Tasfiye|Sıra Cetveli/.test(k)) return ["İflas", "#E5484D", "ret"];
+    if (/Reddi/.test(k)) return ["Talep reddedildi", "#E5484D", "ret"];
+    if (/Kaldırılması/.test(k)) return ["Mühlet kaldırıldı", "#E5484D", "ret"];
+    return [k || "İlan", "#8B8D98", "diger"];
+  }
+  const kNorm = s => lc(s).replace(/[^a-z0-9çğıöşü]+/g, " ").replace(/\b(anonim|şirketi|şirket|limited|ltd|şti|a ş|aş|sanayi|san|ve|tic|ticaret|dış|iç|ithalat|ihracat|pazarlama|grup|group|holding)\b/g, " ").replace(/\s+/g, " ").trim();
+  /* Rozet eşleşmesi için genel kelimeler atılır; ayırt edici iki kelime kalmazsa eşleştirme yapılmaz (yanlış rozet olmasın) */
+  const K_GENERIC = /^(türkiye|turkiye|istanbul|ankara|izmir|bursa|kocaeli|konya|adana|antalya|yapı|yapi|inşaat|insaat|metal|makina|makine|mühendislik|muhendislik|proje|enerji|elektrik|endüstri|endustri|otomotiv|plastik|kimya|beton|çelik|celik|demir|taahhüt|taahhut|mimarlık|yatırım|yatirim|gayrimenkul|teknoloji|uluslararası|global|grubu|imalat|üretim|uretim|nakliyat|lojistik|madencilik|tekstil|gıda|gida|turizm|petrol|akaryakıt)$/;
+  const kKey = s => { const w = kNorm(s).split(" ").filter(x => x.length >= 3 && !K_GENERIC.test(x)); return w.length >= 2 ? w[0] + " " + w[1] : ""; };
+  const kDate = d => { const x = String(d || "").slice(0, 10).split("-"); return x.length === 3 ? x[2] + "." + x[1] + "." + x[0] : (d || ""); };
+  const kSecOf = r => KSEC[r.sector] ? r.sector : "other";
+  /* Şirket bazında grupla: son ilan, ilk ilan, ilan sayısı */
+  function kGroups(rows) {
+    const g = new Map();
+    for (const r of rows) {
+      const k = kNorm(r.company) || r.company;
+      let o = g.get(k);
+      if (!o) { o = { name: r.company, il: r.il, sector: r.sector, court: r.court, items: [] }; g.set(k, o); }
+      o.items.push(r); if (!o.il && r.il) o.il = r.il; if (!o.court && r.court) o.court = r.court;
+    }
+    const out = [...g.values()];
+    out.forEach(o => { o.items.sort((a, b) => b.date.localeCompare(a.date)); o.last = o.items[0]; o.first = o.items[o.items.length - 1]; o.st = kStage((o.items.find(x => kStage(x.kind)[2] !== "diger") || o.last).kind); });
+    return out.sort((a, b) => b.last.date.localeCompare(a.last.date));
+  }
+  const kBadge = i => { const k = kKey(i.company || ""); const g = k && KMAP.get(k); return g ? '<span class="tag krz" title="' + esc(g.name + " · " + kStage(g.kind)[0] + " · " + kDate(g.date)) + '">⚠ Konkordato</span>' : ""; };
+  (function konkLive() {
+    const since = new Date(Date.now() - 366 * 864e5).toISOString().slice(0, 10);
+    fetch(SUPA_URL + "/rest/v1/konkordato?select=id,company,kind,category,esas,il,sector,court,date,url,src_type,source&date=gte." + since + "&order=date.desc&limit=5000", { headers: { apikey: SUPA_KEY } })
+      .then(r => r.ok ? r.json() : Promise.reject(r.status)).then(rows => { try { store.set("cache_konk", { t: Date.now(), rows }); } catch (_) { } useK(rows); })
+      .catch(() => { const c = store.get("cache_konk", null); if (c && c.rows && c.rows.length) useK(c.rows); else if (window.NP_KONK) useK(window.NP_KONK); });
+    function useK(rows) {
+      KONK = (rows || []).filter(r => r.company && r.date).map(r => Object.assign({}, r, { date: String(r.date).slice(0, 10) }));
+      KMAP = new Map(); for (const r of KONK) { const k = kKey(r.company); if (k && !KMAP.has(k)) KMAP.set(k, r); }
+      if (typeof cur === "function" && S.stack.length && ["risk", "home", "opps", "projects"].includes(cur().name)) render();
+    }
+  })();
+  /* PDF kütüphanesi yalnızca indirme anında yüklenir (uygulama ve web); artifact'ta sayfaya gömülüdür */
+  function loadPdfLib() {
+    if (window.jspdf && window.NP_PDF_FONT && window.jspdf.jsPDF.API.autoTable) return Promise.resolve();
+    const base = (window.NP_PHOTO_BASE || "photos/").replace(/photos\/?$/, "vendor/");
+    const one = f => new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = base + f; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+    return (window.jspdf ? Promise.resolve() : one("jspdf.umd.min.js")).then(() => window.jspdf.jsPDF.API.autoTable ? 0 : one("jspdf.plugin.autotable.min.js")).then(() => window.NP_PDF_FONT ? 0 : one("pdf-font.js"));
+  }
+  async function konkPdf() {
+    if (!KONK.length) return toast("Liste henüz yüklenmedi");
+    toast("PDF hazırlanıyor…");
+    try { await loadPdfLib(); } catch (_) { return toast("PDF aracı yüklenemedi, bağlantıyı kontrol et"); }
+    const { jsPDF } = window.jspdf, doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+    doc.addFileToVFS("DV.ttf", NP_PDF_FONT.r); doc.addFont("DV.ttf", "DV", "normal");
+    doc.addFileToVFS("DVB.ttf", NP_PDF_FONT.b); doc.addFont("DVB.ttf", "DV", "bold");
+    const gs = kGroups(KONK), dates = KONK.map(r => r.date).sort(), today = new Date().toISOString().slice(0, 10);
+    const cnt = k => gs.filter(g => g.st[2] === k).length;
+    doc.setFont("DV", "bold"); doc.setFontSize(15); doc.setTextColor(11, 37, 69); doc.text("COATNEWS · Konkordato listesi (son 12 ay)", 12, 14);
+    doc.setFont("DV", "normal"); doc.setFontSize(8.5); doc.setTextColor(90, 90, 90);
+    doc.text(kDate(dates[0]) + " – " + kDate(dates[dates.length - 1]) + "  ·  " + gs.length + " şirket, " + KONK.length + " ilan  ·  Geçici mühlet: " + cnt("yeni") + "  ·  Kesin/uzatma: " + cnt("kesin") + "  ·  Tasdik: " + cnt("tasdik") + "  ·  Ret/iflas: " + cnt("ret"), 12, 20);
+    doc.text("Kapsam: İnşaat ve Yapı, Metal ve Makine, Kimya ve Plastik; adında boya, kimya, tersane, gemi, denizcilik geçen firmalar. Tüm Türkiye. Oluşturma: " + kDate(today), 12, 24.5);
+    doc.text("Kaynak: konkordato.web.tr (ilan.gov.tr resmî ilanlarından derlenir). Haziran 2026 öncesi kayıtlar haber kaynaklıdır ve eksik olabilir. Güncel durumu resmî ilandan doğrulayın.", 12, 29);
+    const body = gs.map((g, k) => [k + 1, g.name, g.il || "—", KSEC[g.sector] || g.sector || "—", g.st[0], kDate(g.last.date), kDate(g.first.date), g.court || "—", g.items.length]);
+    doc.autoTable({
+      startY: 33, head: [["#", "Şirket", "İl", "Sektör", "Son durum", "Son ilan", "İlk ilan", "Mahkeme", "İlan"]], body,
+      styles: { font: "DV", fontSize: 7.4, cellPadding: 1.5, textColor: [30, 30, 30], lineColor: [225, 228, 235], lineWidth: 0.1 },
+      headStyles: { font: "DV", fontStyle: "bold", fillColor: [11, 37, 69], textColor: 255 },
+      alternateRowStyles: { fillColor: [246, 248, 252] },
+      columnStyles: { 0: { cellWidth: 9 }, 1: { cellWidth: 78 }, 2: { cellWidth: 22 }, 3: { cellWidth: 26 }, 4: { cellWidth: 28 }, 5: { cellWidth: 19 }, 6: { cellWidth: 19 }, 7: { cellWidth: 60 }, 8: { cellWidth: 11, halign: "center" } },
+      didDrawCell: c => { if (c.section === "body" && c.column.index === 1) { const g = gs[c.row.index]; if (g && g.last.url) doc.link(c.cell.x, c.cell.y, c.cell.width, c.cell.height, { url: g.last.url }); } },
+      didDrawPage: () => { doc.setFont("DV", "normal"); doc.setFontSize(7.5); doc.setTextColor(140, 140, 140); doc.text("COATNEWS · Global Coatings Media · Şirket adına dokununca son ilan açılır · Sayfa " + doc.internal.getNumberOfPages(), 12, 203); }
+    });
+    const name = "COATNEWS-konkordato-" + today + ".pdf";
+    if (window.NPNative && NPNative.savePdf) return NPNative.savePdf(name, doc.output("datauristring").split(",")[1]);
+    doc.save(name); toast("PDF indirildi");
+  }
+
   /* ---------- Durum ---------- */
   const S = {
     saved: store.get("saved", []), calcs: store.get("calcs", []), hidden: store.get("hidden", []), loc: new Set(store.get("loc", [])),
     user: store.get("user", null), session: store.get("session", null), onboarded: store.get("onboarded", false),
     notif: Object.assign({ daily: true, tender: true, weekly: false }, store.get("notif", {})),
-    stack: [], seg: "all", kind: "all", proj: "all", savedTab: "opps", q: "", iseg: "all"
+    stack: [], seg: "all", kind: "all", proj: "all", savedTab: "opps", q: "", iseg: "all", kq: "", kst: "all", ksec: "all"
   };
   const visible = () => DATA.filter(i => !i._ges && !S.hidden.includes(i._s) && (!S.loc.size || i._c.some(c => S.loc.has(c))));
   const isSaved = id => S.saved.includes(id);
@@ -305,7 +388,7 @@
   const initials = () => { const n = displayName().trim(); if (!S.user) return ic("user", "ic"); return esc(n.split(/\s+/).map(x => x[0]).slice(0, 2).join("").toLocaleUpperCase("tr")); };
 
   /* ---------- Yönlendirme ---------- */
-  const TAB_OF = { home: "home", opps: "sectors", industry: "sectors", news: "home", search: "home", sectors: "sectors", projects: "projects", calc: "calc", saved: "more", more: "more" };
+  const TAB_OF = { home: "home", opps: "sectors", industry: "sectors", news: "home", search: "home", sectors: "sectors", projects: "more", project: "more", risk: "risk", calc: "calc", saved: "more", more: "more" };
   const NO_TAB = ["splash", "onboarding", "login", "signup", "project", "news", "location", "calcSurface", "calcSystem", "calcResult", "profile", "legal", "notifs", "help", "about", "settings", "credits"];
   const cur = () => S.stack[S.stack.length - 1] || { name: "home", p: {} };
   function go(name, p = {}, opt = {}) {
@@ -353,7 +436,7 @@
   const place = i => i._c[0] === GLOBAL ? "Global" : i._c.length ? i._c.slice(0, 2).join(" · ") : "Türkiye";
   function ncard(i) {
     return '<article class="ncard"><button class="thumb" data-open="' + esc(i.id) + '" aria-label="' + esc(i.company || i.title) + '">' + scene(i) + '</button>' +
-      '<button class="b" data-open="' + esc(i.id) + '" style="text-align:left">' + '<span>' + tag(i) + '</span><h3>' + esc(i.company || i.title) + '</h3>' +
+      '<button class="b" data-open="' + esc(i.id) + '" style="text-align:left">' + '<span>' + tag(i) + kBadge(i) + '</span><h3>' + esc(i.company || i.title) + '</h3>' +
       '<span class="meta"><span class="mi">' + ic("pin", "ic xs") + esc(place(i)) + '</span>' + (KIND[i.kind] ? '<span class="sep"></span><span>' + KIND[i.kind] + '</span>' : '') + '</span>' + srcLine(i) + '</button>' + bmBtn(i) + '</article>';
   }
   /* Kart alt satırı: kaynak ve yayın tarihi ayrı meta bilgi (tam tarih detay ekranında) */
@@ -484,6 +567,43 @@
     const list = S.iseg === "all" ? pool : pool.filter(i => i._s === S.iseg);
     return nav("Sektör Haberleri", '<button class="iconbtn" data-go="search" aria-label="Ara">' + ic("search") + '</button>', { extra: '<div class="chips" style="margin-top:8px">' + keys.map(k => '<button class="chip" data-iseg="' + k + '" aria-pressed="' + (S.iseg === k) + '">' + (k === "all" ? "Tümü" : PAINT[k]) + ' <span class="n">' + (k === "all" ? pool.length : pool.filter(i => i._s === k).length) + '</span></button>').join("") + '</div>' }) +
       '<main class="wrap"><div class="list">' + (list.length ? list.map(icard).join("") : empty("Bu filtrede sektör haberi yok", "", "news")) + '</div><p class="foot">Son 30 gün · kaynağa gitmek için habere dokun</p></main>';
+  };
+
+
+  // 8b · Risk: konkordato ilanları (son 30 gün ekranda, son 12 ay PDF)
+  function kRows() {
+    const d30 = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10), q = lc(S.kq).trim();
+    let rows = q ? KONK.filter(r => lc(r.company + " " + (r.il || "") + " " + (r.court || "")).includes(q)) : KONK.filter(r => r.date >= d30);
+    if (S.ksec !== "all") rows = rows.filter(r => kSecOf(r) === S.ksec);
+    let gs = kGroups(rows);
+    if (S.kst !== "all") gs = gs.filter(g => g.st[2] === S.kst);
+    return gs;
+  }
+  function kCard(g) {
+    const [st, c] = g.st, r = g.last, n = g.items.length;
+    return '<a class="kc" style="--kc:' + c + '" href="' + esc(r.url) + '" target="_blank" rel="noopener"><span class="top"><span class="st">' + esc(st) + '</span><span class="sg">' + esc(KSEC[g.sector] || g.sector || "") + '</span></span>' +
+      '<h3>' + esc(g.name) + '</h3><span class="m">' + (g.il ? '<span>' + ic("pin", "ic xs") + esc(g.il) + '</span>' : '') + (g.court ? '<span>' + esc(g.court) + '</span>' : '') + (r.esas ? '<span>' + esc(r.esas) + '</span>' : '') + '</span>' +
+      '<span class="d"><span>Son ilan: <b>' + kDate(r.date) + '</b>' + (r.kind && kStage(r.kind)[0] !== st ? ' · ' + esc(r.kind) : '') + '</span>' + (n > 1 ? '<span>' + n + ' ilan</span>' : '') + '</span>' +
+      '<span class="src">' + esc(r.src_type === "haber" ? (r.source || "Haber") + " (haber kaynağı)" : "Resmî ilan · konkordato.web.tr") + ' · İlanı aç ›</span></a>';
+  }
+  function kList() {
+    const gs = kRows();
+    if (!KONK.length) return empty("Konkordato listesi yükleniyor", "Bağlantı yoksa birazdan tekrar dene.", "shield");
+    return gs.length ? gs.slice(0, 300).map(kCard).join("") + (S.kq ? '<p class="foot">Son 12 ayda arandı · ' + gs.length + ' şirket</p>' : '') : empty(S.kq ? "Bu adla son 12 ayda kayıt yok" : "Bu filtrede son 30 günde kayıt yok", "", "shield");
+  }
+  V.risk = () => {
+    const d30 = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10), g30 = kGroups(KONK.filter(r => r.date >= d30));
+    const n = k => g30.filter(g => g.st[2] === k).length, all12 = kGroups(KONK).length;
+    const chip = (a, k, l) => '<button class="chip" data-act="' + a + '" data-v="' + k + '" aria-pressed="' + (S[a] === k) + '">' + l + '</button>';
+    return tabNav("Risk Takibi") + '<main class="wrap">' +
+      '<p class="lead" style="margin:2px 0 12px">Boya, kimya, metal, inşaat ve tersane firmalarının konkordato ve iflas ilanları · Tüm Türkiye</p>' +
+      '<div class="kstats"><div><b>' + g30.length + '</b><small>Şirket · son 30 gün</small></div><div><b>' + n("yeni") + '</b><small>Geçici mühlet</small></div><div><b>' + n("kesin") + '</b><small>Kesin / uzatma</small></div><div><b>' + n("ret") + '</b><small>Ret / iflas</small></div></div>' +
+      '<button class="kpdf" data-act="konkPdf">' + ic("doc") + '<span><b>Son 1 yıl listesi (PDF)</b><small>' + all12 + ' şirket · aşama, il, mahkeme ve ilan tarihleriyle</small></span>' + ic("arrow", "ic sm") + '</button>' +
+      '<label class="search" style="margin:14px 0 10px">' + ic("search") + '<input type="search" placeholder="Firma ara (son 12 ay)" value="' + esc(S.kq) + '" data-kq="1" aria-label="Firma ara"></label>' +
+      '<div class="chips kchips">' + chip("kst", "all", "Tümü") + chip("kst", "yeni", "Geçici mühlet") + chip("kst", "kesin", "Kesin / uzatma") + chip("kst", "tasdik", "Tasdik") + chip("kst", "ret", "Ret / iflas") + '</div>' +
+      '<div class="chips kchips">' + chip("ksec", "all", "Tüm sektörler") + chip("ksec", "İnşaat ve Yapı", "İnşaat") + chip("ksec", "Metal ve Makine", "Metal · Makine") + chip("ksec", "Kimya ve Plastik", "Kimya · Plastik") + chip("ksec", "other", "Boya · Denizcilik · Diğer") + '</div>' +
+      '<div id="klist" class="klist">' + kList() + '</div>' +
+      '<p class="foot">Kaynak: konkordato.web.tr, ilan.gov.tr resmî ilanlarından derlenir ve her gün güncellenir. Haziran 2026 öncesi kayıtlar haber kaynaklıdır ve eksik olabilir. Karar vermeden önce resmî ilanı kontrol et.</p></main>';
   };
 
   // 8 · Projeler
@@ -701,7 +821,7 @@
 
   // Daha fazla
   V.more = () => tabNav("Daha Fazla") + '<main class="wrap"><button class="phead" data-go="profile" style="width:100%"><span class="avatar">' + initials() + '</span><b>' + esc(displayName()) + '</b><small>' + esc(S.user ? S.user.email || "" : "Profil ve hesap") + '</small></button><div class="rows">' +
-    [["bm", "Kayıtlılar", S.saved.length + " haber · " + S.calcs.length + " hesap", "goSaved"], ["gear", "Uygulama ayarları", "Segmentler ve konum", "goSettings"], ["bell", "Bildirim tercihleri", "Bölge fırsatları, ihaleler", "notifPrefs"], ["globe", "Dil · Language", window.NPLang && NPLang.get() === "en" ? "English" : "Türkçe", "lang"], ["help", "Yardım ve destek", "Sık sorulanlar, iletişim", "goHelp"], ["info", "Hakkında", "Sürüm " + VERSION + ", gizlilik", "goAbout"]].map(([i, t, s2, a]) => '<button class="row" data-act="' + a + '"><span class="ri">' + ic(i) + '</span><span class="rt"><b>' + t + '</b><small>' + s2 + '</small></span>' + ic("chev", "ic sm chev") + '</button>').join("") + '</div></main>';
+    [["brief", "Projeler", "Devam eden ve planlanan projeler", "goProjects"], ["bm", "Kayıtlılar", S.saved.length + " haber · " + S.calcs.length + " hesap", "goSaved"], ["gear", "Uygulama ayarları", "Segmentler ve konum", "goSettings"], ["bell", "Bildirim tercihleri", "Bölge fırsatları, ihaleler", "notifPrefs"], ["globe", "Dil · Language", window.NPLang && NPLang.get() === "en" ? "English" : "Türkçe", "lang"], ["help", "Yardım ve destek", "Sık sorulanlar, iletişim", "goHelp"], ["info", "Hakkında", "Sürüm " + VERSION + ", gizlilik", "goAbout"]].map(([i, t, s2, a]) => '<button class="row" data-act="' + a + '"><span class="ri">' + ic(i) + '</span><span class="rt"><b>' + t + '</b><small>' + s2 + '</small></span>' + ic("chev", "ic sm chev") + '</button>').join("") + '</div></main>';
 
   // 18 · Profil ve ayarlar
   V.profile = () => {
@@ -764,7 +884,7 @@
     if (NO_TAB.includes(name)) tb.hidden = true;
     else {
       tb.hidden = false; const t = TAB_OF[name] || "home";
-      tb.innerHTML = '<button class="sbrand" data-act="goHome" aria-label="Ana Sayfa">' + MARK() + '<span><b>COAT<span style="color:var(--np-blue-500)">NEWS</span></b><small>Global Coatings Media</small></span></button><div class="in">' + [["home", "Ana Sayfa", "home"], ["sectors", "Haberler", "news"], ["projects", "Projeler", "brief"], ["calc", "Hesapla", "calc"], ["more", "Daha Fazla", "more"]].map(([k, l, i]) => '<button class="tab" data-tab="' + k + '"' + (t === k ? ' aria-current="page"' : '') + '>' + ic(i) + l + '</button>').join("") + '</div>';
+      tb.innerHTML = '<button class="sbrand" data-act="goHome" aria-label="Ana Sayfa">' + MARK() + '<span><b>COAT<span style="color:var(--np-blue-500)">NEWS</span></b><small>Global Coatings Media</small></span></button><div class="in">' + [["home", "Ana Sayfa", "home"], ["sectors", "Haberler", "news"], ["risk", "Risk", "shield"], ["calc", "Hesapla", "calc"], ["more", "Daha Fazla", "more"]].map(([k, l, i]) => '<button class="tab" data-tab="' + k + '"' + (t === k ? ' aria-current="page"' : '') + '>' + ic(i) + l + '</button>').join("") + '</div>';
     }
     if (name === "search") { doSearch(); const q = $("q"); if (q && !q.value) setTimeout(() => q.focus(), 50); }
     if (name === "home") heroDots();
@@ -891,12 +1011,17 @@
     if (a === "loadCalc") { C = JSON.parse(JSON.stringify(cur().p.calc)); saveC(); return go("calcSurface", {}, { replace: true }); }
     if (a === "delCalc") { S.calcs.splice(+d.k, 1); store.set("calcs", S.calcs); toast("Hesap silindi"); return render(); }
     if (a === "calcHelp") return sheet('<h2>Boya hesabı nasıl çalışır?</h2><div class="prose" style="margin-top:10px"><p><b>Çelik tonajı:</b> Sadece tonaj biliniyorsa kullan. Alan, profil tipine göre ortalama m²/ton katsayısıyla tahmin edilir (ağır profil 12, orta 20, hafif 35, ince sac 50 m²/ton). Kesin alan için proje metrajını esas al.</p><p><b>Yüzey alanı:</b> Metrajdan boyanacak alan biliniyorsa kullan.</p><p><b>Fire (uygulama kaybı):</b> Püskürtme kaybı, pürüzlülük ve profil şekli kaynaklı kayıp. Pratik yayılmaya bir kez uygulanır.</p><p><b>Hacimce katı madde:</b> Teknik föydeki “Volume solids”.</p><p><b>DFT / WFT:</b> Kuru ve yaş film kalınlığı. WFT = DFT × 100 ÷ katı madde.</p><p><b>Formüller:</b> Teorik yayılma = katı madde × 10 ÷ DFT · Pratik yayılma = teorik × (1 − fire) · Litre = alan × kat sayısı ÷ pratik yayılma.</p></div>');
+    if (a === "goProjects") return go("projects");
+    if (a === "konkPdf") return konkPdf();
+    if (a === "kst") { S.kst = d.v; return render(); }
+    if (a === "ksec") { S.ksec = d.v; return render(); }
     if (a === "savedCalcs") { S.savedTab = "calcs"; return tab("saved"); }
   });
 
   document.addEventListener("input", e => {
     const t = e.target, d = t.dataset || {};
     if (d.q) { S.q = t.value; return doSearch(); }
+    if (d.kq != null) { S.kq = t.value; const el = $("klist"); if (el) el.innerHTML = kList(); return; }
     if (d.locq) { cur().p.draft.q = t.value; const pos = t.selectionStart; render(); const q = document.querySelector("[data-locq]"); q.focus(); q.setSelectionRange(pos, pos); return; }
     if ((d.cf || d.cl) && t.closest(".input.bad")) { const w = t.closest(".input"); w.classList.remove("bad"); t.removeAttribute("aria-invalid"); const er = w.parentElement.querySelector(".err"); if (er) er.remove(); const pe = cur().p.errs; if (pe) delete pe[d.cf || d.cl]; }
     if (d.cf) {
