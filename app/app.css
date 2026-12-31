@@ -747,3 +747,44 @@ img.scene{display:block;width:100%;height:100%;object-fit:cover}
 .ksecbtn .kx{font-style:normal;font-size:14px;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:var(--np-line);color:var(--np-grey-300)}
 .ksecrows{max-height:60vh;overflow:auto}
 .ksecrows .cnt{margin-left:auto;margin-right:10px}
+
+/* Risk ekranı v2 (31.12.2026): dönem, kutucuk filtreleri, il/sektör, tarih başlıkları, ayrıntı sayfası */
+.klead{margin:0 0 12px;font-size:14px}
+.kper{margin:0}
+.ktiles{display:flex;gap:8px;overflow-x:auto;margin:0 0 10px;padding-bottom:2px;scrollbar-width:none}.ktiles::-webkit-scrollbar{display:none}
+.kt{flex:1 0 92px;padding:10px 10px 9px;border-radius:14px;background:var(--np-night-700);border:1px solid var(--np-line);text-align:left;min-width:0}
+.kt b{display:block;font-size:20px;line-height:1.1;font-family:var(--font-display)}
+.kt small{display:block;font-size:11.5px;line-height:1.25;color:var(--np-grey-500);margin-top:3px;white-space:nowrap}
+.kt.on{background:var(--np-blue-500);border-color:var(--np-blue-500);color:#fff;box-shadow:0 4px 14px rgba(0,102,255,.3)}.kt.on small{color:rgba(255,255,255,.85)}
+.kfilters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
+.kfb{display:flex;flex-direction:column;align-items:flex-start;position:relative;height:52px;justify-content:center;padding:0 34px 0 12px;border-radius:14px;background:var(--np-night-700);border:1px solid var(--np-line);text-align:left;min-width:0}
+.kfb small{font-size:11px;color:var(--np-grey-500)}.kfb b{font-size:14.5px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kfb>.ic,.kfb .kx{position:absolute;right:10px;top:50%;transform:translateY(-50%)}
+.kfb.on{border-color:var(--np-blue-500);box-shadow:0 0 0 1px var(--np-blue-500) inset}
+.kfb .kx{font-style:normal;font-size:12px;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:var(--np-line);color:var(--np-grey-300)}
+.kres{display:flex;justify-content:space-between;align-items:center;margin:4px 0 6px;font-size:13px;color:var(--np-grey-500)}
+.kres b{color:var(--np-grey-300)}.kres button{font-size:13px;font-weight:700;color:var(--np-blue-500)}
+.kday{grid-column:1/-1;margin:14px 0 8px;font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--np-grey-500)}
+.kc .when{font-size:12px;font-weight:600;color:var(--np-grey-500)}
+.kc .m .sec{font-weight:600;color:var(--np-grey-300)}
+.kc .d{align-items:flex-end}
+.kc .crt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kc .more{flex:0 0 auto;color:var(--np-blue-500);font-weight:700}
+.kc:active{transform:scale(.99)}
+.kmore{grid-column:1/-1;margin:4px 0 12px}
+.kpdf{margin-top:12px}
+.kdet .st{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:800;color:var(--kc);background:color-mix(in srgb,var(--kc) 14%,transparent)}
+.kdet h2{margin:8px 0 10px;font-size:19px;line-height:1.3}
+.kdet dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:14px}
+.kdet dt{color:var(--np-grey-500)}.kdet dd{margin:0;font-weight:600}
+.kmean{margin-top:12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--kc) 9%,transparent);border-left:3px solid var(--kc)}
+.ktls{display:flex;flex-direction:column;max-height:34vh;overflow:auto;border:1px solid var(--np-line);border-radius:14px}
+.ktl{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--np-line);color:inherit;text-decoration:none}.ktl:last-child{border-bottom:0}
+.ktl i{flex:0 0 auto;width:9px;height:9px;border-radius:50%}.ktl span{flex:1;min-width:0}.ktl b{display:block;font-size:14px}.ktl small{display:block;font-size:12px;color:var(--np-grey-500)}
+.khelp{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.khelp div{padding:10px 12px;border-radius:12px;border-left:4px solid var(--kc);background:var(--np-night-700)}
+.khelp b{font-size:14px}.khelp p{margin:4px 0 0;font-size:13px;line-height:1.45;color:var(--np-grey-300)}
+@media (min-width:1024px){.ktiles{overflow:visible}.kt{flex:1}.kfilters{grid-template-columns:280px 280px}}
+.kc .kf{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;padding-top:8px;border-top:1px solid var(--np-line);font-size:12px;color:var(--np-grey-500)}
+.kc .kf>span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kc .kf .more{flex:0 0 auto;color:var(--np-blue-500);font-weight:700}
