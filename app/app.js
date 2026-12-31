@@ -593,9 +593,8 @@
       h += '<div class="nsegs">' + SEC_KEYS.map(k => { const s2 = SECTORS[k], c = pool.filter(i => i._s === k).length;
         return '<button class="nseg nseg-' + k + '" style="--c:' + s2.c + '" data-sector="' + k + '" aria-label="' + s2.n + ': ' + c + ' fırsat"><span class="nsi">' + ic(s2.i) + '</span><span class="nst"><b>' + s2.n.replace(" ", "<br>") + '</b><small>' + NEWS_SUB[k] + '</small></span><span class="nsp">' + photoImg(NEWS_PH[k]) + '</span><span class="nsn">' + c + ic("chev", "ic sm") + '</span></button>'; }).join("") + '</div>';
     } else {
-      const keys = ["all"].concat(SEC_KEYS.filter(k => ind.some(i => i._s === k)));
-      const list = S.iseg === "all" ? ind : ind.filter(i => i._s === S.iseg);
-      h += '<div class="chips nchips">' + keys.map(k => '<button class="chip" data-iseg="' + k + '" aria-pressed="' + (S.iseg === k) + '">' + (k === "all" ? "Tümü" : PAINT[k]) + ' <span class="n">' + (k === "all" ? ind.length : ind.filter(i => i._s === k).length) + '</span></button>').join("") + '</div>' +
+      const list = ind;
+      h += '<p class="ncount">' + ind.length + ' haber · son 30 gün</p>' +
         '<div class="list nlist">' + (list.length ? list.map(icard).join("") : empty("Bu filtrede sektör haberi yok", "", "news")) + '</div><p class="foot">Son 30 gün · kaynağa gitmek için habere dokun</p>';
     }
     return h + '</main>';
@@ -612,11 +611,9 @@
 
   // 7b · Sektör haberleri (tam liste)
   V.industry = () => {
-    const pool = indPool().sort(byDate);
-    const keys = ["all"].concat(SEC_KEYS.filter(k => pool.some(i => i._s === k)));
-    const list = S.iseg === "all" ? pool : pool.filter(i => i._s === S.iseg);
-    return nav("Sektör Haberleri", '<button class="iconbtn" data-go="search" aria-label="Ara">' + ic("search") + '</button>', { extra: '<div class="chips" style="margin-top:8px">' + keys.map(k => '<button class="chip" data-iseg="' + k + '" aria-pressed="' + (S.iseg === k) + '">' + (k === "all" ? "Tümü" : PAINT[k]) + ' <span class="n">' + (k === "all" ? pool.length : pool.filter(i => i._s === k).length) + '</span></button>').join("") + '</div>' }) +
-      '<main class="wrap"><div class="list">' + (list.length ? list.map(icard).join("") : empty("Bu filtrede sektör haberi yok", "", "news")) + '</div><p class="foot">Son 30 gün · kaynağa gitmek için habere dokun</p></main>';
+    const list = indPool().sort(byDate);
+    return nav("Sektör Haberleri", '<button class="iconbtn" data-go="search" aria-label="Ara">' + ic("search") + '</button>') +
+      '<main class="wrap"><div class="list nlist">' + (list.length ? list.map(icard).join("") : empty("Sektör haberi yok", "", "news")) + '</div><p class="foot">Son 30 gün · kaynağa gitmek için habere dokun</p></main>';
   };
 
 
