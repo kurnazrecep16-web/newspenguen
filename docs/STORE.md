@@ -28,7 +28,7 @@ Sayfalardaki `__DESTEK_EPOSTA__` yerine yayından önce gerçek destek e-postas�
    - Veri toplanıyor mu? **Evet**
    - Contact Info › **Name** ve **Email Address**: amaç **App Functionality**, kimliğe bağlı (**Linked to user**), izleme için **hayır**.
    - Başka veri türü yok. Tracking: **Hayır**.
-4. **Age rating**: tüm sorular "None" → 4+.
+4. **Age rating**: soruları uygulamanın gerçek içeriğine göre yanıtla (Ocak 2027 itibarıyla yeni sorular var; sonucu Apple hesaplar).
 5. **Export compliance**: Info.plist'te `ITSAppUsesNonExemptEncryption = false` var, soru sorulmaz.
 6. **App Review Information** › Sign-in required: hayır (misafir modu var). Yine de inceleyici için bir test hesabı yazmak iyi olur.
 7. Ekran görüntüleri: 6.9" iPhone (1320×2868) en az 1, en fazla 10.

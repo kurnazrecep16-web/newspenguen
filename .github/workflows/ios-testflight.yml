@@ -40,6 +40,12 @@ jobs:
           node-version: 22
           cache: npm
 
+      - name: Xcode sürümünü denetle (App Store en az Xcode 26 ister)
+        run: |
+          V=$(xcodebuild -version | awk 'NR==1{print $2}')
+          echo "Xcode $V"
+          [ "${V%%.*}" -ge 26 ] || { echo "::error::Xcode 26 veya üstü gerekli"; exit 1; }
+
       - name: Bağımlılıklar
         run: npm ci
 

@@ -40,7 +40,7 @@ App Store Connect → COATNEWS → iOS App 1.0:
 2. **Metinler**: `docs/STORE.md` → "Mağaza metinleri" (alt başlık, tanıtım metni, açıklama, anahtar kelimeler, yenilikler) kopyala-yapıştır.
 3. **URL'ler**: Destek `https://kurnazrecep16-web.github.io/newspenguen/legal/support.html`, Gizlilik `…/legal/privacy.html`.
 4. **App Privacy**: `docs/STORE.md` → "Apple: App Store" bölümü madde 3 (izleme yok).
-5. **Yaş sınırı**: tüm sorulara "Yok/None" → 4+. **Kategori**: Haberler, ikincil İş.
+5. **Yaş sınırı**: soruları gerçek içeriğe göre yanıtla, sonucu Apple hesaplar. **Kategori**: Haberler, ikincil İş.
 6. **Build**: TestFlight'taki derlemeyi seç. **Export Compliance**: şifreleme yok (Info.plist'te ayarlı).
 7. **App Review Information**: inceleme notunu `docs/STORE.md`'den yapıştır; giriş gerekmediği için demo hesap alanını boş bırak ("Sign-in required" kapalı).
 8. **Fiyat**: Ücretsiz, tüm ülkeler → **Add for Review** → **Submit**. İnceleme genelde 1–2 gün sürer.
