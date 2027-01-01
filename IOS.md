@@ -36,7 +36,7 @@ Ekranlar (`app/app.js`): açılış, onboarding, giriş, kayıt (Supabase e-post
 ## App Store'a gönderme (TestFlight'tan sonra)
 
 App Store Connect → COATNEWS → iOS App 1.0:
-1. **Ekran görüntüleri**: `docs/store/screenshots/` içindeki 7 dosyayı "iPhone 6.9\" Display" alanına sürükle.
+1. **Ekran görüntüleri**: `docs/store/screenshots/` içindeki 8 dosyayı "iPhone 6.9\" Display" alanına sürükle.
 2. **Metinler**: `docs/STORE.md` → "Mağaza metinleri" (alt başlık, tanıtım metni, açıklama, anahtar kelimeler, yenilikler) kopyala-yapıştır.
 3. **URL'ler**: Destek `https://kurnazrecep16-web.github.io/newspenguen/legal/support.html`, Gizlilik `…/legal/privacy.html`.
 4. **App Privacy**: `docs/STORE.md` → "Apple: App Store" bölümü madde 3 (izleme yok).

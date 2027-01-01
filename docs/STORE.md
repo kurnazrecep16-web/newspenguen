@@ -71,6 +71,7 @@ COATNEWS, boya ve kaplama sektöründe çalışanlar için hazırlanmış proje 
 • Haber çevirisi: her haberi orijinal dilinde, Türkçe ya da İngilizce okuyun.
 • Konum filtresi: il, bölge ya da global.
 • Protective boya hesabı: çelik tonajından ya da m²'den alan, DFT ⇄ WFT, fire, litre ve maliyet (USD, EUR, TRY).
+• Risk: konkordato ilan eden sektör firmalarının kamuya açık kayıtlardan derlenen listesi.
 • Kaydet ve paylaş: haberleri, projeleri ve hesapları saklayın; kayıtlı ihaleler için son teklif hatırlatması alın.
 • İnternet yokken son indirilen haberler.
 • Türkçe ve İngilizce arayüz.
@@ -87,6 +88,7 @@ COATNEWS is a project-opportunity and news app for people working in the paint a
 • Story translation: read every story in its original language, Turkish or English.
 • Location filter: province, region or global.
 • Protective coating calculator: area from steel tonnage or m², DFT ⇄ WFT, loss factor, litres and cost (USD, EUR, TRY).
+• Risk: a list of sector companies in concordat proceedings in Türkiye, compiled from public records.
 • Save and share stories, projects and calculations; get a reminder before a saved tender closes.
 • Recently downloaded stories stay available offline.
 • Turkish and English interface.
@@ -98,7 +100,7 @@ No account required. No ads, no tracking. Every story credits and links its orig
 **Kategori**: Haberler (ikincil: İş)
 **Telif**: © 2026 COATNEWS
 
-**Ekran görüntüleri (6,9", 1320×2868)**: `docs/store/screenshots/` (01 ana sayfa, 02 segmentler, 03 fırsatlar, 04 fırsat detayı, 05 haber çevirisi, 06 boya hesabı, 07 hesap sonucu). Apple bu boyuttan diğer iPhone boyutlarını kendisi üretir.
+**Ekran görüntüleri (6,9", 1320×2868)**: `docs/store/screenshots/` (01 ana sayfa, 02 segmentler, 03 fırsatlar, 04 fırsat detayı, 05 haberler, 06 boya hesabı, 07 boya sistemi, 08 hesap sonucu). Apple bu boyuttan diğer iPhone boyutlarını kendisi üretir.
 
 **İnceleme notu (App Review Information › Notes)**
 COATNEWS is a coatings-industry tool, not a website wrapper. Native features: daily local notifications (morning bulletin, saved-tender deadline reminders), in-app Safari view for sources, iOS share sheet, haptics, offline cache of the latest stories, saved items, and a multi-step protective coating calculator (Hesapla tab). Sign-in is optional (guest mode on the welcome screen). Account deletion: Profile › Hesabımı sil. Content: short summaries with a link to each original source; photos are licensed from Wikimedia Commons and credited in the app (Daha Fazla › Fotoğraf kaynakları).

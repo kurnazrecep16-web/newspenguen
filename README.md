@@ -1,6 +1,6 @@
 # COATNEWS
 
-Global Coatings Media: Marine, Protective, Powder, Decorative ve Energy segmentlerinde boya ve kaplama sektörü haberleri, projeler ve boya hesabı.
+Global Coatings Media: Marine, Protective, Powder ve Decorative segmentlerinde boya ve kaplama sektörü haberleri, projeler ve boya hesabı.
 
 Canlı site: https://kurnazrecep16-web.github.io/newspenguen/
 
